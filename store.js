@@ -1,0 +1,73 @@
+// 資料層：同一套介面，兩種後端（本機 localStorage／Supabase）。
+// 每筆資料：{id, kind, data, owner, created_at}；kind = station | post | reply | agenda
+(function () {
+  const cfg = window.CONFIG || {};
+  const online = !!(cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY);
+  const KEY = 'newsroom.items.v1';
+  const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+
+  const local = {
+    online: false, chair: true, me: 'local', room: '本機',
+    async init() {},
+    async list() { return JSON.parse(localStorage.getItem(KEY) || '[]'); },
+    _save(a) { localStorage.setItem(KEY, JSON.stringify(a)); },
+    async add(kind, data) {
+      const item = { id: uid(), kind, data, owner: 'local', created_at: new Date().toISOString() };
+      this._save([...(await this.list()), item]);
+      return item;
+    },
+    async update(id, data) { this._save((await this.list()).map(i => i.id === id ? { ...i, data } : i)); },
+    async remove(id) { this._save((await this.list()).filter(i => i.id !== id && i.data.postId !== id)); },
+    subscribe(cb) { addEventListener('storage', e => { if (e.key === KEY) cb(); }); },
+    leave() {}
+  };
+
+  let sb;
+  const check = r => { if (r.error) throw new Error(r.error.message); return r.data; };
+  const remote = {
+    online: true, chair: false, me: null, room: null,
+    async init() {
+      await new Promise((ok, no) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+        s.onload = ok; s.onerror = () => no(new Error('無法載入 Supabase 函式庫'));
+        document.head.append(s);
+      });
+      sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+      let { session } = check(await sb.auth.getSession());
+      if (!session) ({ session } = check(await sb.auth.signInAnonymously()));
+      this.me = session.user.id;
+      const saved = JSON.parse(localStorage.getItem('newsroom.room') || 'null');
+      if (saved) { try { await this.join(saved.code, saved.key); } catch { this.leave(); } }
+    },
+    // 房間不存在時，第一個進入且填了主席密碼的人會建立房間
+    async join(code, key) {
+      this.chair = check(await sb.rpc('join_room', { p_code: code, p_key: key || '' }));
+      this.room = code;
+      localStorage.setItem('newsroom.room', JSON.stringify({ code, key }));
+    },
+    leave() { this.room = null; this.chair = false; localStorage.removeItem('newsroom.room'); },
+    async list() {
+      if (!this.room) return [];
+      const all = [];
+      for (let from = 0; ; from += 1000) {
+        const page = check(await sb.from('items').select('*').eq('room', this.room).order('created_at').order('id').range(from, from + 999));
+        all.push(...page);
+        if (page.length < 1000) return all;
+      }
+    },
+    async add(kind, data) { return check(await sb.from('items').insert({ room: this.room, kind, data }).select().single()); },
+    async update(id, data) {
+      if (!check(await sb.from('items').update({ data }).eq('id', id).select()).length) throw new Error('沒有修改權限');
+    },
+    async remove(id) {
+      if (!check(await sb.from('items').delete().eq('id', id).select()).length) throw new Error('沒有刪除權限');
+    },
+    subscribe(cb) {
+      sb.channel('items').on('postgres_changes', { event: '*', schema: 'public', table: 'items' }, cb).subscribe();
+      setInterval(cb, 15000); // 即時連線中斷時的保險
+    }
+  };
+
+  window.Store = online ? remote : local;
+})();
