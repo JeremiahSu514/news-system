@@ -7,7 +7,7 @@
   const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
 
   const local = {
-    online: false, chair: true, me: 'local', room: '本機',
+    online: false, role: 'chair', chair: true, staff: true, me: 'local', room: '本機',
     async init() {},
     async list() { return JSON.parse(localStorage.getItem(KEY) || '[]'); },
     _save(a) { localStorage.setItem(KEY, JSON.stringify(a)); },
@@ -18,6 +18,17 @@
     },
     async update(id, data) { this._save((await this.list()).map(i => i.id === id ? { ...i, data } : i)); },
     async remove(id) { this._save((await this.list()).filter(i => i.id !== id && i.data.postId !== id)); },
+    async setPressKey() { throw new Error('單機模式不需要記者團密碼'); },
+    async tick() {
+      let changed = false;
+      for (const c of (await this.list()).filter(i => i.kind === 'crisis' && i.data.status === 'active' && Date.parse(i.data.deadline) < Date.now())) {
+        const level = Math.min(5, c.data.level + 1);
+        await this.update(c.id, { ...c.data, level, status: level >= 5 ? 'exploded' : 'active', deadline: new Date(Date.now() + c.data.minutes * 60000).toISOString() });
+        await this.add('event', { title: (level >= 5 ? '全面爆發：' : '局勢惡化：') + c.data.title, text: `未在時限內解決，危機升至 ${level} 級。`, crisisId: c.id });
+        changed = true;
+      }
+      return changed;
+    },
     subscribe(cb) { addEventListener('storage', e => { if (e.key === KEY) cb(); }); },
     leave() {}
   };
@@ -25,7 +36,7 @@
   let sb;
   const check = r => { if (r.error) throw new Error(r.error.message); return r.data; };
   const remote = {
-    online: true, chair: false, me: null, room: null,
+    online: true, role: 'member', chair: false, staff: false, me: null, room: null,
     async init() {
       await new Promise((ok, no) => {
         const s = document.createElement('script');
@@ -42,11 +53,14 @@
     },
     // 房間不存在時，第一個進入且填了主席密碼的人會建立房間
     async join(code, key) {
-      this.chair = check(await sb.rpc('join_room', { p_code: code, p_key: key || '' }));
+      this.setRole(check(await sb.rpc('join_room', { p_code: code, p_key: key || '' })));
       this.room = code;
       localStorage.setItem('newsroom.room', JSON.stringify({ code, key }));
     },
-    leave() { this.room = null; this.chair = false; localStorage.removeItem('newsroom.room'); },
+    setRole(r) { this.role = r; this.chair = r === 'chair'; this.staff = r !== 'member'; },
+    leave() { this.room = null; this.setRole('member'); localStorage.removeItem('newsroom.room'); },
+    async setPressKey(key) { check(await sb.rpc('set_press_key', { p_code: this.room, p_key: key })); },
+    async tick() { if (this.room) check(await sb.rpc('tick', { p_room: this.room })); return false; },
     async list() {
       if (!this.room) return [];
       const all = [];

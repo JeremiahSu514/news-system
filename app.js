@@ -34,7 +34,9 @@ let items = [], tab = 'agenda', myStation = localStorage.getItem('newsroom.stati
 const by = kind => items.filter(i => i.kind === kind);
 const find = id => items.find(i => i.id === id);
 const agenda = () => by('agenda').at(-1);
-const mine = i => i.owner === Store.me || Store.chair;
+const isPublished = p => (p.data.status || 'published') === 'published';
+// 與資料庫規則一致：已發布的稿件只有記者團和主席能刪
+const mine = i => Store.staff || (i.owner === Store.me && !(i.kind === 'post' && isPublished(i)));
 const stations = () => by('station').filter(i => i.owner === Store.me);
 
 function toast(msg) {
@@ -46,24 +48,26 @@ async function refresh(force) {
   items = await Store.list();
   // 背景同步時，不要清掉使用者正在填寫的表單
   if (!force && (document.activeElement?.matches('input,textarea,select') ||
-      [...document.querySelectorAll('#view form [name]')].some(el => el.tagName !== 'SELECT' && el.type !== 'color' && el.value !== el.defaultValue))) return;
+      [...document.querySelectorAll('#view form [name]')].some(el => el.type === 'checkbox' ? el.checked !== el.defaultChecked : el.tagName !== 'SELECT' && el.type !== 'color' && el.value !== el.defaultValue))) return;
   render();
 }
 const go = t => { tab = t; render(); scrollTo(0, 0); };
 
-const TABS = [['agenda', '議場'], ['feed', '新聞牆'], ['compose', '編輯台'], ['stations', '我的新聞台'], ['media', '全球媒體庫']];
+const TABS = [['agenda', '議場'], ['feed', '新聞牆'], ['compose', '編輯台'], ['review', '審稿'], ['crisis', '危機與局勢'], ['ai', 'AI 推演'], ['stations', '我的新聞台'], ['media', '全球媒體庫']];
 function render() {
   $('#session').innerHTML = !Store.online ? '單機模式' : Store.room
-    ? `房間 ${esc(Store.room)}・${Store.chair ? '主席' : '代表'}<button data-act="leave">離開</button>` : '尚未加入房間';
+    ? `房間 ${esc(Store.room)}・${{ chair: '主席', press: '記者團', member: '代表' }[Store.role]}<button data-act="leave">離開</button>` : '尚未加入房間';
   if (Store.online && !Store.room) { $('#tabs').innerHTML = ''; return viewJoin(); }
-  $('#tabs').innerHTML = TABS.map(([k, t]) => `<button class="${k === tab ? 'on' : ''}" data-tab="${k}">${t}</button>`).join('');
+  const waiting = by('post').filter(p => p.data.status === 'submitted').length;
+  $('#tabs').innerHTML = TABS.filter(([k]) => Store.staff || !['review', 'ai'].includes(k))
+    .map(([k, t]) => `<button class="${k === tab ? 'on' : ''}" data-tab="${k}">${t}${k === 'review' && waiting ? `（${waiting}）` : ''}</button>`).join('');
   VIEWS[tab]();
 }
 
 function viewJoin() {
   $('#view').innerHTML = `<form class="card" data-form="join" style="max-width:420px;margin:auto"><h2>加入會議房間</h2>
   <label>房間代碼<input name="code" required minlength="4" maxlength="40"></label>
-  <label>主席密碼（代表請留空；建立新房間時必填，至少 8 字）<input name="key" type="password"></label>
+  <label>主席或記者團密碼（代表請留空；建立新房間時填主席密碼，至少 8 字）<input name="key" type="password"></label>
   <button class="primary">進入</button></form>`;
 }
 
@@ -78,6 +82,7 @@ function viewAgenda() {
     <a href="https://news.google.com/search?q=${encodeURIComponent(d.keywords || d.title)}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant" target="_blank" rel="noopener">看現實中的相關新聞 ↗</a></p></div>`
     : '<div class="card">主席尚未設定議案。</div>';
   const control = !Store.chair ? '' : `<div>
+    ${Store.online ? `<form class="card" data-form="press"><h2>主席：記者團密碼</h2><label>至少 8 字，交給記者團登入用。重設後記者需重新加入<input name="key" type="password" required minlength="8"></label><button>設定</button></form>` : ''}
     ${a ? `<form class="card" data-form="stage"><h2>主席：推進程序</h2><label>目前階段<select name="stage">${opts(FRAMEWORKS[d.framework] || [], d.stage)}</select></label><button>更新階段</button></form>` : ''}
     <form class="card" data-form="agenda"><h2>主席：提出新議案</h2>
     <label>討論框架<select name="framework">${opts(Object.keys(FRAMEWORKS))}</select></label>
@@ -117,9 +122,9 @@ function postCard(p) {
     </form></article>`;
 }
 function viewFeed() {
-  const posts = by('post').filter(p => (!feedFilter.agenda || p.data.agendaTitle === feedFilter.agenda)
+  const posts = by('post').filter(p => isPublished(p) && (!feedFilter.agenda || p.data.agendaTitle === feedFilter.agenda)
     && (!feedFilter.form || p.data.form === feedFilter.form) && (!feedFilter.station || p.data.station.name === feedFilter.station)).reverse();
-  const uniq = f => [...new Set(by('post').map(f).filter(Boolean))];
+  const uniq = f => [...new Set(by('post').filter(isPublished).map(f).filter(Boolean))];
   $('#view').innerHTML = `<div class="filters noprint">
     <select data-feed="agenda">${opts([['', '所有議案'], ...uniq(p => p.data.agendaTitle)], feedFilter.agenda)}</select>
     <select data-feed="form">${opts([['', '所有形式'], ...Object.keys(FORMS)], feedFilter.form)}</select>
@@ -130,7 +135,13 @@ function viewFeed() {
 }
 
 /* ---------- 編輯台 ---------- */
-let formName = '即時快訊';
+let formName = '即時快訊', editingId = '';
+function myDrafts() {
+  const list = by('post').filter(p => p.owner === Store.me && !isPublished(p)).reverse();
+  return list.length ? `<h2>我的稿件</h2>` + list.map(p => `<div class="reply"><span class="tag">${STATUS[p.data.status]}</span> ${esc(p.data.title)}
+    ${p.data.note && p.data.status === 'returned' ? `<div class="disclaimer">退回理由：${esc(p.data.note)}</div>` : ''}
+    <div class="row"><button data-act="edit" data-id="${esc(p.id)}">修改</button><button data-act="del" data-id="${esc(p.id)}">刪除</button></div></div>`).join('') : '';
+}
 function viewCompose() {
   const list = stations();
   if (!list.length) { $('#view').innerHTML = `<div class="card">請先建立新聞台。<p class="row"><button data-tab="stations">自訂新聞台</button><button data-tab="media">從現實媒體挑選</button></p></div>`; return; }
@@ -139,14 +150,18 @@ function viewCompose() {
   $('#view').innerHTML = `<div class="cols"><div class="card"><h2>${esc(s.name)}</h2>
     <p class="mute">${esc(s.country)}・${esc(s.type)}</p><p>${esc(s.stance)}</p>
     ${s.domain && a ? `<p><a href="https://news.google.com/search?q=${encodeURIComponent((a.data.keywords || a.data.title) + ' site:' + s.domain)}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant" target="_blank" rel="noopener">查這家媒體對本議案的真實報導 ↗</a></p><p class="mute">搜不到時，試著把議案關鍵字改成該媒體使用的語言。</p>` : ''}
-    <p class="mute">目前議案：${a ? esc(a.data.title + '（' + a.data.stage + '）') : '未設定'}</p></div>
+    <p class="mute">目前議案：${a ? esc(a.data.title + '（' + a.data.stage + '）') : '未設定'}</p>${myDrafts()}</div>
     <form class="card" data-form="post">
     <label>發稿新聞台<select data-me>${opts(list.map(x => [x.id, x.data.name]), myStation)}</select></label>
     <label>新聞形式<select data-formname>${opts(Object.keys(FORMS), formName)}</select></label>
     <label>標題<input name="title" required maxlength="120"></label>
     ${FORMS[formName].map(([k, label, type, req]) => `<label>${esc(label)}${Array.isArray(type) ? `<select name="${k}">${opts(type)}</select>`
       : type === 'a' ? `<textarea name="${k}" ${req ? 'required' : ''} maxlength="8000"></textarea>` : `<input name="${k}" ${req ? 'required' : ''} maxlength="300">`}</label>`).join('')}
-    <button class="primary">發布</button></form></div>`;
+    <div class="row"><button class="primary" value="submitted">${Store.staff ? '直接發布' : '送交記者團審核'}</button><button value="draft">存成草稿</button></div></form></div>`;
+  const editing = find(editingId);
+  if (editing && editing.data.form === formName) {
+    for (const [k, v] of Object.entries(editing.data)) { const f = $(`[data-form=post] [name="${k}"]`); if (f && typeof v === 'string') f.value = v; }
+  }
 }
 
 /* ---------- 新聞台 ---------- */
@@ -215,6 +230,9 @@ let wdRows = [];
 const VIEWS = { agenda: viewAgenda, feed: viewFeed, compose: viewCompose, stations: viewStations, media: viewMedia };
 
 /* ---------- 事件 ---------- */
+const ACTIONS = {
+  async edit(el) { const p = find(el.dataset.id); editingId = p.id; formName = p.data.form; }
+};
 const SUBMIT = {
   async join(v) { await Store.join(v.code.trim(), v.key); },
   async agenda(v) { await Store.add('agenda', { ...v, stage: FRAMEWORKS[v.framework][0] }); toast('議案已公布'); },
@@ -223,11 +241,17 @@ const SUBMIT = {
     const item = await Store.add('station', { ...v, real: preset?.real || '', domain: preset?.domain || '' });
     setStation(item.id); preset = null; tab = 'compose'; toast('新聞台已建立');
   },
-  async post(v) {
+  async press(v) { await Store.setPressKey(v.key); toast('記者團密碼已設定'); },
+  async post(v, form, btn) {
     const s = find(myStation)?.data, a = agenda()?.data;
     if (!s) throw new Error('找不到新聞台');
-    await Store.add('post', { ...v, form: formName, station: { name: s.name, color: s.color, real: s.real }, agendaTitle: a?.title || '', stage: a?.stage || '' });
-    tab = 'feed'; toast('已發布');
+    const status = btn?.value === 'draft' ? 'draft' : Store.staff ? 'published' : 'submitted';
+    const data = { ...v, form: formName, status, station: { name: s.name, color: s.color, real: s.real }, agendaTitle: a?.title || '', stage: a?.stage || '' };
+    const old = find(editingId);
+    if (old && !isPublished(old)) await Store.update(old.id, data); else await Store.add('post', data);
+    editingId = '';
+    if (status === 'published') tab = 'feed';
+    toast({ draft: '草稿已儲存', submitted: '已送審', published: '已發布' }[status]);
   },
   async reply(v, form) {
     const s = stations().find(x => x.id === myStation) || stations()[0];
@@ -242,7 +266,7 @@ document.addEventListener('submit', e => {
   const form = e.target, btn = e.submitter;
   if (btn) btn.disabled = true;
   run(async () => {
-    await SUBMIT[form.dataset.form](Object.fromEntries(new FormData(form)), form);
+    await SUBMIT[form.dataset.form](Object.fromEntries(new FormData(form)), form, btn);
     form.reset();
     await refresh(true);
   }).finally(() => { if (btn) btn.disabled = false; });
@@ -253,6 +277,7 @@ document.addEventListener('click', e => {
   if (!el) return;
   const { tab: t, act, id, i } = el.dataset;
   if (t) return go(t);
+  if (ACTIONS[act]) return run(async () => { await ACTIONS[act](el); await refresh(true); });
   if (act === 'leave') { Store.leave(); items = []; render(); }
   if (act === 'print') print();
   if (act === 'use') { setStation(id); go('compose'); }
@@ -294,10 +319,4 @@ document.addEventListener('change', e => {
       for (const [k, v] of Object.entries(typed)) { const f = $(`[data-form=post] [name="${k}"]`); if (f) f.value = v; }
     }
   }
-});
-
-run(async () => {
-  await Store.init();
-  await refresh(true);
-  Store.subscribe(() => run(() => refresh(false)));
 });
