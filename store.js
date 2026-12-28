@@ -13,10 +13,24 @@
     _save(a) { localStorage.setItem(KEY, JSON.stringify(a)); },
     async add(kind, data) {
       const item = { id: uid(), kind, data, owner: 'local', created_at: new Date().toISOString() };
+      this._number(item);
       this._save([...(await this.list()), item]);
       return item;
     },
-    async update(id, data) { this._save((await this.list()).map(i => i.id === id ? { ...i, data } : i)); },
+    async update(id, data) { this._save((await this.list()).map(i => i.id === id ? this._number({ ...i, data: { ...data } }) : i)); },
+    _number(i) {
+      if (i.kind === 'post' && i.data.status === 'published' && !i.data.no) {
+        const n = Number(localStorage.getItem('newsroom.seq') || 0) + 1, d = new Date();
+        localStorage.setItem('newsroom.seq', n);
+        i.data = { ...i.data, no: `MPC-${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${String(n).padStart(3, '0')}` };
+      }
+      return i;
+    },
+    seat: null,
+    own(i) { return i.owner === 'local'; },
+    async listSeats() { return []; },
+    async addSeat() { throw new Error('單機模式沒有固定帳號'); },
+    async removeSeat() {},
     async remove(id) { this._save((await this.list()).filter(i => i.id !== id && i.data.postId !== id)); },
     async setPressKey() { throw new Error('單機模式不需要記者團密碼'); },
     async tick() {
@@ -54,11 +68,17 @@
     // 房間不存在時，第一個進入且填了主席密碼的人會建立房間
     async join(code, key) {
       this.setRole(check(await sb.rpc('join_room', { p_code: code, p_key: key || '' })));
+      this.seat = (await sb.rpc('who_am_i', { p_code: code })).data || null;
       this.room = code;
       localStorage.setItem('newsroom.room', JSON.stringify({ code, key }));
     },
     setRole(r) { this.role = r; this.chair = r === 'chair'; this.staff = r !== 'member'; },
-    leave() { this.room = null; this.setRole('member'); localStorage.removeItem('newsroom.room'); },
+    leave() { this.room = null; this.seat = null; this.setRole('member'); localStorage.removeItem('newsroom.room'); },
+    seat: null,
+    own(i) { return i.seat ? i.seat === this.seat?.id : i.owner === this.me; },
+    async listSeats() { return this.room ? (await sb.rpc('list_seats', { p_code: this.room })).data || [] : []; },
+    async addSeat(name, kind) { check(await sb.rpc('add_seat', { p_code: this.room, p_name: name, p_kind: kind })); },
+    async removeSeat(id) { check(await sb.rpc('remove_seat', { p_code: this.room, p_id: id })); },
     async setPressKey(key) { check(await sb.rpc('set_press_key', { p_code: this.room, p_key: key })); },
     async tick() { if (this.room) check(await sb.rpc('tick', { p_room: this.room })); return false; },
     async list() {

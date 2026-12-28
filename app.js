@@ -19,7 +19,8 @@ const FRAMEWORKS = {
 
 // 新聞形式。欄位：[鍵, 標籤, 類型(省略=單行, a=多行), 必填]
 const FORMS = {
-  '即時快訊': [['body', '快訊內容（建議 100 字內）', 'a', 1]],
+  '簡訊': [['body', '快速報導剛發生的重要事件', 'a', 1]],
+  '前瞻性報導': [['lead', '導言', 'a', 1], ['body', '分析接下來可能的發展', 'a', 1], ['sources', '消息來源', 'a', 1]],
   '深度報導': [['lead', '導言', 'a', 1], ['body', '內文', 'a', 1], ['sources', '消息來源', 'a', 1]],
   '社論': [['stance', '本台立場', '', 1], ['body', '論述', 'a', 1]],
   '社會評論': [['author', '評論人', '', 1], ['body', '評論內容', 'a', 1]],
@@ -36,8 +37,11 @@ const find = id => items.find(i => i.id === id);
 const agenda = () => by('agenda').at(-1);
 const isPublished = p => (p.data.status || 'published') === 'published';
 // 與資料庫規則一致：已發布的稿件只有記者團和主席能刪
-const mine = i => Store.staff || (i.owner === Store.me && !(i.kind === 'post' && isPublished(i)));
-const stations = () => by('station').filter(i => i.owner === Store.me);
+const locked = p => isPublished(p) || p.data.status === 'chair_review';
+const mine = i => Store.chair || (Store.staff && i.data.status !== 'chair_review') || (Store.own(i) && !(i.kind === 'post' && locked(i)));
+// 固定帳號的代表可以直接用代表團身分發言
+const stations = () => [...(Store.seat ? [{ id: 'seat', data: { name: Store.seat.name, color: '#141a2e', type: '代表團', country: Store.seat.name, stance: '以代表團身分發表', real: '' } }] : []),
+  ...by('station').filter(i => Store.own(i))];
 
 function toast(msg) {
   const t = $('#toast'); t.textContent = msg; t.style.display = 'block';
@@ -46,28 +50,44 @@ function toast(msg) {
 async function run(fn) { try { await fn(); } catch (e) { toast('失敗：' + e.message); } }
 async function refresh(force) {
   items = await Store.list();
+  window.onItems?.();
   // 背景同步時，不要清掉使用者正在填寫的表單
   if (!force && (document.activeElement?.matches('input,textarea,select') ||
       [...document.querySelectorAll('#view form [name]')].some(el => el.type === 'checkbox' ? el.checked !== el.defaultChecked : el.tagName !== 'SELECT' && el.type !== 'color' && el.value !== el.defaultValue))) return;
   render();
 }
-const go = t => { tab = t; render(); scrollTo(0, 0); };
+const go = t => { tab = t; render(); scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' }); };
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+// 換分頁時內容滑進來：往右邊的分頁從右滑入，往左的從左滑入
+let shownTab = null;
+function slide() {
+  const from = TABS.findIndex(x => x[0] === shownTab), to = TABS.findIndex(x => x[0] === tab);
+  if (shownTab === tab) return;
+  shownTab = tab;
+  if (from < 0 || calm()) return;
+  $('#view').animate([{ opacity: 0, transform: `translateX(${to > from ? 70 : -70}px)` }, { opacity: 1, transform: 'none' }],
+    { duration: 480, easing: 'cubic-bezier(.22,.7,.25,1)' });
+}
 
-const TABS = [['agenda', '議場'], ['feed', '新聞牆'], ['compose', '編輯台'], ['review', '審稿'], ['crisis', '危機與局勢'], ['ai', 'AI 推演'], ['stations', '我的新聞台'], ['media', '全球媒體庫']];
+const TABS = [['agenda', '議場'], ['feed', '新聞牆'], ['compose', '編輯台'], ['review', '審稿'], ['crisis', '危機與局勢'], ['ai', 'AI 推演'], ['announce', '公告'], ['notes', '紙條'], ['presscon', '記者會'], ['info', '會務'], ['stations', '我的新聞台'], ['media', '全球媒體庫']];
 function render() {
   $('#session').innerHTML = !Store.online ? '單機模式' : Store.room
-    ? `房間 ${esc(Store.room)}・${{ chair: '主席', press: '記者團', member: '代表' }[Store.role]}<button data-act="leave">離開</button>` : '尚未加入房間';
+    ? `房間 ${esc(Store.room)}・${{ chair: '主席', press: '記者團', member: '代表' }[Store.role]}${Store.seat ? '・' + esc(Store.seat.name) : ''}<button data-act="leave">離開</button>` : '尚未加入房間';
   if (Store.online && !Store.room) { $('#tabs').innerHTML = ''; return viewJoin(); }
-  const waiting = by('post').filter(p => p.data.status === 'submitted').length;
-  $('#tabs').innerHTML = TABS.filter(([k]) => Store.staff || !['review', 'ai'].includes(k))
-    .map(([k, t]) => `<button class="${k === tab ? 'on' : ''}" data-tab="${k}">${t}${k === 'review' && waiting ? `（${waiting}）` : ''}</button>`).join('');
+  if (!Store.staff && ['solo', 'review', 'ai'].includes(tab)) tab = 'agenda';
   VIEWS[tab]();
+  renderTabs();
+  slide();
+}
+function renderTabs() {
+  $('#tabs').innerHTML = TABS.filter(([k]) => Store.staff || !['solo', 'review', 'ai'].includes(k))
+    .map(([k, t]) => { const n = window.badge?.(k); return `<button class="${k === tab ? 'on' : ''}" data-tab="${k}">${t}${n ? `<span class="dot">${n}</span>` : ''}</button>`; }).join('');
 }
 
 function viewJoin() {
   $('#view').innerHTML = `<form class="card" data-form="join" style="max-width:420px;margin:auto"><h2>加入會議房間</h2>
   <label>房間代碼<input name="code" required minlength="4" maxlength="40"></label>
-  <label>主席或記者團密碼（代表請留空；建立新房間時填主席密碼，至少 8 字）<input name="key" type="password"></label>
+  <label>代碼或密碼<input name="key" type="password"></label>
   <button class="primary">進入</button></form>`;
 }
 
@@ -94,15 +114,15 @@ function viewAgenda() {
 }
 
 /* ---------- 新聞牆 ---------- */
-let feedFilter = { agenda: '', form: '', station: '' };
+let feedFilter = { agenda: '', form: '', station: '', q: '' };
 function postBody(p) {
-  const d = p.data, f = FORMS[d.form] || [];
+  const d = p.data, f = FORMS[d.form] || FORMS['簡訊'];
   if (d.form === '民意調查') {
     const bars = String(d.options).split('\n').filter(x => x.trim()).map(line => {
       const n = Math.min(100, Math.max(0, parseFloat((line.match(/([\d.]+)\s*%?\s*$/) || [])[1]) || 0));
       return `<div>${esc(line)}<div class="bar" style="width:${n}%"></div></div>`;
     }).join('');
-    return `<p><b>${esc(d.question)}</b></p>${bars}<p class="mute">${esc(d.sample)}（虛構民調）</p>`;
+    return `<p><b>${esc(d.question)}</b></p>${bars}<p class="mute">${esc(d.sample)}</p>`;
   }
   return f.map(([k, label]) => d[k] ? `<div class="body">${k === 'body' ? '' : `<span class="tag">${esc(label.split('（')[0])}</span> `}${esc(d[k])}</div>` : '').join('');
 }
@@ -110,46 +130,53 @@ function postCard(p) {
   const d = p.data, s = d.station;
   const replies = by('reply').filter(r => r.data.postId === p.id);
   return `<article class="card post" style="--c:${color(s.color)}">
-    <div class="row"><b>【模擬】${esc(s.name)}</b><span class="tag">${esc(d.form)}</span><span class="mute">${esc(new Date(p.created_at).toLocaleString('zh-TW'))}</span></div>
+    <div class="row">${d.headline ? '<span class="tag head">頭條</span>' : ''}<b>${s.real ? '【模擬】' : ''}${esc(s.name)}</b><span class="tag">${esc(d.form)}</span><span class="mute">${esc(d.no)}</span><span class="mute">${esc(new Date(p.created_at).toLocaleString('zh-TW'))}</span></div>
     <h3>${esc(d.title)}</h3><div class="mute">議案：${esc(d.agendaTitle || '—')}　階段：${esc(d.stage || '—')}</div>
     ${postBody(p)}
-    <div class="disclaimer">模擬會議虛構內容${s.real ? `，非「${esc(s.real)}」之實際報導，亦未獲其授權` : ''}。</div>
+    ${s.real ? `<div class="disclaimer">模擬內容，非「${esc(s.real)}」之實際報導，亦未獲其授權。</div>` : ''}
     ${replies.map(r => `<div class="reply"><b>${esc(r.data.station)}</b>〔${esc(r.data.type)}〕${esc(r.data.text)}${mine(r) ? ` <button class="noprint" data-act="del" data-id="${esc(r.id)}">刪</button>` : ''}</div>`).join('')}
     <form class="row noprint" data-form="reply" data-id="${esc(p.id)}" style="margin-top:8px">
       <select name="type" style="width:auto">${opts(['回應', '反駁', '追問', '聲明', '讀者投書'])}</select>
       <input name="text" required maxlength="1000" placeholder="以目前的新聞台身分回應" style="flex:1;width:auto">
-      <button>送出</button>${mine(p) ? `<button type="button" data-act="del" data-id="${esc(p.id)}">刪除報導</button>` : ''}
+      <button>送出</button>${Store.staff ? `<button type="button" data-act="headline" data-id="${esc(p.id)}">${d.headline ? '撤下頭條' : '設為頭條'}</button>` : ''}${mine(p) ? `<button type="button" data-act="del" data-id="${esc(p.id)}">刪除報導</button>` : ''}
     </form></article>`;
 }
+function feedList() {
+  const q = feedFilter.q.trim().toLowerCase();
+  const posts = by('post').filter(p => isPublished(p) && (!q || [p.data.title, p.data.body, p.data.lead, p.data.claim, p.data.no, p.data.station.name].join(' ').toLowerCase().includes(q)) && (!feedFilter.agenda || p.data.agendaTitle === feedFilter.agenda)
+    && (!feedFilter.form || p.data.form === feedFilter.form) && (!feedFilter.station || p.data.station.name === feedFilter.station)).reverse()
+    .sort((a, b) => (b.data.headline ? 1 : 0) - (a.data.headline ? 1 : 0));
+  $('#posts').innerHTML = posts.map(postCard).join('') || '<div class="card">沒有符合的報導。</div>';
+}
 function viewFeed() {
-  const posts = by('post').filter(p => isPublished(p) && (!feedFilter.agenda || p.data.agendaTitle === feedFilter.agenda)
-    && (!feedFilter.form || p.data.form === feedFilter.form) && (!feedFilter.station || p.data.station.name === feedFilter.station)).reverse();
   const uniq = f => [...new Set(by('post').filter(isPublished).map(f).filter(Boolean))];
   $('#view').innerHTML = `<div class="filters noprint">
+    <input data-q placeholder="搜尋標題、內文或編號" value="${esc(feedFilter.q)}">
     <select data-feed="agenda">${opts([['', '所有議案'], ...uniq(p => p.data.agendaTitle)], feedFilter.agenda)}</select>
     <select data-feed="form">${opts([['', '所有形式'], ...Object.keys(FORMS)], feedFilter.form)}</select>
     <select data-feed="station">${opts([['', '所有新聞台'], ...uniq(p => p.data.station.name)], feedFilter.station)}</select>
     ${stations().length ? `<select data-me title="回應身分">${opts(stations().map(s => [s.id, '回應身分：' + s.data.name]), myStation)}</select>` : ''}
     <button data-act="print">列印／存成 PDF</button></div>
-    ${posts.map(postCard).join('') || '<div class="card">目前沒有報導。</div>'}`;
+    <div id="posts"></div>`;
+  feedList();
 }
 
 /* ---------- 編輯台 ---------- */
-let formName = '即時快訊', editingId = '';
+let formName = '簡訊', editingId = '';
 function myDrafts() {
-  const list = by('post').filter(p => p.owner === Store.me && !isPublished(p)).reverse();
+  const list = by('post').filter(p => Store.own(p) && !isPublished(p)).reverse();
   return list.length ? `<h2>我的稿件</h2>` + list.map(p => `<div class="reply"><span class="tag">${STATUS[p.data.status]}</span> ${esc(p.data.title)}
     ${p.data.note && p.data.status === 'returned' ? `<div class="disclaimer">退回理由：${esc(p.data.note)}</div>` : ''}
-    <div class="row"><button data-act="edit" data-id="${esc(p.id)}">修改</button><button data-act="del" data-id="${esc(p.id)}">刪除</button></div></div>`).join('') : '';
+    ${locked(p) ? '' : `<div class="row"><button data-act="edit" data-id="${esc(p.id)}">修改</button><button data-act="del" data-id="${esc(p.id)}">刪除</button></div>`}</div>`).join('') : '';
 }
 function viewCompose() {
   const list = stations();
   if (!list.length) { $('#view').innerHTML = `<div class="card">請先建立新聞台。<p class="row"><button data-tab="stations">自訂新聞台</button><button data-tab="media">從現實媒體挑選</button></p></div>`; return; }
   if (!list.some(s => s.id === myStation)) myStation = list[0].id;
-  const s = find(myStation).data, a = agenda();
+  const s = list.find(x => x.id === myStation).data, a = agenda();
   $('#view').innerHTML = `<div class="cols"><div class="card"><h2>${esc(s.name)}</h2>
     <p class="mute">${esc(s.country)}・${esc(s.type)}</p><p>${esc(s.stance)}</p>
-    ${s.domain && a ? `<p><a href="https://news.google.com/search?q=${encodeURIComponent((a.data.keywords || a.data.title) + ' site:' + s.domain)}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant" target="_blank" rel="noopener">查這家媒體對本議案的真實報導 ↗</a></p><p class="mute">搜不到時，試著把議案關鍵字改成該媒體使用的語言。</p>` : ''}
+    ${s.domain && a ? `<p><a href="https://news.google.com/search?q=${encodeURIComponent((a.data.keywords || a.data.title) + ' site:' + s.domain)}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant" target="_blank" rel="noopener">查這家媒體對本議案的真實報導 ↗</a></p>` : ''}
     <p class="mute">目前議案：${a ? esc(a.data.title + '（' + a.data.stage + '）') : '未設定'}</p>${myDrafts()}</div>
     <form class="card" data-form="post">
     <label>發稿新聞台<select data-me>${opts(list.map(x => [x.id, x.data.name]), myStation)}</select></label>
@@ -170,7 +197,7 @@ function viewStations() {
   const p = preset || {};
   $('#view').innerHTML = `<div class="cols"><form class="card" data-form="station">
     <h2>${p.real ? '扮演現實媒體' : '自訂新聞台'}</h2>
-    ${p.real ? `<p class="mute">以「${esc(p.real)}」的現實背景扮演。發布內容會自動標示為模擬。<button type="button" data-act="clearPreset">改為自訂</button></p>` : ''}
+    ${p.real ? `<p class="mute">以「${esc(p.real)}」的現實背景扮演。<button type="button" data-act="clearPreset">改為自訂</button></p>` : ''}
     <label>台名<input name="name" required maxlength="60" value="${esc(p.real || '')}"></label>
     <label>所在國家<input name="country" required maxlength="40" value="${esc(p.country || '')}"></label>
     <label>媒體類型<select name="type">${opts(Object.values(TYPES), p.type)}</select></label>
@@ -204,7 +231,7 @@ function viewMedia() {
     <label><input type="checkbox" data-mf="award" style="width:auto" ${mf.award ? 'checked' : ''}> 只看有獎項紀錄</label></div>
     <div id="results"></div>
     <div class="card" style="margin-top:12px"><h2>清單裡找不到？線上查 Wikidata</h2>
-    <p class="mute">依上方選的國家，從 Wikidata 抓報紙、電視台、通訊社等。資料由社群維護，可能含已停刊者，請自行查證。</p>
+    
     <button data-act="wikidata">搜尋所選國家的更多媒體</button><div id="wd"></div></div>`;
   mediaResults();
 }
@@ -231,7 +258,12 @@ const VIEWS = { agenda: viewAgenda, feed: viewFeed, compose: viewCompose, statio
 
 /* ---------- 事件 ---------- */
 const ACTIONS = {
-  async edit(el) { const p = find(el.dataset.id); editingId = p.id; formName = p.data.form; }
+  async edit(el) { const p = find(el.dataset.id); editingId = p.id; formName = FORMS[p.data.form] ? p.data.form : '簡訊'; },
+  async headline(el) {
+    const p = find(el.dataset.id), on = !p.data.headline;
+    if (on) for (const o of by('post').filter(x => x.data.headline)) await Store.update(o.id, { ...o.data, headline: false });
+    await Store.update(p.id, { ...p.data, headline: on });
+  }
 };
 const SUBMIT = {
   async join(v) { await Store.join(v.code.trim(), v.key); },
@@ -243,12 +275,12 @@ const SUBMIT = {
   },
   async press(v) { await Store.setPressKey(v.key); toast('記者團密碼已設定'); },
   async post(v, form, btn) {
-    const s = find(myStation)?.data, a = agenda()?.data;
+    const s = stations().find(x => x.id === myStation)?.data, a = agenda()?.data;
     if (!s) throw new Error('找不到新聞台');
     const status = btn?.value === 'draft' ? 'draft' : Store.staff ? 'published' : 'submitted';
     const data = { ...v, form: formName, status, station: { name: s.name, color: s.color, real: s.real }, agendaTitle: a?.title || '', stage: a?.stage || '' };
     const old = find(editingId);
-    if (old && !isPublished(old)) await Store.update(old.id, data); else await Store.add('post', data);
+    if (old && !locked(old)) await Store.update(old.id, data); else await Store.add('post', data);
     editingId = '';
     if (status === 'published') tab = 'feed';
     toast({ draft: '草稿已儲存', submitted: '已送審', published: '已發布' }[status]);
@@ -256,7 +288,7 @@ const SUBMIT = {
   async reply(v, form) {
     const s = stations().find(x => x.id === myStation) || stations()[0];
     if (!s) throw new Error('請先建立新聞台');
-    await Store.add('reply', { ...v, postId: form.dataset.id, station: '【模擬】' + s.data.name });
+    await Store.add('reply', { ...v, postId: form.dataset.id, station: (s.data.real ? '【模擬】' : '') + s.data.name });
   }
 };
 function setStation(id) { myStation = id; localStorage.setItem('newsroom.station', id); }
@@ -301,6 +333,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => {
   const d = e.target.dataset;
   if (d.mf === 'q') { mf.q = e.target.value; mediaResults(); }
+  if (d.q !== undefined) { feedFilter.q = e.target.value; feedList(); }
 });
 document.addEventListener('change', e => {
   const el = e.target, d = el.dataset;

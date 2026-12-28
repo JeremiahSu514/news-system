@@ -1,5 +1,5 @@
 // 記者團審稿、危機、局勢看板、AI 推演（手動貼上）。必須在 app.js 之後載入。
-const STATUS = { draft: '草稿', submitted: '待審', returned: '退回', published: '已發布' };
+const STATUS = { draft: '草稿', submitted: '待審', chair_review: '待主席審核', returned: '退回', published: '已發布' };
 const CRISIS = { active: '進行中', paused: '暫停', resolved: '已解決', exploded: '全面爆發' };
 const staffOnly = () => '<div class="card">這個頁面只有主席和記者團能使用。</div>';
 const deadlineIn = min => new Date(Date.now() + min * 60000).toISOString();
@@ -8,26 +8,27 @@ const secretOf = id => by('secret').find(s => s.data.crisisId === id);
 /* ---------- 審稿 ---------- */
 VIEWS.review = () => {
   if (!Store.staff) { $('#view').innerHTML = staffOnly(); return; }
-  const queue = by('post').filter(p => p.data.status === 'submitted');
+  const queue = by('post').filter(p => p.data.status === 'submitted' || (Store.chair && p.data.status === 'chair_review'));
   $('#view').innerHTML = queue.map(p => {
     const d = p.data;
     return `<form class="card post" style="--c:${color(d.station.color)}" data-form="review" data-id="${esc(p.id)}">
-      <div class="row"><b>${esc(d.station.name)}</b><span class="tag">${esc(d.form)}</span><span class="mute">${esc(d.agendaTitle)}</span></div>
+      <div class="row"><span class="tag">${STATUS[d.status]}</span><b>${esc(d.station.name)}</b><span class="tag">${esc(d.form)}</span><span class="mute">${esc(d.agendaTitle)}</span></div>
       <label>標題<input name="title" required maxlength="120" value="${esc(d.title)}"></label>
       ${(FORMS[d.form] || []).map(([k, label, type]) => `<label>${esc(label)}${Array.isArray(type) ? `<select name="${k}">${opts(type, d[k])}</select>`
         : `<textarea name="${k}" maxlength="8000">${esc(d[k])}</textarea>`}</label>`).join('')}
       <label>退回理由（退回時必填）<input name="note" maxlength="500"></label>
-      <div class="row"><button class="primary" value="publish">通過並發布</button><button value="return">退回修改</button></div></form>`;
+      <div class="row"><button class="primary" value="publish">通過並發布</button>${Store.chair ? '' : '<button value="forward">送主席審核</button>'}<button value="return">退回修改</button></div></form>`;
   }).join('') || '<div class="card">目前沒有待審稿件。</div>';
 };
 
 SUBMIT.review = async (v, form, btn) => {
   const p = find(form.dataset.id);
-  if (!p || p.data.status !== 'submitted') throw new Error('這則稿件已被處理或撤回');
+  if (!p || !['submitted', 'chair_review'].includes(p.data.status)) throw new Error('這則稿件已被處理或撤回');
   const back = btn?.value === 'return';
   if (back && !v.note.trim()) throw new Error('請填退回理由');
-  await Store.update(p.id, { ...p.data, ...v, status: back ? 'returned' : 'published', publishedAt: back ? '' : new Date().toISOString() });
-  toast(back ? '已退回' : '已發布到場上');
+  const status = back ? 'returned' : btn?.value === 'forward' ? 'chair_review' : 'published';
+  await Store.update(p.id, { ...p.data, ...v, status });
+  toast({ returned: '已退回', chair_review: '已送主席', published: '已發布到場上' }[status]);
 };
 
 /* ---------- 危機與局勢 ---------- */
@@ -38,7 +39,7 @@ function crisisCard(c) {
     <div class="row"><span class="tag">${CRISIS[d.status]}</span><b>危機等級 ${d.level}／5</b>
     ${live ? `<span class="tag" data-deadline="${esc(d.deadline)}"></span>` : ''}</div>
     <h3>${esc(d.title)}</h3><p class="body">${esc(d.description)}</p><div class="mute">相關方：${esc(d.countries)}</div>
-    ${Store.staff && secretOf(c.id) ? `<p class="disclaimer">解決條件（代表看不到）：${esc(secretOf(c.id).data.solution)}</p>` : ''}
+    ${Store.staff && secretOf(c.id) ? `<p class="disclaimer">解決條件：${esc(secretOf(c.id).data.solution)}</p>` : ''}
     ${mineResp.map(r => `<div class="reply"><b>${esc(r.data.from)}</b> ${esc(r.data.text)} ${r.data.verdict ? `<span class="tag">${esc(r.data.verdict)}</span>` : ''}</div>`).join('')}
     ${live ? `<form class="row" data-form="response" data-id="${esc(c.id)}" style="margin-top:8px">
       <input name="from" required maxlength="60" placeholder="代表國家／單位" style="width:160px">
@@ -56,9 +57,9 @@ VIEWS.crisis = () => {
   $('#view').innerHTML = `<div class="cols"><div>
     ${Store.staff ? `<form class="card" data-form="crisis"><h2>發起危機</h2>
       <label>名稱<input name="title" required maxlength="120"></label>
-      <label>情勢描述（全場可見）<textarea name="description" required maxlength="3000"></textarea></label>
+      <label>情勢描述<textarea name="description" required maxlength="3000"></textarea></label>
       <label>相關方<input name="countries" required maxlength="200"></label>
-      <label>解決條件（只有記者團和主席可見）<textarea name="solution" required maxlength="2000"></textarea></label>
+      <label>解決條件<textarea name="solution" required maxlength="2000"></textarea></label>
       <label>起始等級<select name="level">${opts(['1', '2', '3', '4'])}</select></label>
       <label>每一級的時限（分鐘）<input name="minutes" type="number" min="1" max="240" value="15" required></label>
       <button class="primary">發起</button></form>
@@ -126,6 +127,7 @@ function buildPrompt() {
       解決條件: secretOf(c.id)?.data.solution,
       代表的應對: by('response').filter(r => r.data.crisisId === c.id).map(r => ({ 來自: r.data.from, 內容: clip(r.data.text, 600) }))
     })),
+    代表送交危機團隊的指令: by('note').filter(n => ['指令', '密函'].includes(n.data.type) && !n.data.reply).slice(-10).map(n => ({ 來自: n.data.from, 類型: n.data.type, 內容: clip(n.data.text, 500) })),
     最近事件: by('event').slice(-15).map(e => ({ 標題: e.data.title, 內容: clip(e.data.text, 300) })),
     最近已發布新聞: by('post').filter(isPublished).slice(-10).map(p => ({ 媒體: p.data.station.name, 標題: p.data.title, 摘要: clip(p.data.lead || p.data.body || p.data.claim || p.data.question, 200) }))
   };
@@ -169,8 +171,8 @@ VIEWS.ai = () => {
     <div class="cols"><div>
     <form class="card" data-form="aiPrompt"><h2>1. 輸入現況，產生提示詞</h2>
       <label>現場發生了什麼<textarea name="situation" maxlength="3000">${esc(situation)}</textarea></label><button class="primary">產生並複製</button>
-      ${aiPrompt ? `<label style="margin-top:8px">提示詞（沒複製成功就手動全選）<textarea readonly name="prompt">${esc(aiPrompt)}</textarea></label>` : ''}
-      <p class="mute">提示詞含危機解決條件和代表的應對，只貼到你自己的 AI 對話，不要投影。</p></form>
+      ${aiPrompt ? `<label style="margin-top:8px">提示詞<textarea readonly name="prompt">${esc(aiPrompt)}</textarea></label>` : ''}
+      </form>
     <form class="card" data-form="aiPaste"><h2>2. 貼回 AI 的回覆</h2>
       <label>回覆內容<textarea name="reply" required></textarea></label><button>檢視結果</button></form></div>
     <div>${r ? `<form data-form="aiApply"><h2>3. 勾選要發布的項目</h2>
@@ -221,14 +223,4 @@ function countdown() {
 setInterval(countdown, 1000);
 document.addEventListener('change', e => {
   if (e.target.dataset.every !== undefined) { localStorage.setItem('newsroom.aiEvery', e.target.value); countdown(); }
-});
-
-/* ---------- 啟動 ---------- */
-run(async () => {
-  await Store.init();
-  await refresh(true);
-  Store.subscribe(() => run(() => refresh(false)));
-  setInterval(() => run(async () => {
-    if (await Store.tick()) await refresh(false);
-  }), 10000);
 });
