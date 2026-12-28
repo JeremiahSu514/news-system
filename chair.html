@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>主持台</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700&family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0c131c);--ink:light-dark(#16202b,#e4e9ef);--mut:light-dark(#5d6874,#97a3b0);
 --un:light-dark(#1b3f6b,#2a5a92);--un2:light-dark(#eef2f7,#141f2c);--line:light-dark(#dde3ea,#26323f);
---acc:light-dark(#b8892b,#d4a849);--card:light-dark(#f7f8fa,#111a25);
+--acc:light-dark(#b8892b,#e3e8ea);--card:light-dark(#f7f8fa,#111a25);
 --serif:"Noto Serif TC","Songti TC",serif;--bad:light-dark(#c62828,#ff7b7b);--ok:light-dark(#1e7a46,#5fd08f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -208,14 +208,14 @@ body.pjv header,body.pjv .robar,body.pjv .pjctl{display:none!important}
 body.pjv{overflow:hidden}
 #vPj{position:fixed;inset:0;z-index:5;background:#0d2240;color:#fff;display:grid;grid-template-rows:auto minmax(0,1fr);gap:2.4vh;padding:2.4vh 3.2vw 3vh;overflow:hidden;font-variant-numeric:tabular-nums}
 #vPj[hidden]{display:none}
-#vPj .lab{color:#d4a849;font-size:clamp(15px,1.7vw,30px);letter-spacing:.06em;font-weight:600}
-.pjtop{display:flex;justify-content:space-between;align-items:flex-end;gap:3vw;border-bottom:2px solid rgba(212,168,73,.55);padding-bottom:1.4vh}
-.pjtop small{display:block;color:#d4a849;font-size:clamp(13px,1.4vw,24px);letter-spacing:.08em}
+#vPj .lab{color:#e3e8ea;font-size:clamp(15px,1.7vw,30px);letter-spacing:.06em;font-weight:600}
+.pjtop{display:flex;justify-content:space-between;align-items:flex-end;gap:3vw;border-bottom:2px solid rgba(255,255,255,.3);padding-bottom:1.4vh}
+.pjtop small{display:block;color:#e3e8ea;font-size:clamp(13px,1.4vw,24px);letter-spacing:.08em}
 .pjtop h1{font-family:var(--serif);font-size:clamp(24px,3.2vw,56px);margin:0;line-height:1.2}
-.pjtop .tp{display:block;color:#b9c6d6;font-size:clamp(14px,1.6vw,28px)}
+.pjtop .tp{display:block;color:#b9c0c3;font-size:clamp(14px,1.6vw,28px)}
 .pjr{text-align:right;flex:none}
 .pjr b{display:block;font-size:clamp(22px,2.8vw,48px);line-height:1.1}
-.pjr span{display:block;color:#b9c6d6;font-size:clamp(13px,1.4vw,24px)}
+.pjr span{display:block;color:#b9c0c3;font-size:clamp(13px,1.4vw,24px)}
 #pjMain{min-height:0;display:grid}
 #pjMain > *{min-height:0}
 .pjc .tm{display:block;font-weight:700;line-height:1;letter-spacing:-.01em}
@@ -226,59 +226,59 @@ body.pjv{overflow:hidden}
 .pjc.sm .pbar{display:none}
 .pjc.warn .tm{color:#f2c94c}.pjc.over .tm{color:#ff7b7b}
 .pbar{display:block;height:1.1vh;min-height:6px;background:rgba(255,255,255,.14);border-radius:99px;overflow:hidden;margin-top:1.4vh}
-.pbar i{display:block;height:100%;background:#d4a849;transition:width .25s linear}
+.pbar i{display:block;height:100%;background:#e3e8ea;transition:width .25s linear}
 .pjc.warn .pbar i{background:#f2c94c}.pjc.over .pbar i{background:#ff7b7b}
 .ps{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:3.4vw;align-items:start}
 .ps.one{grid-template-columns:minmax(0,1fr);place-items:center;text-align:center;align-content:center}
 .phd{display:flex;flex-wrap:wrap;align-items:baseline;gap:.4em 1.2em;margin-bottom:2.4vh}
-.phd .sub{color:#b9c6d6;font-size:clamp(15px,1.7vw,30px)}
+.phd .sub{color:#b9c0c3;font-size:clamp(15px,1.7vw,30px)}
 .ps.one .phd{justify-content:center}
-.ctot{display:flex;align-items:baseline;gap:.6em;margin:0 0 2vh;color:#b9c6d6;font-size:clamp(15px,1.7vw,30px)}
+.ctot{display:flex;align-items:baseline;gap:.6em;margin:0 0 2vh;color:#b9c0c3;font-size:clamp(15px,1.7vw,30px)}
 .pwho{font-size:clamp(36px,min(6vw,10vh),124px);font-weight:700;line-height:1.12;margin:.6vh 0 1.4vh;overflow-wrap:anywhere}
-.pwho small{display:block;font-size:.36em;color:#b9c6d6;font-weight:500}
+.pwho small{display:block;font-size:.36em;color:#b9c0c3;font-weight:500}
 .pside{border-left:2px solid rgba(255,255,255,.12);padding-left:2.4vw;min-height:0;overflow:hidden}
 ol.pq{list-style:none;margin:1.2vh 0 0;padding:0;counter-reset:pq}
 ol.pq li{counter-increment:pq;display:flex;gap:.7em;align-items:baseline;padding:.45em 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:clamp(18px,2.2vw,40px);overflow-wrap:anywhere}
-ol.pq li::before{content:counter(pq);color:#d4a849;font-size:.7em;min-width:1.4em;text-align:right}
-ol.pq li.more,ol.pq li.none{color:#b9c6d6;font-size:clamp(15px,1.6vw,28px)}
+ol.pq li::before{content:counter(pq);color:#e3e8ea;font-size:.7em;min-width:1.4em;text-align:right}
+ol.pq li.more,ol.pq li.none{color:#b9c0c3;font-size:clamp(15px,1.6vw,28px)}
 ol.pq li.more::before,ol.pq li.none::before{content:""}
-.plst{margin-top:1.6vh;padding:.6em .9em;border:1px dashed #d4a849;border-radius:10px;color:#f3e3bd;font-size:clamp(15px,1.6vw,28px)}
+.plst{margin-top:1.6vh;padding:.6em .9em;border:1px dashed #e3e8ea;border-radius:10px;color:#eef1f2;font-size:clamp(15px,1.6vw,28px)}
 .pvh{margin-bottom:2vh}
 .pvh h2{font-family:var(--serif);font-size:clamp(30px,4.4vw,80px);margin:.2vh 0;line-height:1.15}
-.pvh p{margin:0;color:#b9c6d6;font-size:clamp(15px,1.7vw,30px)}
+.pvh p{margin:0;color:#b9c0c3;font-size:clamp(15px,1.7vw,30px)}
 .pnum{display:grid;grid-template-columns:repeat(var(--k),minmax(0,1fr));gap:2.4vw;margin:2vh 0}
 .pnum div{background:rgba(255,255,255,.06);border-radius:16px;padding:2vh 1.6vw;text-align:center;border-top:6px solid var(--c)}
 .pnum b{display:block;font-size:clamp(64px,10vw,190px);line-height:1;color:var(--c)}
 .pnum span{font-size:clamp(18px,2.2vw,40px)}
 .pprog{font-size:clamp(18px,2.2vw,40px);margin:1vh 0 0}
-.prule{color:#b9c6d6;font-size:clamp(14px,1.5vw,26px);margin:.6vh 0 0}
+.prule{color:#b9c0c3;font-size:clamp(14px,1.5vw,26px);margin:.6vh 0 0}
 .prg{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--w,11em),1fr));gap:.5em;font-size:var(--fs,clamp(14px,1.5vw,26px));margin-top:1.4vh;align-content:start;overflow-y:auto;min-height:0;padding:3px 8px 3px 3px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.35) transparent}
 .prg span{display:flex;justify-content:space-between;gap:.5em;padding:.35em .6em;border-radius:8px;background:rgba(255,255,255,.06);border-left:5px solid rgba(255,255,255,.2)}
 .prg span i{font-style:normal;font-weight:700;white-space:nowrap}
 .prg .y{border-color:#5fd08f}.prg .y i{color:#5fd08f}
 .prg .n{border-color:#ff7b7b}.prg .n i{color:#ff7b7b}
-.prg .a{border-color:#b9c6d6}.prg .a i{color:#b9c6d6}
-.prg .p{border-color:#d4a849}.prg .p i{color:#d4a849}
+.prg .a{border-color:#b9c0c3}.prg .a i{color:#b9c0c3}
+.prg .p{border-color:#e3e8ea}.prg .p i{color:#e3e8ea}
 .prg .o{opacity:.45}
 .pvw{display:grid;grid-template-rows:auto auto minmax(0,1fr);min-height:0}
 .pcq{font-family:var(--serif);font-size:clamp(48px,7.5vw,140px);font-weight:700;margin:2vh 0 1vh;text-align:center}
 .plist{font-size:clamp(16px,1.9vw,34px);margin:.8vh 0;text-align:center}
-.plist b{color:#d4a849}.plist.n b{color:#ff7b7b}
+.plist b{color:#e3e8ea}.plist.n b{color:#ff7b7b}
 .pres{display:grid;place-items:center;align-content:center;text-align:center;gap:1.4vh}
 .pres .pv{font-family:var(--serif);font-size:clamp(90px,15vw,280px);font-weight:700;line-height:1}
 .pres.ok .pv{color:#5fd08f}.pres.bad .pv{color:#ff7b7b}
 .pres p{margin:0;font-size:clamp(20px,2.6vw,48px)}
-.pres p.s{color:#b9c6d6;font-size:clamp(15px,1.8vw,32px)}
+.pres p.s{color:#b9c0c3;font-size:clamp(15px,1.8vw,32px)}
 .pa{display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:2vh;min-height:0;height:100%}
 #pjMain{min-height:0}
 .pa .pnum b{font-size:clamp(54px,8vw,150px)}
 .pth{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.4vw}
 .pth div{border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:1.2vh 1vw;text-align:center}
-.pth b{display:block;font-size:clamp(28px,3.6vw,64px);color:#d4a849;line-height:1.1}
-.pth span{font-size:clamp(13px,1.4vw,24px);color:#b9c6d6}
+.pth b{display:block;font-size:clamp(28px,3.6vw,64px);color:#e3e8ea;line-height:1.1}
+.pth span{font-size:clamp(13px,1.4vw,24px);color:#b9c0c3}
 .pmsg{display:grid;place-items:center;text-align:center;font-family:var(--serif);font-size:clamp(40px,7vw,140px);font-weight:700;line-height:1.25;white-space:pre-wrap;overflow-wrap:anywhere;padding:0 4vw}
 .pmsg.idle{color:rgba(255,255,255,.85);font-size:clamp(34px,5vw,96px)}
-.pmsg.idle small{display:block;font-size:.4em;color:#d4a849;font-family:"Noto Sans TC",system-ui,sans-serif;font-weight:500;margin-top:2vh}
+.pmsg.idle small{display:block;font-size:.4em;color:#e3e8ea;font-family:"Noto Sans TC",system-ui,sans-serif;font-weight:500;margin-top:2vh}
 .pjhint{position:fixed;left:50%;bottom:1.6vh;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;padding:.5em 1.1em;border-radius:99px;font-size:14px;z-index:6;transition:opacity .6s;pointer-events:none}
 .pjhint.off{opacity:0}
 #pjX{position:fixed;top:10px;right:10px;z-index:7;opacity:0;transition:opacity .2s;background:rgba(0,0,0,.5);color:#fff;min-height:36px;padding:0 14px}
@@ -346,13 +346,13 @@ body.gated #vAtt,body.gated #vCom,body.gated #vMot,body.gated #vSpk,body.gated #
 @media(max-width:600px){.rcr{grid-template-columns:minmax(0,1fr)}.rcr .k{display:none}.rcb{justify-content:flex-start}}
 .prc .pcur{font-family:var(--serif);font-size:clamp(30px,min(7vw,11vh),130px);font-weight:700;line-height:1.15;margin:.4vh 0 1.4vh;overflow-wrap:anywhere}
 .prg .pv{border-color:#8cc6f5}.prg .pv i{color:#8cc6f5}
-.prg .cur{outline:3px solid #d4a849;opacity:1}
+.prg .cur{outline:3px solid #e3e8ea;opacity:1}
 .patt{grid-template-rows:auto minmax(0,1fr)}
 .pstat{display:grid;grid-template-columns:1.6fr repeat(5,minmax(0,1fr));gap:1vw}
 .pstat div{background:rgba(255,255,255,.06);border-radius:12px;padding:1vh .8vw;border-top:4px solid var(--c);text-align:center;min-width:0}
 .pstat b{display:block;color:var(--c);font-size:clamp(20px,min(3vw,6vh),56px);line-height:1.15}
-.pstat b small{font-size:.5em;color:#b9c6d6}
-.pstat span{display:block;font-size:clamp(11px,min(1.05vw,2.2vh),19px);color:#b9c6d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pstat b small{font-size:.5em;color:#b9c0c3}
+.pstat span{display:block;font-size:clamp(11px,min(1.05vw,2.2vh),19px);color:#b9c0c3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .prg.fit{--w:9em;margin-top:0;gap:.4em}
 .prg.fit span{padding:.3em .55em}
 .prg.fit b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -417,21 +417,21 @@ details.tools summary{font-weight:600;font-size:14px}
 @media(max-width:600px){main > section,.layout > div > section,#vAtt section{padding:14px;border-radius:12px}}
 /* projector additions */
 .pmainc{min-width:0}
-.pyld{display:inline-block;margin:0 0 1.2vh;padding:.3em .8em;border-radius:99px;background:rgba(212,168,73,.16);color:#f3e3bd;font-size:clamp(16px,1.9vw,34px)}
+.pyld{display:inline-block;margin:0 0 1.2vh;padding:.3em .8em;border-radius:99px;background:rgba(255,255,255,.12);color:#eef1f2;font-size:clamp(16px,1.9vw,34px)}
 .pyld b{color:#fff}
-.pper{color:#b9c6d6;font-size:clamp(15px,1.7vw,30px);margin-top:1.2vh}
-.pnext{background:rgba(255,255,255,.07);border-radius:16px;padding:2vh 1.6vw;border-left:6px solid #d4a849}
+.pper{color:#b9c0c3;font-size:clamp(15px,1.7vw,30px);margin-top:1.2vh}
+.pnext{background:rgba(255,255,255,.07);border-radius:16px;padding:2vh 1.6vw;border-left:6px solid #e3e8ea}
 .pnext b{display:block;font-size:clamp(32px,4.6vw,88px);line-height:1.15;margin-top:.4vh;overflow-wrap:anywhere}
-#vPj em{font-style:normal;font-size:.5em;margin-left:.6em;padding:.1em .5em;border-radius:99px;background:rgba(255,255,255,.12);color:#d4a849;vertical-align:middle}
+#vPj em{font-style:normal;font-size:.5em;margin-left:.6em;padding:.1em .5em;border-radius:99px;background:rgba(255,255,255,.12);color:#e3e8ea;vertical-align:middle}
 #vPj em.y{color:#5fd08f}#vPj em.n{color:#ff7b7b}
 ol.pq em{font-size:.75em!important}
-#vPj .dim{color:#7f93ab}
+#vPj .dim{color:#8c9498}
 .pmo{display:grid;align-content:start;gap:1.6vh}
 ol.pml{list-style:none;margin:0;padding:0;display:grid;gap:1.2vh}
 ol.pml li{display:flex;gap:1.2vw;align-items:center;background:rgba(255,255,255,.06);border-radius:14px;padding:1.4vh 1.4vw}
-ol.pml .k{font-size:clamp(22px,2.6vw,46px);color:#d4a849;font-weight:700;min-width:1.4em;text-align:center}
+ol.pml .k{font-size:clamp(22px,2.6vw,46px);color:#e3e8ea;font-weight:700;min-width:1.4em;text-align:center}
 ol.pml b{display:block;font-size:clamp(22px,2.8vw,50px)}
-ol.pml small{display:block;color:#b9c6d6;font-size:clamp(14px,1.5vw,26px)}
+ol.pml small{display:block;color:#b9c0c3;font-size:clamp(14px,1.5vw,26px)}
 /* duties */
 .pnow{margin-bottom:4vh}
 .pnow p{margin:1.5vh 0 0;font-size:clamp(22px,2.8vw,54px);color:rgba(255,255,255,.85)}
@@ -510,7 +510,7 @@ body.embed #pjX,body.ro #pjX{display:none!important}
 #pjAlert:empty,#pjDoc:empty,#pjNews:empty,body.pjdoc #pjMain:empty{display:none}
 #pjAlert{display:grid;gap:.6vh;flex:none;font-size:clamp(15px,1.7vw,30px)}
 #pjAlert div{background:#8e2430;border-radius:10px;padding:.7vh 1.2vw}
-#pjNews{flex:none;border-top:1px solid rgba(255,255,255,.18);padding-top:1.2vh;font-size:clamp(14px,1.5vw,26px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#d6dfea}
+#pjNews{flex:none;border-top:1px solid rgba(255,255,255,.18);padding-top:1.2vh;font-size:clamp(14px,1.5vw,26px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#dde2e4}
 #vPj #pjNews .lab{font-size:inherit;margin-right:.5em}
 body.pjdoc #pjMain{flex:none}
 #pjDoc{flex:1;min-height:0;overflow:auto;background:#fff;color:#16202b;border-radius:14px;padding:2vh 2vw;font-size:clamp(17px,1.9vw,34px);line-height:1.6;display:flex;flex-direction:column}
@@ -523,6 +523,116 @@ body.pjdoc #pjMain{flex:none}
 .pmini{display:flex;flex-wrap:wrap;align-items:baseline;gap:.4vh 2vw;font-size:clamp(16px,2vw,36px)}
 .pmini > b{font-size:1.5em}
 #vPj .pmini .pjc .tm{font-size:clamp(28px,3.6vw,64px)}
+</style>
+<style>
+/* ---------- 與新聞系統同一套材質：拉絲鋼牆、緞面鋼板、煙燻玻璃（變數與 style.css 相同） ---------- */
+:root{color-scheme:light;--bg:transparent;--ink:#121212;--mut:#565d61;--line:#c3c9cb;--card:#f4f5f5;--un:#24282a;--un2:#ffffff80;--in:#ffffffd9;--acc:#24282a;--bad:#8a1f2a;--ok:#22593f;
+--sh:none;--steel:linear-gradient(#4b5054,#222527 50%,#101112 51%,#2b2e31);--plate:linear-gradient(#fff,#d9dee0);
+--serif:Didot,"Bodoni 72",Baskerville,"Noto Serif TC","Songti TC","PMingLiU",serif;--text:Baskerville,"Noto Serif TC","Songti TC","PMingLiU",serif}
+html{background:none}
+body{background:none;color:var(--ink);font:15px/1.65 var(--text);-webkit-font-smoothing:antialiased}
+body:not(.embed){background:#1b1c1e url(wall.webp) center top/cover fixed}
+h1,h2,h3,.brand,.verdict{font-family:var(--serif);font-weight:400;letter-spacing:.08em}
+h3{font-weight:700;letter-spacing:.02em}
+.sh{align-items:center}
+.sh h2,.stats h2,.pan h2,.vbox h2{font-size:21px;font-weight:400;letter-spacing:.12em}
+.sh h2+.n::after{content:none}
+input,select,textarea,button,.tools,.mo,.pan,.clk,.st,.rc,.rcr,.cc,.vbox,.big div,.chk span,.warn,.empty,.seg,.stats,.st .r,.chip,.rnext,.plast,ol.q li,.create,#toast,.pvt,.st .mine{border-radius:2px!important}
+input,select,textarea{border-color:var(--line);background:var(--in)}
+input:hover,select:hover,textarea:hover{border-color:#8f979b}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+button{background:var(--steel);border:1px solid #0b0c0d;box-shadow:inset 0 1px 0 #ffffff55,0 2px 6px #00000033;letter-spacing:.06em;font-weight:400}
+button:hover:not(:disabled){background:linear-gradient(#62686d,#34383b 50%,#1d1f21 51%,#3d4246)}
+button.ghost,button.danger,button.x,.x,.chips button,.rcb button,.rc button,.dut button,.rcg button{background:var(--plate);color:var(--ink)!important;border:1px solid #8f979b;box-shadow:inset 0 1px 0 #fff}
+button.danger,.x:hover{color:var(--bad)!important}
+button.ghost:hover:not(:disabled),button.danger:hover:not(:disabled),.x:hover,.chips button:hover,.rcb button:hover,.rc button:hover,.dut button:hover,.rcg button:hover{background:linear-gradient(#fff,#eef1f2)}
+button.armed{background:linear-gradient(#a4303c,#6e1f25)!important;color:#fff!important}
+button.acc{background:var(--steel);color:#fff}
+.sw{border-radius:20px!important;box-shadow:none;border:0;background:#aab1b4}.sw:checked{background:var(--un)}
+.seg{border-color:#8f979b}.seg button{border:0;box-shadow:none;background:var(--plate);color:var(--ink)}.seg button.on{background:var(--steel);color:#fff}
+/* 分頁列：和上方的分頁同一片玻璃 */
+header{background:linear-gradient(#ffffff1f,#ffffff08 50%,#00000040),#2b2e30d9;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:0;border-bottom:1px solid #000;box-shadow:inset 0 -1px 0 #ffffff26,0 8px 20px #00000059}
+.bar{padding:0 20px;max-width:1240px}
+.bar nav{gap:4px}
+.bar nav a{border-radius:0;font-size:15px;font-weight:400;padding:11px 12px 9px;color:#c5cbce;border-bottom:2px solid transparent}
+.bar nav a:hover{color:#fff;background:#ffffff14}
+.bar nav a.on{color:#fff;font-weight:700;background:linear-gradient(transparent,#ffffff2b);border-bottom-color:#e8ecee}
+.sync{color:#c5cbce}
+.bar .pjctl{padding:6px 0}
+.bar .pjctl .ghost{background:#ffffff14;box-shadow:none}
+.robar{background:#00000059;color:#dde2e4}
+/* 直接放在牆上的標題用淺色，鋼板上的內容用深色 */
+.ctop{padding-top:20px}
+.ctop .in{max-width:1200px}
+.ctop:not(.slim) .in{background:linear-gradient(158deg,#ffffff8c,#ffffff00 46%,#ffffff40 52%,#c9ced059),#eef0f0 url(panel.webp) center/1600px;border:1px solid #9aa1a5;border-radius:3px;box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px #ffffffa6,0 14px 30px #00000066;padding:18px 24px 22px}
+.ctop:not(.slim) label{color:var(--mut)}
+.rcl{overflow-x:clip}
+.chip,.st .r{color:#fff!important}
+.pct input{width:76px}
+.ctop.slim h1{font-size:28px;letter-spacing:.12em;color:#eceeef;text-shadow:0 2px 3px #000000b0}
+.ctop.slim p,.ctop label,.gbox p{color:#cfd5d8}
+.ctop input{background:var(--in)}
+.ctop input#fName{font-family:var(--serif);font-weight:700}
+.gbox h1{color:#eceeef}
+main > section,#rBody > section,.layout > div > section,#vAtt section,.stats,.pan,.cc,#party .card{background:linear-gradient(158deg,#ffffff8c,#ffffff00 46%,#ffffff40 52%,#c9ced059),#eef0f0 url(panel.webp) center/1600px;border:1px solid #9aa1a5;border-radius:3px;
+  box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px #ffffffa6,0 14px 30px #00000066;padding:22px 24px}
+.pan.cau,#voteSec{border-color:#24282a!important}
+.vbox{border-color:#24282a}
+.tools,.mo,.st,.clk,.rc,.rcr,.big div,ol.q li,.rexp{background:#ffffff8c;border:1px solid var(--line)}
+.tools{border-color:#d3d7d8}
+.empty{border-color:#aab1b4}
+.st.me{border-color:#24282a;box-shadow:inset 4px 0 0 #24282a}
+.rcr.cur{border:1px solid #24282a;box-shadow:inset 4px 0 0 #24282a,0 4px 12px #00000026;background:#fff}
+.rcr .nm{font-size:18px}
+.rcr.cur .nm::before{content:none}
+.rcb button,.rc button{color:#3c4245!important}
+.rcb button.on[data-rc=p],.rc button.y.on,.rc button.ys.on{background:linear-gradient(#3c7a5a,#22593f 50%,#174330 51%,#2a6448);border-color:#123626;color:#fff!important}
+.rcb button.on[data-rc=pv],.rc button.p.on,.rc button.r.on,.dut button.on,.chips button.on{background:var(--steel);border-color:#0b0c0d;color:#fff!important}
+.rcb button.on[data-rc=a],.rc button.a.on{background:linear-gradient(#9aa1a5,#767e82);border-color:#5f676b;color:#fff!important}
+.rc button.n.on,.rc button.ns.on{background:linear-gradient(#a4303c,#6e1f25);border-color:#4f1319;color:#fff!important}
+.rcsum .ok,.rcsum .bad{font-size:16px}
+.tr .b,.br .b,.pb,.pb i{border-radius:0;background:#c9ced0}.pb i,.br .b i{background:var(--un)}
+.stats td.v,.pvt{color:var(--un)!important}
+.warn{background:#f5e4e5}
+#toast{background:var(--ink);color:#fff;font-size:15px}
+#party{background:#000000a6}
+#party .emb{width:150px;display:block;margin:0 auto 14px;filter:drop-shadow(0 6px 6px #00000066)}
+#party h2{color:var(--ink);letter-spacing:.2em}
+/* 選國家視窗 */
+#pk{--ab:#24282a;--ag:transparent;--ac:#ffffff9e;--al:#c3c9cb;--am:#565d61;--af:#ffffffa6;background:#000000a6;font-family:var(--text)}
+.ap{color:var(--ink);border-radius:3px;border:1px solid #9aa1a5;background:linear-gradient(158deg,#ffffff8c,#ffffff00 46%,#ffffff40 52%,#c9ced059),#eef0f0 url(panel.webp) center/cover;box-shadow:inset 0 1px 0 #fff,0 24px 80px #000000a6}
+.ap-bar h2{font-family:var(--serif);font-size:20px;font-weight:400;letter-spacing:.12em}
+.ap button,.ap button:hover:not(:disabled){box-shadow:none;border:0}
+.ap button.ap-b,.ap button.ap-b:hover:not(:disabled){background:none}
+.ap button.ap-b.red{color:var(--bad)}
+.ap .ap-chips button,.ap .ap-seg button{border:1px solid #aab1b4;border-radius:2px;background:var(--plate);color:var(--ink)!important}
+.ap .ap-chips button.on,.ap .ap-seg button.on{background:var(--steel);color:#fff!important;border-color:#0b0c0d}
+.ap-seg{background:none;padding:0;gap:4px}
+.ap-s input,.ap-grid,.ap-g,.ap button.ap-w,.ap-time input{border-radius:2px}
+.ap-s input,.ap-grid,.ap-g{border:1px solid var(--line)}
+.ap button.ap-c,.ap button.ap-c:hover:not(:disabled){background:none;color:var(--ink);box-shadow:0 1px 0 var(--al)}
+.ap button.ap-c:hover:not(:disabled){background:#fff}
+.ap-c i{border-radius:2px;line-height:18px}
+.ap button.ap-w{background:var(--steel)}
+.ap-h h3{font-size:14px;letter-spacing:.06em}
+/* 投影：同一面鋼牆，壓暗以保持遠處可讀 */
+#vPj{background:linear-gradient(#0c0d0e8c,#0c0d0ec7),#1b1c1e url(wall.webp) center top/cover;font-family:"Noto Sans TC",system-ui,sans-serif}
+.pjtop{align-items:center}
+.pjtop::before{content:"";flex:none;width:clamp(48px,6.4vw,124px);aspect-ratio:745/820;background:url(eagle.png) center/contain no-repeat;filter:drop-shadow(0 4px 6px #000000b3)}
+.pjtop > div:first-of-type{flex:1;min-width:0}
+.pjtop h1,.pvh h2,.pmsg,.prc .pcur,.pcq,.pres .pv{letter-spacing:.04em}
+.pjtop h1{background:linear-gradient(#fff 15%,#c4cbce 48%,#8f979b 54%,#eef1f2 88%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pnum div,.pstat div,.pth div,.prg span,ol.pml li,.pnext,#pjAlert div,#pjDoc,.plst,.pyld{border-radius:3px}
+.pnum div,.pstat div,.pth div,ol.pml li,.pnext{background:linear-gradient(#ffffff24,#ffffff0d 50%,#00000026);border-left:0;border-right:0;border-bottom:0;box-shadow:inset 0 0 0 1px #ffffff1f,0 8px 20px #00000040}
+.pth div{border-top:1px solid #ffffff40}
+.pstat div,.pnum div{border-top:4px solid var(--c)}
+.prg span{background:#ffffff1a}
+.prg .o{opacity:.62}
+.pbar{border-radius:0}
+.pmsg.idle{align-content:center}
+.pmsg.idle::before{content:"";width:min(34vh,30vw);aspect-ratio:745/820;background:url(eagle.png) center/contain no-repeat;margin-bottom:3vh;filter:drop-shadow(0 14px 20px #000000b3)}
+#pjX{border-color:#ffffff40}
+@media(max-width:600px){main > section,#rBody > section,.layout > div > section,#vAtt section{padding:15px}.bar{padding:0 10px}.bar nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.bar nav a{white-space:nowrap}}
 </style>
 <style id="dutyCss"></style>
 </head>
@@ -727,15 +837,15 @@ body.pjdoc #pjMain{flex:none}
 </div></div>
 <div id="toast" role="status"></div>
 <div id="party" hidden role="dialog" aria-label="決議通過"><div class="card">
-  <svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="44" fill="none" stroke="var(--acc)" stroke-width="4"/><path d="M48 18l8.8 17.8 19.6 2.9-14.2 13.8 3.4 19.5L48 62.8 30.4 72l3.4-19.5L19.6 38.7l19.6-2.9z" fill="var(--acc)"/></svg>
+  <img class="emb" src="eagle.png" alt="">
   <h2>決議通過</h2><p class="t" id="pTopic"></p><p id="pTally"></p>
   <button type="button" id="pClose">關閉</button>
 </div></div>
 
-<script src="config.js?v=20261228-3"></script>
-<script src="store.js?v=20261228-3"></script>
-<script src="floordb.js?v=20261228-3"></script>
-<script src="docview.js?v=20261228-3"></script>
+<script src="config.js?v=20261228-4"></script>
+<script src="store.js?v=20261228-4"></script>
+<script src="floordb.js?v=20261228-4"></script>
+<script src="docview.js?v=20261228-4"></script>
 <script>
 {
 const UN = "阿富汗,阿爾巴尼亞,阿爾及利亞,安道爾,安哥拉,安地卡及巴布達,阿根廷,亞美尼亞,澳洲,奧地利,亞塞拜然,巴哈馬,巴林,孟加拉,巴貝多,白俄羅斯,比利時,貝里斯,貝南,不丹,玻利維亞,波士尼亞與赫塞哥維納,波札那,巴西,汶萊,保加利亞,布吉納法索,蒲隆地,維德角,柬埔寨,喀麥隆,加拿大,中非共和國,查德,智利,中國,哥倫比亞,葛摩,剛果共和國,哥斯大黎加,象牙海岸,克羅埃西亞,古巴,賽普勒斯,捷克,北韓,剛果民主共和國,丹麥,吉布地,多米尼克,多明尼加,厄瓜多,埃及,薩爾瓦多,赤道幾內亞,厄利垂亞,愛沙尼亞,史瓦帝尼,衣索比亞,斐濟,芬蘭,法國,加彭,甘比亞,喬治亞,德國,迦納,希臘,格瑞那達,瓜地馬拉,幾內亞,幾內亞比索,蓋亞那,海地,宏都拉斯,匈牙利,冰島,印度,印尼,伊朗,伊拉克,愛爾蘭,以色列,義大利,牙買加,日本,約旦,哈薩克,肯亞,吉里巴斯,科威特,吉爾吉斯,寮國,拉脫維亞,黎巴嫩,賴索托,賴比瑞亞,利比亞,列支敦斯登,立陶宛,盧森堡,馬達加斯加,馬拉威,馬來西亞,馬爾地夫,馬利,馬爾他,馬紹爾群島,茅利塔尼亞,模里西斯,墨西哥,密克羅尼西亞,摩納哥,蒙古,蒙特內哥羅,摩洛哥,莫三比克,緬甸,納米比亞,諾魯,尼泊爾,荷蘭,紐西蘭,尼加拉瓜,尼日,奈及利亞,北馬其頓,挪威,阿曼,巴基斯坦,帛琉,巴拿馬,巴布亞紐幾內亞,巴拉圭,秘魯,菲律賓,波蘭,葡萄牙,卡達,南韓,摩爾多瓦,羅馬尼亞,俄羅斯,盧安達,聖克里斯多福及尼維斯,聖露西亞,聖文森及格瑞那丁,薩摩亞,聖馬利諾,聖多美普林西比,沙烏地阿拉伯,塞內加爾,塞爾維亞,塞席爾,獅子山,新加坡,斯洛伐克,斯洛維尼亞,索羅門群島,索馬利亞,南非,南蘇丹,西班牙,斯里蘭卡,蘇丹,蘇利南,瑞典,瑞士,敘利亞,塔吉克,泰國,東帝汶,多哥,東加,千里達及托巴哥,突尼西亞,土耳其,土庫曼,吐瓦魯,烏干達,烏克蘭,阿拉伯聯合大公國,英國,坦尚尼亞,美國,烏拉圭,烏茲別克,萬那杜,委內瑞拉,越南,葉門,尚比亞,辛巴威".split(",");
@@ -884,8 +994,11 @@ function enter(id){
   }, lfail));
 }
 function subRest(id){
+  let gotMem = false; // 第一次讀到的名單直接顯示，之後加入的才滑入
   unsubC.push(db.collection(`committees/${id}/members`).onSnapshot(s=>{
-    members = new Map(s.docs.map(d=>[d.id,{id:d.id,...d.data()}])); renderMembers();
+    const had = members; members = new Map(s.docs.map(d=>[d.id,{id:d.id,...d.data()}]));
+    if(gotMem) noteEnter(had); gotMem = true;
+    renderMembers();
   }, lfail));
   unsubC.push(db.collection(`committees/${id}/staff`).onSnapshot(s=>{
     staff = new Map(s.docs.map(d=>[d.id,{id:d.id,...d.data()}])); renderStaff();
@@ -1511,7 +1624,7 @@ function party(){
     $("pTopic").textContent = m.topic ? "決議草案 "+m.topic : "決議草案";
     $("pTally").textContent = m.cons ? "共識通過"+(Array.isArray(m.rsv)&&m.rsv.length?`（保留：${m.rsv.join("、")}）`:"") : `同意 ${r.y||0}・反對 ${r.n||0}・棄權 ${r.a||0}`;
     const box = $("party"); box.querySelectorAll(".cf").forEach(x=>x.remove());
-    const cols = ["#1b3f6b","#d4a849","#4f8fd6","#e4574b","#3aa676","#f2c94c","#ffffff"];
+    const cols = ["#8f979b","#6b7276","#aab1b4","#7d8589"].map(c=>`linear-gradient(115deg,#fff,${c} 48%,#eef1f2 54%,${c})`);
     for(let i=0;i<120;i++){
       const c = document.createElement("i"); c.className="cf";
       c.style.cssText = `left:${Math.random()*100}%;background:${cols[i%cols.length]};animation-duration:${2.8+Math.random()*2.6}s;animation-delay:${Math.random()*1.6}s;--dx:${(Math.random()-.5)*240}px;--r:${(Math.random()*4-2)*360}deg;width:${6+Math.random()*8}px;height:${10+Math.random()*10}px`;
@@ -1943,6 +2056,23 @@ const RCL = Object.fromEntries(RCV);
 const rcOn = () => !!(com && com.rc && com.rc.on);
 const canPV = m => m.rank==="std" || m.rank==="veto";
 const rcRows = new Map();
+/* 新加入的國家依序滑入；記開始時間，中途重畫時接著播 */
+const SLIDE = 450, EASE = "cubic-bezier(.22,1,.36,1)", enterAt = new Map();
+let enterLast = 0;
+const calm = matchMedia("(prefers-reduced-motion:reduce)");
+function noteEnter(had){
+  const now = performance.now(), add = sorted().filter(m=>!had.has(m.id));
+  for(const [id,t] of enterAt) if(t+SLIDE<now || !members.has(id)) enterAt.delete(id);
+  // 投影一次看得到全部，間隔平均分配；主持台只看得到前面幾列，間隔固定
+  const step = view==="p" ? Math.min(45, 1200/(add.length||1)) : 45;
+  for(const m of add){ enterLast = Math.min(Math.max(now, enterLast+step), now+1200); enterAt.set(m.id, enterLast); }
+}
+function slideIn(el, id){
+  const t = enterAt.get(id), now = performance.now();
+  if(t===undefined || t+SLIDE<now || calm.matches) return;
+  const a = el.animate([{transform:"translateX(-60px)",opacity:0},{transform:"none"}], {duration:SLIDE, easing:EASE, fill:"backwards"});
+  a.currentTime = now-t;
+}
 function rcOf(m){
   if(rcOn()) return ((com.rc.m||{})[m.id]) || "";
   return m.present ? (m.pv ? "pv" : "p") : "a";
@@ -1961,11 +2091,14 @@ function renderAtt(){
   $("rcProg").textContent = on ? `已點 ${marked} / ${list.length}` : "";
   const pv = list.filter(m=>m.present&&m.pv).length;
   $("rcSum").innerHTML = c.T ? `<span>出席 <b>${c.P}</b> / ${c.T}</span><span>出席並投票 <b>${pv}</b></span><span>法定開會人數 <b>${q}</b></span><span class="${c.P>=q?"ok":"bad"}"><b>${c.P>=q?"已達法定人數":"未達法定人數"}</b></span>` : "";
+  const box = $("rcList"), was = new Map(), fresh = []; let prev = null;
+  // 名單有增減時，記下原本的位置，讓其他列滑到新位置而不是跳過去
+  if(!calm.matches && rcRows.size && (list.length!==rcRows.size || list.some(m=>!rcRows.has(m.id))))
+    for(const [id,r] of rcRows){ const y = r.getBoundingClientRect().top; if(y>-200 && y<innerHeight+200) was.set(id, y); }
   for(const [id,r] of rcRows) if(!members.has(id)){ r.remove(); rcRows.delete(id); }
-  const box = $("rcList"); let prev = null;
   list.forEach((m,i)=>{
     let r = rcRows.get(m.id);
-    if(!r){ r = document.createElement("div"); r.className = "rcr"; r.dataset.m = m.id; rcRows.set(m.id, r); }
+    if(!r){ r = document.createElement("div"); r.className = "rcr"; r.dataset.m = m.id; rcRows.set(m.id, r); fresh.push(m.id); }
     const v = rcOf(m), k = [i, m.name, m.rank, v, cur&&cur.id===m.id].join("|");
     if(r.dataset.k!==k){
       r.dataset.k = k;
@@ -1976,6 +2109,9 @@ function renderAtt(){
     if(want!==r) box.insertBefore(r, want);
     prev = r;
   });
+  fresh.forEach(id=>slideIn(rcRows.get(id), id));
+  for(const [r,dy] of [...was].filter(([id])=>rcRows.has(id)).map(([id,y])=>[rcRows.get(id), y-rcRows.get(id).getBoundingClientRect().top]))
+    if(Math.abs(dy)>1) r.animate([{transform:`translateY(${dy}px)`},{transform:"none"}], {duration:SLIDE, easing:EASE});
   if(on && cur && rcScrollTo!==cur.id){ rcScrollTo = cur.id; const r = rcRows.get(cur.id); if(r) r.scrollIntoView({block:"center",behavior:"smooth"}); }
 }
 let rcScrollTo = null;
@@ -2034,7 +2170,7 @@ function pjRc(){
   const cnt = v => marked.filter(m=>rcOf(m)===v).length;
   return `<div class="pa prc">
     <div><span class="lab">點名中・已點 ${marked.length} / ${n}</span><div class="pcur">${cur ? esc(cur.name) : "點名完畢"}</div></div>
-    <div class="pth"><div><b style="color:#5fd08f">${cnt("p")}</b><span>出席</span></div><div><b style="color:#8cc6f5">${cnt("pv")}</b><span>出席並投票</span></div><div><b style="color:#b9c6d6">${cnt("a")}</b><span>缺席</span></div><div><b>${q}</b><span>法定開會人數</span></div></div>
+    <div class="pth"><div><b style="color:#5fd08f">${cnt("p")}</b><span>出席</span></div><div><b style="color:#8cc6f5">${cnt("pv")}</b><span>出席並投票</span></div><div><b style="color:#b9c0c3">${cnt("a")}</b><span>缺席</span></div><div><b>${q}</b><span>法定開會人數</span></div></div>
     <div class="prg" style="--fs:${fs};--w:${n<=30?"12em":"10em"}">${list.map(m=>{ const v = rcOf(m); return `<span class="${v==="pv"?"pv":v==="p"?"y":v==="a"?"a":"o"}${cur&&cur.id===m.id?" cur":""}"><b>${esc(m.name)}</b><i>${v?RCL[v]:"—"}</i></span>`; }).join("")}</div></div>`;
 }
 
@@ -2144,11 +2280,11 @@ function pjVote(m){
   if(inCons(m)){
     const {obj, rsv} = consInfo(m, el);
     return `<div class="pvw">${head}
-      <div>${`<div class="pnum" style="--k:3"><div style="--c:#5fd08f"><b>${el.length-obj.length-rsv.length}</b><span>無異議</span></div><div style="--c:#d4a849"><b>${rsv.length}</b><span>保留</span></div><div style="--c:#ff7b7b"><b>${obj.length}</b><span>反對</span></div></div>`}
+      <div>${`<div class="pnum" style="--k:3"><div style="--c:#5fd08f"><b>${el.length-obj.length-rsv.length}</b><span>無異議</span></div><div style="--c:#e3e8ea"><b>${rsv.length}</b><span>保留</span></div><div style="--c:#ff7b7b"><b>${obj.length}</b><span>反對</span></div></div>`}
       ${rsv.length?`<p class="plist"><b>保留：</b>${pjNames(rsv)}</p>`:""}${obj.length?`<p class="plist n"><b>反對：</b>${pjNames(obj)}</p>`:""}</div></div>`;
   }
   const j = judge(m,t,el), c = j.c, bl = ballot(m,t,el);
-  const ks = sub ? ["y","n","a"] : ["y","n"], col = {y:"#5fd08f", n:"#ff7b7b", a:"#b9c6d6"};
+  const ks = sub ? ["y","n","a"] : ["y","n"], col = {y:"#5fd08f", n:"#ff7b7b", a:"#b9c0c3"};
   const nums = `<div class="pnum" style="--k:${ks.length}">${ks.map(k=>`<div style="--c:${col[k]}"><b>${c[k]}</b><span>${VL[k]}</span></div>`).join("")}</div>`;
   const prog = `<p class="pprog">已投 ${bl.cast} / ${bl.want}</p><p class="prule">${esc(j.rule)}</p>`;
   if(m.method!=="roll") return `<div class="pvw">${head}<div>${nums}${prog}</div></div>`;
@@ -2161,7 +2297,7 @@ function pjVote(m){
     const cls = v==="p" ? (v2||"p") : ({y:"y",ys:"y",n:"n",ns:"n",a:"a"}[v]||"o");
     return `<span class="${cls}"><b>${esc(x.name)}</b><i>${esc(lbl||"—")}</i></span>`;
   }).join("");
-  return `<div class="pvw">${head}<div style="display:flex;gap:2vw;align-items:baseline;flex-wrap:wrap">${ks.map(k=>`<span style="font-size:clamp(20px,2.6vw,46px);color:${col[k]}">${VL[k]} <b>${c[k]}</b></span>`).join("")}<span class="pprog" style="margin:0;color:#b9c6d6">已投 ${bl.cast} / ${bl.want}</span></div>
+  return `<div class="pvw">${head}<div style="display:flex;gap:2vw;align-items:baseline;flex-wrap:wrap">${ks.map(k=>`<span style="font-size:clamp(20px,2.6vw,46px);color:${col[k]}">${VL[k]} <b>${c[k]}</b></span>`).join("")}<span class="pprog" style="margin:0;color:#b9c0c3">已投 ${bl.cast} / ${bl.want}</span></div>
     <div class="prg" style="--fs:${fs};--w:${w}">${chips}</div></div>`;
 }
 function pjRes(m){
@@ -2179,7 +2315,7 @@ function pjAtt(){
   const n = list.length, fs = n<=30 ? "clamp(15px,1.7vw,30px)" : n<=80 ? "clamp(12px,1.2vw,22px)" : "clamp(10px,.85vw,16px)";
   const st = (v, l, c) => `<div style="--c:${c}"><b>${v}</b><span>${l}</span></div>`;
   return `<div class="pa patt">
-    <div class="pstat">${st(`${c.P}<small> / ${c.T}</small>`, c.T ? (ok ? "出席・已達法定人數" : "出席・未達法定人數") : "出席", ok ? "#5fd08f" : "#ff7b7b")}${st(c.V, "有投票權", "#8cc6f5")}${st(q, "法定開會人數", "#d4a849")}${st(th("proc"), "程序性投票", "#d4a849")}${st(th("oper"), "實質性表決", "#d4a849")}${st(th("two"), "三分之二", "#d4a849")}</div>
+    <div class="pstat">${st(`${c.P}<small> / ${c.T}</small>`, c.T ? (ok ? "出席・已達法定人數" : "出席・未達法定人數") : "出席", ok ? "#5fd08f" : "#ff7b7b")}${st(c.V, "有投票權", "#8cc6f5")}${st(q, "法定開會人數", "#e3e8ea")}${st(th("proc"), "程序性投票", "#e3e8ea")}${st(th("oper"), "實質性表決", "#e3e8ea")}${st(th("two"), "三分之二", "#e3e8ea")}</div>
     <div class="prg fit">${list.map(m=>`<span class="${m.present?(m.pv?"pv":"y"):"o"}"><b>${esc(m.name)}</b><i>${m.present?(m.pv?"出席並投票":"出席"):"缺席"}</i></span>`).join("")}</div></div>`;
 }
 function renderPj(){
@@ -2208,6 +2344,7 @@ function renderPj(){
     if(g){ g.scrollTop = top; const c = g.querySelector(".cur"); if(c && (!c0 || c0.textContent!==c.querySelector("b").textContent)) g.scrollTop += c.getBoundingClientRect().top - g.getBoundingClientRect().top - (g.clientHeight - c.offsetHeight)/2; }
   }
   pjFit();
+  if(enterAt.size && (k==="att" || k==="rc")){ const el = main.querySelectorAll(".prg > span"); sorted().forEach((m,i)=>{ if(el[i]) slideIn(el[i], m.id); }); }
   pjTick();
 }
 function pjFit(){
