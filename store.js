@@ -7,7 +7,7 @@
   const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
 
   const local = {
-    online: false, role: 'chair', chair: true, staff: true, me: 'local', room: '本機',
+    online: false, role: 'chair', chair: true, main: true, staff: true, me: 'local', room: '本機',
     async init() {},
     async list() { return JSON.parse(localStorage.getItem(KEY) || '[]'); },
     _save(a) { localStorage.setItem(KEY, JSON.stringify(a)); },
@@ -46,15 +46,35 @@
     subscribe(cb) { addEventListener('storage', e => { if (e.key === KEY) cb(); }); },
     async addFile(doc, f) { try { localStorage.setItem('newsroom.file.' + doc, JSON.stringify(f)); } catch { throw new Error('這台電腦的瀏覽器空間不足'); } },
     async getFile(doc) { return JSON.parse(localStorage.getItem('newsroom.file.' + doc) || 'null'); },
-    leave() {}
+    leave() {},
+    // 主持台資料：{rev, rows: {路徑: {data, rev}}}
+    floor: {
+      _read() { return JSON.parse(localStorage.getItem('newsroom.floor') || '{"rev":0,"rows":{}}'); },
+      async load(since) { return Object.entries(this._read().rows).filter(([, r]) => r.rev > since).map(([path, r]) => ({ path, ...r })); },
+      async write(ops) {
+        const f = this._read(), hit = {};
+        for (const o of ops) {
+          if (o.t === 'up' && !f.rows[o.p]?.data) continue;
+          hit[o.p] = f.rows[o.p] = { data: FloorDB.applyOp(f.rows[o.p]?.data ?? null, o), rev: ++f.rev };
+        }
+        localStorage.setItem('newsroom.floor', JSON.stringify(f));
+        return Object.entries(hit).map(([path, r]) => ({ path, ...r }));
+      },
+      watch(take, sync) {
+        const on = e => { if (e.key === 'newsroom.floor') sync(); };
+        addEventListener('storage', on);
+        return () => removeEventListener('storage', on);
+      },
+      async clock() { return Date.now(); }
+    }
   };
 
   let sb;
   const check = r => { if (r.error) throw new Error(r.error.message); return r.data; };
   const remote = {
-    online: true, role: 'member', chair: false, staff: false, me: null, room: null,
+    online: true, role: 'member', chair: false, main: false, staff: false, me: null, room: null,
     async init() {
-      await new Promise((ok, no) => {
+      if (!window.supabase) await new Promise((ok, no) => {
         const s = document.createElement('script');
         s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
         s.onload = ok; s.onerror = () => no(new Error('無法載入 Supabase 函式庫'));
@@ -73,10 +93,11 @@
       const code = (await sb.rpc('account_room', { p_user: user, p_pass: key || '' })).data || user;
       this.setRole(check(await sb.rpc('join_room', { p_code: code, p_key: key || '' })));
       this.seat = (await sb.rpc('who_am_i', { p_code: code })).data || null;
+      this.main = this.chair && !this.seat; // 用主席密碼登入的人；共同主席帳號不算
       this.room = code;
       localStorage.setItem('newsroom.room', JSON.stringify({ code: user, key }));
     },
-    setRole(r) { this.role = r; this.chair = r === 'chair'; this.staff = r !== 'member'; },
+    setRole(r) { this.role = r; this.chair = r === 'chair'; this.staff = r !== 'member'; if (!this.chair) this.main = false; },
     leave() { this.room = null; this.seat = null; this.setRole('member'); localStorage.removeItem('newsroom.room'); },
     seat: null,
     own(i) { return i.seat ? i.seat === this.seat?.id : i.owner === this.me; },
@@ -103,6 +124,36 @@
     },
     async addFile(doc, f) { check(await sb.from('files').insert({ room: this.room, doc, name: f.name, type: f.type, data: f.data })); },
     async getFile(doc) { return check(await sb.from('files').select('name,type,data').eq('doc', doc).maybeSingle()); },
+    floor: {
+      async load(since) {
+        const all = [];
+        for (let from = since; ;) {
+          const page = check(await sb.from('floor_docs').select('path,data,rev').eq('room', remote.room).gt('rev', from).order('rev').limit(1000));
+          all.push(...page);
+          if (page.length < 1000) return all;
+          from = page.at(-1).rev;
+        }
+      },
+      async write(ops) {
+        const r = await sb.rpc('floor_write', { p_room: remote.room, p_ops: ops }).abortSignal(AbortSignal.timeout(10000));
+        if (r.error) throw Object.assign(new Error(r.error.message), { code: !r.status || r.status >= 500 ? 'unavailable' : r.error.code === '42501' ? 'invalid_argument' : 'failed' });
+        return r.data;
+      },
+      watch(take, sync) {
+        const room = remote.room;
+        let live = false, n = 0;
+        const ch = sb.channel('floor-' + Math.random().toString(36).slice(2))
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'floor_docs', filter: 'room=eq.' + room }, p => { if (p.new?.path) take([p.new]); })
+          .subscribe(st => { live = st === 'SUBSCRIBED'; sync(); });
+        // 即時連線斷掉時改成每 2 秒讀一次；連線正常也每 10 秒核對一次
+        const timer = setInterval(() => { if (!live || ++n % 5 === 0) sync(); }, 2000);
+        const wake = () => { if (document.visibilityState === 'visible') sync(); };
+        document.addEventListener('visibilitychange', wake);
+        addEventListener('online', wake);
+        return () => { clearInterval(timer); sb.removeChannel(ch); document.removeEventListener('visibilitychange', wake); removeEventListener('online', wake); };
+      },
+      async clock() { return Number(check(await sb.rpc('floor_now'))); }
+    },
     subscribe(cb) {
       sb.channel('items').on('postgres_changes', { event: '*', schema: 'public', table: 'items' }, cb).subscribe();
       setInterval(cb, 15000); // 即時連線中斷時的保險

@@ -4,7 +4,7 @@ const TO_STAFF = { press: '記者團／危機團隊', chair: '主席' };
 const INFO = { schedule: '時程表', background: '背景文件與議事規則', ethics: '新聞倫理' };
 const DEFAULT_ETHICS = '不得捏造消息源、惡意誹謗、抄襲剽竊或洩露未公開的磋商內容。\n直接引語須註明發言國家與場合。\n引用數據須註明來源。';
 const time = t => new Date(t).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-const linkify = s => esc(s).replace(/https?:\/\/[^\s<>"'&）)]+(?:&amp;[^\s<>"'&）)]+)*/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+const { linkify } = DocView;
 let seats = [];
 
 /* ---------- 公告 ---------- */
@@ -113,15 +113,16 @@ SUBMIT.info = async v => {
 
 /* ---------- 帳號（主席） ---------- */
 TABS.push(['accounts', '帳號']);
+const SEAT_KIND = { member: '代表', press: '記者團', chair: '共同主席' };
 const siteUrl = () => location.origin + location.pathname;
 const invite = s => `${s.name}　您好，報名成功。\n系統網址：${siteUrl()}\n帳號：${s.login}\n密碼：${s.code}\n請勿轉傳給他人。`;
 VIEWS.accounts = () => {
-  if (!Store.chair || !Store.online) { $('#view').innerHTML = '<div class="card">帳號只能由主席在線上版管理。</div>'; return; }
+  if (!Store.main || !Store.online) { $('#view').innerHTML = '<div class="card">帳號只能由主席在線上版管理。</div>'; return; }
   $('#view').innerHTML = `<div class="card noprint"><h2>新增帳號</h2>
     <form data-form="seat"><label>姓名或代表國，一行一個（可直接從報名表整欄貼上）<textarea name="names" required maxlength="4000"></textarea></label>
-    <label>身分<select name="kind">${opts([['member', '代表'], ['press', '記者團']])}</select></label><button class="primary">產生帳號密碼</button></form>
+    <label>身分<select name="kind">${opts(Object.entries(SEAT_KIND))}</select></label><button class="primary">產生帳號密碼</button></form>
     ${seats.length ? `<div class="row" style="margin-top:12px"><button data-act="seatCsv">下載清單（CSV）</button><button data-act="seatCopy">複製全部通知</button><button data-act="seatPrint">列印帳號條</button></div>` : ''}</div>
-    <div class="slips">${seats.map(s => `<div class="card slip"><div class="row"><b>${esc(s.name)}</b><span class="tag">${s.kind === 'press' ? '記者團' : '代表'}</span></div>
+    <div class="slips">${seats.map(s => `<div class="card slip"><div class="row"><b>${esc(s.name)}</b><span class="tag">${SEAT_KIND[s.kind]}</span></div>
       <div>帳號 <span class="code">${esc(s.login)}</span>　密碼 <span class="code">${esc(s.code)}</span></div><div class="mute">${esc(siteUrl())}</div>
       <div class="row noprint"><button data-act="seatInvite" data-id="${esc(s.id)}">複製通知</button><button data-act="delSeat" data-id="${esc(s.id)}">刪除</button></div></div>`).join('') || '<div class="card">還沒有帳號。</div>'}</div>`;
 };
@@ -144,7 +145,7 @@ ACTIONS.seatPrint = async () => print();
 ACTIONS.seatCsv = async () => {
   // 開頭是公式符號的儲存格前面加引號，避免試算表當成公式執行
   const cell = v => `"${String(v ?? '').replace(/^(?=[=+\-@])/, "'").replace(/"/g, '""')}"`;
-  const rows = [['姓名', '身分', '帳號', '密碼', '網址'], ...seats.map(s => [s.name, s.kind === 'press' ? '記者團' : '代表', s.login, s.code, siteUrl()])];
+  const rows = [['姓名', '身分', '帳號', '密碼', '網址'], ...seats.map(s => [s.name, SEAT_KIND[s.kind], s.login, s.code, siteUrl()])];
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' }));
   a.download = '帳號清單.csv';
@@ -181,6 +182,7 @@ window.onItems = () => {
   known = new Set(all.map(([id]) => id));
   if (fresh.length) toast(fresh.length > 1 ? `${fresh[0][2]}（還有 ${fresh.length - 1} 則新消息）` : fresh[0][2]);
   markSeen();
+  floorNotify();
   if ($('#tabs').children.length) renderTabs();
 };
 document.addEventListener('click', e => { if (e.target.closest('[data-tab]')) { markSeen(); renderTabs(); } });

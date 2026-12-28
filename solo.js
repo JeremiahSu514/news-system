@@ -13,14 +13,16 @@ tab = 'solo';
 const stanceItems = () => by('secret').filter(s => s.data.type === 'stance');
 const countryList = () => [...new Set([...desk.countries.split(/[,，、\n]/).map(x => x.trim()).filter(Boolean), ...stanceItems().map(s => s.data.country)])];
 
-function deskPrompt() {
+async function deskPrompt() {
   const clip = (s, n) => String(s || '').slice(0, n);
-  const a = agenda()?.data;
+  const a = agenda()?.data, f = await floorState();
   const state = {
     議案: a ? { 名稱: a.title, 摘要: a.summary, 階段: a.stage, 框架: a.framework } : null,
     本輪現場狀況: desk.notes,
     各國立場文件: by('doc').filter(x => x.data.type === '立場文件' && x.data.status === 'approved').map(x => ({ 國家: x.data.country, 摘要: clip(x.data.text || x.data.title, 600) })),
-    國家清單: countryList(),
+    國家清單: countryList().length ? countryList() : f.countries,
+    出席國家: f.present,
+    已處理動議: f.results,
     目前各國立場: stanceItems().map(s => ({ 國家: s.data.country, 立場: s.data.stance, 底線與下一步: s.data.next })),
     進行中危機: by('crisis').filter(c => c.data.status === 'active').map(c => ({
       id: c.id, 名稱: c.data.title, 描述: c.data.description, 等級: c.data.level, 解決條件: secretOf(c.id)?.data.solution,
@@ -105,7 +107,7 @@ VIEWS.solo = () => {
 };
 
 SUBMIT.deskPrompt = async () => {
-  desk.prompt = deskPrompt();
+  desk.prompt = await deskPrompt();
   try { await navigator.clipboard.writeText(desk.prompt); toast('提示詞已複製'); } catch { toast('請手動全選複製'); }
 };
 SUBMIT.deskPaste = async v => { desk.result = deskParse(v.reply); };

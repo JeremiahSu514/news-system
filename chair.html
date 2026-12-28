@@ -1,0 +1,2508 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>主持台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c131c);--ink:light-dark(#16202b,#e4e9ef);--mut:light-dark(#5d6874,#97a3b0);
+--un:light-dark(#1b3f6b,#2a5a92);--un2:light-dark(#eef2f7,#141f2c);--line:light-dark(#dde3ea,#26323f);
+--acc:light-dark(#b8892b,#d4a849);--card:light-dark(#f7f8fa,#111a25);
+--serif:"Noto Serif TC","Songti TC",serif;--bad:light-dark(#c62828,#ff7b7b);--ok:light-dark(#1e7a46,#5fd08f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.scroll{overflow-x:auto}
+h1,h2,h3{line-height:1.2;margin:0;font-family:var(--serif);font-weight:600;letter-spacing:.01em}
+.brand{font-family:var(--serif)}
+.tm,.big b,.stats td.v,.step input,.verdict,.mo .k,.tr span:last-child{font-family:"Noto Sans TC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 11px;min-height:44px;width:100%}
+textarea{min-height:110px;resize:vertical}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button{cursor:pointer;border:0;border-radius:6px;min-height:44px;padding:0 16px;font-weight:500;letter-spacing:.02em;background:var(--un);color:#fff;white-space:nowrap}
+button.ghost{background:transparent;color:var(--un);border:1px solid var(--line)}
+:root:not([data-theme=light]) button.ghost{color:light-dark(var(--un),#8cc6f5)}
+button.danger{background:transparent;color:var(--bad);border:1px solid var(--line)}
+button.danger.armed{background:var(--bad);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+label{font-size:14px;color:var(--mut);display:grid;gap:4px}
+header{background:var(--un);color:#fff;border-bottom:1px solid rgba(255,255,255,.14)}
+.bar{max-width:1240px;margin:auto;padding:12px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.brand{font-weight:600;font-size:18px;display:flex;gap:10px;align-items:center;color:#fff;text-decoration:none}
+.bar nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+.bar nav a{color:#fff;text-decoration:none;padding:8px 12px;border-radius:8px;font-weight:500}
+.bar nav a.on,.bar nav a:hover{background:rgba(255,255,255,.18)}
+.sync{font-size:13px;opacity:.9}
+.hero{background:var(--un);color:#fff;padding:10px 20px 34px}
+.hero .in{max-width:1240px;margin:auto;display:grid;gap:22px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:end}
+.hero h1{font-size:clamp(30px,4.4vw,46px);font-weight:600}
+.hero p{margin:10px 0 0;max-width:36em;opacity:.92}
+.hero input{background:#fff;color:#0f2236;border:0}
+.hero label{color:#e3f0fb}
+.hero button{background:#fff;color:var(--un)}
+.create{display:grid;gap:10px;background:rgba(255,255,255,.1);padding:16px;border-radius:10px}
+.create .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+main{max-width:1240px;margin:auto;padding:24px 20px 60px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.cc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;display:grid;gap:8px;text-decoration:none;color:inherit}
+.cc:hover{border-color:var(--un)}
+.cc h3{font-size:20px}
+.cc small{color:var(--mut)}
+.empty{color:var(--mut);padding:30px;text-align:center;border:1px dashed var(--line);border-radius:10px}
+.ctop{background:var(--un);color:#fff;padding:6px 20px 22px}
+.ctop .in{max-width:1240px;margin:auto;display:grid;gap:12px;grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) minmax(0,1.3fr)}
+.ctop input{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3)}
+.ctop input#fName{font-size:24px;font-weight:600;font-family:var(--serif)}
+.ctop label{color:#d9ebfa}
+.layout{display:grid;gap:24px;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:start}
+section{display:grid;gap:14px;margin-bottom:28px}
+.sh{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.sh h2{font-size:24px;font-weight:600}
+.sh .n{color:var(--mut)}
+.sh .sp{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.tools{display:grid;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.add{display:grid;gap:8px;grid-template-columns:minmax(0,2fr) minmax(0,1.2fr) auto}
+details.tools summary{cursor:pointer;font-weight:700;min-height:28px}
+details.tools[open] summary{margin-bottom:6px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:14px;color:var(--mut);font-weight:500}
+#mt td:first-child{font-weight:700;font-size:17px}
+#mt select{min-height:40px;padding:6px 8px;width:auto;max-width:100%}
+.sw{appearance:none;width:46px;height:28px;min-height:28px;padding:0;border-radius:20px;background:var(--line);position:relative;border:0;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
+.sw:checked{background:var(--un)}
+.sw:checked::after{left:21px}
+.x{background:transparent;color:var(--mut);border:1px solid var(--line);min-height:36px;padding:0 10px}
+.x:hover{color:var(--bad);border-color:var(--bad)}
+.stats{position:sticky;top:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.stats h2{font-size:20px;font-weight:600;margin-bottom:6px}
+.stats td.v{font-size:26px;font-weight:600;color:var(--un);text-align:right;width:3.2em}
+:root:not([data-theme=light]) .stats td.v{color:light-dark(var(--un),#8cc6f5)}
+.stats td small{display:block;color:var(--mut);font-size:13px}
+.pct{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--mut);white-space:nowrap}
+.pct input{width:62px;min-height:36px;padding:4px 6px;text-align:right}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.big div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+.big b{display:block;font-size:30px;font-weight:600;line-height:1.1}
+.big span{font-size:13px;color:var(--mut)}
+.staff{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.st{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center}
+.st .r{font-size:13px;color:var(--bg);background:var(--un);border-radius:6px;padding:2px 8px;font-weight:700;white-space:nowrap}
+:root:not([data-theme=light]) .st .r{color:light-dark(#fff,#fff)}
+.st .nm{font-weight:700;flex:1;overflow-wrap:anywhere}
+.st.me{border-color:var(--acc);box-shadow:inset 4px 0 0 var(--acc)}
+.sadd{display:grid;gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) auto;align-items:end}
+.warn{background:light-dark(#fdecea,#3a1515);color:var(--bad);border-radius:10px;padding:10px 14px}
+.hint{font-size:14px;color:var(--mut);margin:0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;z-index:9}
+#toast.on{opacity:1}
+.ctop.slim .in{display:block;padding-top:6px}
+.ctop.slim h1{font-size:clamp(26px,4vw,38px);font-weight:600}
+.ctop.slim p{margin:6px 0 0;color:#d9ebfa}
+.mgrid{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.mgrid .wide{grid-column:1/-1}
+.mrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.cmchk{display:flex;flex-wrap:wrap;gap:6px 18px}.cmchk label{display:flex;align-items:center;gap:6px;font-weight:400;flex-direction:row}
+.cmchk input{width:auto;margin:0}
+#party{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:color-mix(in srgb,var(--un) 55%,transparent);overflow:hidden}
+#party[hidden]{display:none}
+#party .cf{position:absolute;top:-24px;width:10px;height:16px;border-radius:2px;animation:cfall linear forwards}
+@keyframes cfall{to{transform:translate3d(var(--dx),110vh,0) rotate(var(--r))}}
+#party .card{position:relative;background:var(--bg);color:var(--ink);border-radius:18px;padding:34px 46px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35);max-width:min(560px,90vw);animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+#party svg{width:92px;height:92px;display:block;margin:0 auto 10px}
+#party h2{font-family:var(--serif);font-size:clamp(30px,5vw,48px);margin:0 0 6px;color:var(--un)}
+#party p{margin:4px 0;color:var(--mut);font-size:17px}
+#party .t{color:var(--ink);font-size:20px;font-weight:600}
+#party button{margin-top:18px}
+@media (prefers-reduced-motion:reduce){#party .cf{display:none}#party .card{animation:none}}
+.mo{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;margin-bottom:8px}
+.mo .k{font-size:22px;font-weight:600;color:var(--mut);width:1.4em;text-align:center}
+.mo h3{font-size:18px}
+.meta{font-size:14px;color:var(--mut)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.acts button{min-height:40px;padding:0 12px}
+.vbox{border:2px solid var(--un);border-radius:10px;padding:16px;display:grid;gap:14px;background:var(--bg)}
+.vbox h2{font-size:22px;font-weight:600}
+.tally{display:grid;gap:6px}
+.tr{display:grid;grid-template-columns:3.5em minmax(0,1fr) 2.5em;gap:8px;align-items:center;font-size:15px}
+.tr .b{height:14px;border-radius:7px;background:var(--line);overflow:hidden}.tr .b i{display:block;height:100%}
+.tr span:last-child{text-align:right;font-weight:600}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:4px;align-items:center}
+.step input{text-align:center;font-size:22px;font-weight:600}
+.step button{padding:0;font-size:22px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border-radius:0;background:transparent;color:var(--ink);font-weight:500}
+.seg button.on{background:var(--un);color:#fff}
+.roll{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px}
+.rc{display:flex;gap:5px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:5px 8px}
+.rc .nm{flex:1;font-weight:700}
+.rc button{min-height:36px;padding:0 8px;background:transparent;color:var(--mut);border:1px solid var(--line);font-weight:500}
+.rc button.y.on{background:var(--ok);color:#fff;border-color:var(--ok)}
+.rc button.n.on{background:var(--bad);color:#fff;border-color:var(--bad)}
+.rc button.a.on{background:var(--mut);color:var(--bg);border-color:var(--mut)}
+.rc button.ys.on{background:var(--ok);color:#fff;border-color:var(--ok);box-shadow:inset 0 0 0 2px var(--bg)}
+.rc button.ns.on{background:var(--bad);color:#fff;border-color:var(--bad);box-shadow:inset 0 0 0 2px var(--bg)}
+.rc button.p.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.rc button.r.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+#vMode{margin-right:8px}
+.csum .tr{grid-template-columns:4em minmax(0,1fr)}
+.roll.r6{grid-template-columns:1fr}
+.roll.r6 .rc{display:grid;grid-template-columns:minmax(6em,1fr) repeat(6,auto);gap:5px}
+.roll.r6 .rc button{padding:0 7px;font-size:14px}
+@media (max-width:760px){.roll.r6 .rc{grid-template-columns:repeat(3,1fr)}.roll.r6 .nm{grid-column:1/-1}}
+.rh{font-size:16px;margin:12px 0 6px}.rh small{font-weight:400;color:var(--mut);margin-left:8px;font-size:13px}
+.rexp{margin:10px 0 0;padding:8px 10px;border-left:3px solid var(--acc);background:var(--card)}
+.rnext{display:flex;gap:8px;align-items:center;margin:0 0 10px;padding:8px 10px;border:1px dashed var(--acc);border-radius:10px}.rnext span{flex:1}
+.chip.right{background:var(--acc)}
+.verdict{font-size:22px;font-weight:600}
+.verdict.pass{color:var(--ok)}.verdict.fail{color:var(--bad)}
+.chip{font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;color:var(--bg);background:var(--mut);white-space:nowrap;margin-right:6px}
+.chip.passed{background:var(--ok)}.chip.failed{background:var(--bad)}
+.log{display:grid;gap:8px;margin-top:6px}
+.lg{border-bottom:1px solid var(--line);padding-bottom:8px;font-size:15px}
+.lg small{display:block;color:var(--mut);font-size:13px}
+.ck{display:flex!important;gap:10px;align-items:center;color:var(--ink)!important;font-size:15px!important}
+.ref td:first-child{font-weight:700;white-space:nowrap}
+.pan{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:16px;margin-bottom:22px}
+.pan.cau{border:2px solid var(--acc)}
+.pan h2{font-size:24px;font-weight:600}
+.pbody{display:grid;gap:18px;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start}
+.pbody.one{grid-template-columns:minmax(0,1fr)}
+.clocks{display:grid;gap:12px}
+.clk{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:8px}
+.clk small{color:var(--mut);font-size:14px}
+.clk .who{font-size:clamp(22px,3vw,30px);font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+.tm{font-size:clamp(56px,9vw,96px);font-weight:600;font-variant-numeric:tabular-nums;line-height:1}
+.clk.warn .tm{color:var(--acc)}.clk.over .tm{color:var(--bad)}
+.pb{display:block;height:8px;background:var(--line);border-radius:4px;overflow:hidden}.pb i{display:block;height:100%;background:var(--un)}
+.clk.warn .pb i{background:var(--acc)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.yld{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px}
+.qwrap h3{font-size:18px}
+ol.q{margin:8px 0;padding:0;list-style:none;display:grid;gap:6px;counter-reset:q}
+ol.q li{display:flex;gap:6px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+ol.q li:not(.hint){counter-increment:q}
+ol.q li:not(.hint)::before{content:counter(q);font-weight:600;color:var(--mut);width:1.6em;text-align:center}
+ol.q li span{flex:1;font-weight:700;overflow-wrap:anywhere}
+.plast{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;padding:8px 10px;border:1px dashed var(--acc);border-radius:10px;font-size:14px}
+.plast span{flex:1;min-width:12em}
+ol.q li button{min-height:36px;padding:0 10px}
+.qadd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+.qadd.side{grid-template-columns:minmax(0,1fr) 6em auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips button{min-height:36px;padding:0 10px;font-weight:500;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.pjctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 20px;background:var(--un2);border-bottom:1px solid var(--line);font-size:15px}
+.pjctl > b{color:var(--un);font-weight:700}
+:root:not([data-theme=light]) .pjctl > b{color:light-dark(var(--un),#8cc6f5)}
+.pjctl .seg button{min-height:38px;padding:0 14px}
+.pjctl input{flex:1;min-width:14em;max-width:34em;min-height:38px;padding:6px 10px}
+.pjctl .sp{margin-left:auto}
+body.pjv header,body.pjv .robar,body.pjv .pjctl{display:none!important}
+body.pjv{overflow:hidden}
+#vPj{position:fixed;inset:0;z-index:5;background:#0d2240;color:#fff;display:grid;grid-template-rows:auto minmax(0,1fr);gap:2.4vh;padding:2.4vh 3.2vw 3vh;overflow:hidden;font-variant-numeric:tabular-nums}
+#vPj[hidden]{display:none}
+#vPj .lab{color:#d4a849;font-size:clamp(15px,1.7vw,30px);letter-spacing:.06em;font-weight:600}
+.pjtop{display:flex;justify-content:space-between;align-items:flex-end;gap:3vw;border-bottom:2px solid rgba(212,168,73,.55);padding-bottom:1.4vh}
+.pjtop small{display:block;color:#d4a849;font-size:clamp(13px,1.4vw,24px);letter-spacing:.08em}
+.pjtop h1{font-family:var(--serif);font-size:clamp(24px,3.2vw,56px);margin:0;line-height:1.2}
+.pjtop .tp{display:block;color:#b9c6d6;font-size:clamp(14px,1.6vw,28px)}
+.pjr{text-align:right;flex:none}
+.pjr b{display:block;font-size:clamp(22px,2.8vw,48px);line-height:1.1}
+.pjr span{display:block;color:#b9c6d6;font-size:clamp(13px,1.4vw,24px)}
+#pjMain{min-height:0;display:grid}
+#pjMain > *{min-height:0}
+.pjc .tm{display:block;font-weight:700;line-height:1;letter-spacing:-.01em}
+.pjc.xl .tm{font-size:clamp(80px,min(16vw,28vh),300px)}
+.pjc.xxl .tm{font-size:clamp(100px,min(22vw,42vh),420px)}
+.pjc.sm{display:inline-block}
+.pjc.sm .tm{font-size:clamp(24px,3vw,54px)}
+.pjc.sm .pbar{display:none}
+.pjc.warn .tm{color:#f2c94c}.pjc.over .tm{color:#ff7b7b}
+.pbar{display:block;height:1.1vh;min-height:6px;background:rgba(255,255,255,.14);border-radius:99px;overflow:hidden;margin-top:1.4vh}
+.pbar i{display:block;height:100%;background:#d4a849;transition:width .25s linear}
+.pjc.warn .pbar i{background:#f2c94c}.pjc.over .pbar i{background:#ff7b7b}
+.ps{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:3.4vw;align-items:start}
+.ps.one{grid-template-columns:minmax(0,1fr);place-items:center;text-align:center;align-content:center}
+.phd{display:flex;flex-wrap:wrap;align-items:baseline;gap:.4em 1.2em;margin-bottom:2.4vh}
+.phd .sub{color:#b9c6d6;font-size:clamp(15px,1.7vw,30px)}
+.ps.one .phd{justify-content:center}
+.ctot{display:flex;align-items:baseline;gap:.6em;margin:0 0 2vh;color:#b9c6d6;font-size:clamp(15px,1.7vw,30px)}
+.pwho{font-size:clamp(36px,min(6vw,10vh),124px);font-weight:700;line-height:1.12;margin:.6vh 0 1.4vh;overflow-wrap:anywhere}
+.pwho small{display:block;font-size:.36em;color:#b9c6d6;font-weight:500}
+.pside{border-left:2px solid rgba(255,255,255,.12);padding-left:2.4vw;min-height:0;overflow:hidden}
+ol.pq{list-style:none;margin:1.2vh 0 0;padding:0;counter-reset:pq}
+ol.pq li{counter-increment:pq;display:flex;gap:.7em;align-items:baseline;padding:.45em 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:clamp(18px,2.2vw,40px);overflow-wrap:anywhere}
+ol.pq li::before{content:counter(pq);color:#d4a849;font-size:.7em;min-width:1.4em;text-align:right}
+ol.pq li.more,ol.pq li.none{color:#b9c6d6;font-size:clamp(15px,1.6vw,28px)}
+ol.pq li.more::before,ol.pq li.none::before{content:""}
+.plst{margin-top:1.6vh;padding:.6em .9em;border:1px dashed #d4a849;border-radius:10px;color:#f3e3bd;font-size:clamp(15px,1.6vw,28px)}
+.pvh{margin-bottom:2vh}
+.pvh h2{font-family:var(--serif);font-size:clamp(30px,4.4vw,80px);margin:.2vh 0;line-height:1.15}
+.pvh p{margin:0;color:#b9c6d6;font-size:clamp(15px,1.7vw,30px)}
+.pnum{display:grid;grid-template-columns:repeat(var(--k),minmax(0,1fr));gap:2.4vw;margin:2vh 0}
+.pnum div{background:rgba(255,255,255,.06);border-radius:16px;padding:2vh 1.6vw;text-align:center;border-top:6px solid var(--c)}
+.pnum b{display:block;font-size:clamp(64px,10vw,190px);line-height:1;color:var(--c)}
+.pnum span{font-size:clamp(18px,2.2vw,40px)}
+.pprog{font-size:clamp(18px,2.2vw,40px);margin:1vh 0 0}
+.prule{color:#b9c6d6;font-size:clamp(14px,1.5vw,26px);margin:.6vh 0 0}
+.prg{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--w,11em),1fr));gap:.5em;font-size:var(--fs,clamp(14px,1.5vw,26px));margin-top:1.4vh;align-content:start;overflow-y:auto;min-height:0;padding:3px 8px 3px 3px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.35) transparent}
+.prg span{display:flex;justify-content:space-between;gap:.5em;padding:.35em .6em;border-radius:8px;background:rgba(255,255,255,.06);border-left:5px solid rgba(255,255,255,.2)}
+.prg span i{font-style:normal;font-weight:700;white-space:nowrap}
+.prg .y{border-color:#5fd08f}.prg .y i{color:#5fd08f}
+.prg .n{border-color:#ff7b7b}.prg .n i{color:#ff7b7b}
+.prg .a{border-color:#b9c6d6}.prg .a i{color:#b9c6d6}
+.prg .p{border-color:#d4a849}.prg .p i{color:#d4a849}
+.prg .o{opacity:.45}
+.pvw{display:grid;grid-template-rows:auto auto minmax(0,1fr);min-height:0}
+.pcq{font-family:var(--serif);font-size:clamp(48px,7.5vw,140px);font-weight:700;margin:2vh 0 1vh;text-align:center}
+.plist{font-size:clamp(16px,1.9vw,34px);margin:.8vh 0;text-align:center}
+.plist b{color:#d4a849}.plist.n b{color:#ff7b7b}
+.pres{display:grid;place-items:center;align-content:center;text-align:center;gap:1.4vh}
+.pres .pv{font-family:var(--serif);font-size:clamp(90px,15vw,280px);font-weight:700;line-height:1}
+.pres.ok .pv{color:#5fd08f}.pres.bad .pv{color:#ff7b7b}
+.pres p{margin:0;font-size:clamp(20px,2.6vw,48px)}
+.pres p.s{color:#b9c6d6;font-size:clamp(15px,1.8vw,32px)}
+.pa{display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:2vh;min-height:0;height:100%}
+#pjMain{min-height:0}
+.pa .pnum b{font-size:clamp(54px,8vw,150px)}
+.pth{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.4vw}
+.pth div{border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:1.2vh 1vw;text-align:center}
+.pth b{display:block;font-size:clamp(28px,3.6vw,64px);color:#d4a849;line-height:1.1}
+.pth span{font-size:clamp(13px,1.4vw,24px);color:#b9c6d6}
+.pmsg{display:grid;place-items:center;text-align:center;font-family:var(--serif);font-size:clamp(40px,7vw,140px);font-weight:700;line-height:1.25;white-space:pre-wrap;overflow-wrap:anywhere;padding:0 4vw}
+.pmsg.idle{color:rgba(255,255,255,.85);font-size:clamp(34px,5vw,96px)}
+.pmsg.idle small{display:block;font-size:.4em;color:#d4a849;font-family:"Noto Sans TC",system-ui,sans-serif;font-weight:500;margin-top:2vh}
+.pjhint{position:fixed;left:50%;bottom:1.6vh;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;padding:.5em 1.1em;border-radius:99px;font-size:14px;z-index:6;transition:opacity .6s;pointer-events:none}
+.pjhint.off{opacity:0}
+#pjX{position:fixed;top:10px;right:10px;z-index:7;opacity:0;transition:opacity .2s;background:rgba(0,0,0,.5);color:#fff;min-height:36px;padding:0 14px}
+#pjX:hover,#pjX:focus-visible{opacity:1}
+@media(max-width:900px){.ps{grid-template-columns:minmax(0,1fr)}.pside{border-left:0;padding-left:0}.pth{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.pbody{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.yld{grid-template-columns:minmax(0,1fr)}}
+.robar{background:light-dark(#f4ecd8,#2b2414);color:var(--ink);padding:10px 20px;text-align:center;font-weight:500}
+.sync.bad{background:var(--bad);color:#fff;border-radius:6px;padding:2px 8px}
+.sync.busy{opacity:.75}
+body.ro button:not(.keep){display:none!important}
+body.ro form,body.ro details.tools{display:none!important}
+body.ro input,body.ro select,body.ro textarea{pointer-events:none}
+body.ro .rc button.on{display:inline-flex!important;align-items:center}
+.bars{display:grid;gap:6px}
+.br{display:grid;grid-template-columns:minmax(5em,11em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px}
+.br .nm{font-weight:700;overflow-wrap:anywhere}
+.br .b{height:14px;border-radius:7px;background:var(--line);overflow:hidden}.br .b i{display:block;height:100%;background:var(--un)}
+.br .v{color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
+#rt td{font-size:15px}#rt td.tn{white-space:nowrap;color:var(--mut)}#rt td.nm{font-weight:700}
+#rt input{min-height:38px;padding:6px 8px;min-width:12em}
+.invite summary{cursor:pointer;font-weight:500;min-height:28px}
+.steps3{margin:10px 0 6px;padding-left:1.4em;display:grid;gap:8px}
+.steps3 b{display:block;font-family:var(--serif);font-weight:600}
+.st{flex-wrap:wrap}
+.st .sx{display:flex;gap:6px;align-items:center;width:100%}
+.st .mine{font-size:12px;border:1px solid var(--acc);color:var(--acc);border-radius:4px;padding:0 6px}
+.st .du{width:100%;font-size:13px;color:var(--mut)}
+.duties{grid-column:1/-1;border:0;padding:0;margin:0}
+.duties legend{font-size:14px;color:var(--mut);padding:0;margin-bottom:6px}
+#sDuty{display:flex;flex-wrap:wrap;gap:6px}
+.chk{display:inline-flex!important;align-items:center;gap:0;color:var(--ink)!important;font-size:15px!important}
+.chk input{position:absolute;opacity:0;width:1px;height:1px}
+.chk span{border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;min-height:38px;display:inline-flex;align-items:center}
+.chk input:checked+span{background:var(--un);border-color:var(--un);color:#fff}
+.chk input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+body.gated #vAtt,body.gated #vCom,body.gated #vMot,body.gated #vSpk,body.gated #vRec,body.gated #cnav,body.gated #roBar{display:none!important}
+.gate{min-height:70vh;display:grid;place-items:center;padding:40px 20px}
+.gbox{max-width:520px;text-align:center;display:grid;gap:16px;justify-items:center}
+.gbox h1{font-size:clamp(26px,4vw,34px)}
+.gbox p{margin:0;color:var(--mut)}
+[hidden]{display:none!important}
+.rcsum{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:4px 0 12px;font-size:15px}
+.rcsum b{font-size:22px}
+.rcsum .ok{color:var(--ok)}.rcsum .bad{color:var(--bad)}
+.rcl{display:grid;gap:6px}
+.rcr{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);scroll-margin:120px}
+.rcr .k{color:var(--mut);font-size:14px;text-align:right}
+.rcr .nm{font-size:17px;font-weight:600;overflow-wrap:anywhere}
+.rcr .nm small{font-weight:400;color:var(--mut);font-size:13px;margin-left:6px}
+.rcr.cur{border:2px solid var(--acc);background:var(--un2)}
+.rcr.cur .nm::before{content:"▶ ";color:var(--acc)}
+.rcb{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.rcb button{min-height:38px;padding:0 12px;background:transparent;color:var(--mut);border:1px solid var(--line);font-weight:500}
+.rcb button.on[data-rc="p"]{background:var(--ok);border-color:var(--ok);color:#fff}
+.rcb button.on[data-rc="pv"]{background:var(--un);border-color:var(--un);color:#fff}
+.rcb button.on[data-rc="a"]{background:var(--mut);border-color:var(--mut);color:var(--bg)}
+.pvt{display:inline-block;margin-left:6px;font-size:12px;font-weight:500;color:var(--un);border:1px solid currentColor;border-radius:99px;padding:0 6px;vertical-align:2px}
+:root:not([data-theme=light]) .pvt{color:light-dark(var(--un),#8cc6f5)}
+@media(max-width:600px){.rcr{grid-template-columns:minmax(0,1fr)}.rcr .k{display:none}.rcb{justify-content:flex-start}}
+.prc .pcur{font-family:var(--serif);font-size:clamp(30px,min(7vw,11vh),130px);font-weight:700;line-height:1.15;margin:.4vh 0 1.4vh;overflow-wrap:anywhere}
+.prg .pv{border-color:#8cc6f5}.prg .pv i{color:#8cc6f5}
+.prg .cur{outline:3px solid #d4a849;opacity:1}
+.patt{grid-template-rows:auto minmax(0,1fr)}
+.pstat{display:grid;grid-template-columns:1.6fr repeat(5,minmax(0,1fr));gap:1vw}
+.pstat div{background:rgba(255,255,255,.06);border-radius:12px;padding:1vh .8vw;border-top:4px solid var(--c);text-align:center;min-width:0}
+.pstat b{display:block;color:var(--c);font-size:clamp(20px,min(3vw,6vh),56px);line-height:1.15}
+.pstat b small{font-size:.5em;color:#b9c6d6}
+.pstat span{display:block;font-size:clamp(11px,min(1.05vw,2.2vh),19px);color:#b9c6d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prg.fit{--w:9em;margin-top:0;gap:.4em}
+.prg.fit span{padding:.3em .55em}
+.prg.fit b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.prg.fit i{font-size:.8em}
+@media(max-width:900px){.pstat{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.prc{gap:1.4vh}.prc .pth{grid-template-columns:repeat(4,minmax(0,1fr))!important}.prc .pth b{font-size:clamp(22px,min(3.4vw,6vh),64px)}.prc .pth>div{padding:.6vh 1vw}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.stats{position:static}.hero .in,.ctop .in{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.add,.sadd,.create .row{grid-template-columns:minmax(0,1fr)}table{font-size:14px}th,td{padding:6px 5px}#mt td:first-child{font-size:15px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ---------- refresh ---------- */
+:root{--bg:light-dark(#f3f5f8,#0a1017);--card:light-dark(#ffffff,#111a24);--line:light-dark(#e2e7ee,#223041);--un:light-dark(#1c3a63,#3b6aa8);--un2:light-dark(#eef3f9,#152131);--in:light-dark(#ffffff,#0d151f);--sh:0 1px 2px rgba(16,32,56,.05),0 4px 14px rgba(16,32,56,.05)}
+body{background:var(--bg);font-size:15px}
+h1,h2,h3{font-family:"Noto Sans TC",system-ui,sans-serif;font-weight:700;letter-spacing:0}
+input,select,textarea{background:var(--in);border-radius:8px;min-height:40px;padding:8px 11px;font-size:15px}
+button{border-radius:8px;min-height:40px;padding:0 14px;font-weight:600;letter-spacing:0}
+button.acc{background:var(--acc);color:#1a1405}
+label{font-size:13px}
+header{background:#13294a;border-bottom:0}
+.bar{padding:8px 20px;gap:12px}
+.brand{font-family:"Noto Sans TC",system-ui,sans-serif;font-size:16px;font-weight:700}
+.brand svg{width:24px;height:24px}
+.bar nav a{padding:7px 12px;font-size:14px;color:#c9d6e8}
+.bar nav a.on{background:rgba(255,255,255,.14);color:#fff}
+.bar nav a:hover{color:#fff}
+.pjctl{position:sticky;top:0;z-index:4;background:var(--card);border-bottom:1px solid var(--line);box-shadow:var(--sh);padding:8px 20px;max-width:none}
+.pjctl > b{font-size:13px;color:var(--mut)!important;font-weight:600}
+.pjctl .seg button{min-height:34px;font-size:14px}
+.pjctl input{min-height:34px}
+.robar{background:var(--un2);color:var(--mut);font-size:13px;padding:6px 20px}
+.hero{background:transparent;color:var(--ink);padding:28px 20px 0}
+.hero .in{grid-template-columns:minmax(0,1fr);max-width:720px}
+.hero h1{font-size:26px}
+.hero label{color:var(--mut)}
+.hero input{background:var(--in);color:var(--ink);border:1px solid var(--line)}
+.hero button{background:var(--un);color:#fff}
+.create{background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);border-radius:14px;padding:18px}
+main{padding:22px 20px 60px}
+.ctop{background:transparent;color:var(--ink);padding:22px 20px 0}
+.ctop label{color:var(--mut)}
+.ctop input{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.ctop input#fName{font-size:20px;font-family:"Noto Sans TC",system-ui,sans-serif;font-weight:700}
+.ctop.slim .in{padding-top:0}
+.ctop.slim h1{font-size:26px;color:var(--ink)}
+.ctop.slim p{color:var(--mut);font-size:14px;margin-top:4px}
+main > section,.layout > div > section,#vAtt section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--sh);margin-bottom:18px;gap:12px}
+#voteSec{border-color:var(--acc)!important}
+#voteSec .vbox{border:0;padding:0;background:none}
+.sh h2{font-size:17px}
+.sh .n{font-size:13px}
+.tools{background:var(--un2);border:0;border-radius:10px;padding:12px}
+details.tools summary{font-weight:600;font-size:14px}
+.stats{background:var(--card);box-shadow:var(--sh);border-radius:14px;top:64px}
+.stats h2{font-size:16px}
+.big div{background:var(--un2);border:0}
+.cc{background:var(--card);box-shadow:var(--sh);border-radius:14px}
+.cc h3{font-size:18px}
+.empty{padding:20px;font-size:14px}
+.layout{gap:18px}
+.pan{box-shadow:var(--sh)}
+.hint:empty{display:none}
+.mo{border-radius:10px}
+@media(max-width:600px){main > section,.layout > div > section,#vAtt section{padding:14px;border-radius:12px}}
+/* projector additions */
+.pmainc{min-width:0}
+.pyld{display:inline-block;margin:0 0 1.2vh;padding:.3em .8em;border-radius:99px;background:rgba(212,168,73,.16);color:#f3e3bd;font-size:clamp(16px,1.9vw,34px)}
+.pyld b{color:#fff}
+.pper{color:#b9c6d6;font-size:clamp(15px,1.7vw,30px);margin-top:1.2vh}
+.pnext{background:rgba(255,255,255,.07);border-radius:16px;padding:2vh 1.6vw;border-left:6px solid #d4a849}
+.pnext b{display:block;font-size:clamp(32px,4.6vw,88px);line-height:1.15;margin-top:.4vh;overflow-wrap:anywhere}
+#vPj em{font-style:normal;font-size:.5em;margin-left:.6em;padding:.1em .5em;border-radius:99px;background:rgba(255,255,255,.12);color:#d4a849;vertical-align:middle}
+#vPj em.y{color:#5fd08f}#vPj em.n{color:#ff7b7b}
+ol.pq em{font-size:.75em!important}
+#vPj .dim{color:#7f93ab}
+.pmo{display:grid;align-content:start;gap:1.6vh}
+ol.pml{list-style:none;margin:0;padding:0;display:grid;gap:1.2vh}
+ol.pml li{display:flex;gap:1.2vw;align-items:center;background:rgba(255,255,255,.06);border-radius:14px;padding:1.4vh 1.4vw}
+ol.pml .k{font-size:clamp(22px,2.6vw,46px);color:#d4a849;font-weight:700;min-width:1.4em;text-align:center}
+ol.pml b{display:block;font-size:clamp(22px,2.8vw,50px)}
+ol.pml small{display:block;color:#b9c6d6;font-size:clamp(14px,1.5vw,26px)}
+/* duties */
+.pnow{margin-bottom:4vh}
+.pnow p{margin:1.5vh 0 0;font-size:clamp(22px,2.8vw,54px);color:rgba(255,255,255,.85)}
+.pjhint:empty{display:none!important}
+.dut{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.dut button{background:transparent;color:var(--mut);border:1px solid var(--line);min-height:32px;padding:0 10px;font-size:13px;font-weight:500}
+.dut button.on{background:var(--un);border-color:var(--un);color:#fff}
+fieldset:disabled .chk span{opacity:.55;cursor:default}
+/* picker */
+.ap-time{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:0 20px 12px;font-size:15px}
+.ap-time .ap-seg button{padding:0 14px;font-size:15px;font-variant-numeric:tabular-nums}
+.ap-time label{display:flex;align-items:center;gap:6px;font-size:15px;color:inherit}
+.ap-time input{width:84px;min-height:36px;background:var(--ac);border:0;border-radius:10px;font-size:17px;color:inherit}
+.ap button.ap-b:disabled{opacity:.35}
+#undo{min-width:84px}
+.pjctl .sp{display:flex;gap:8px}
+[data-x="pick"]{margin-top:8px}
+.yld input{min-width:0}
+button.armed{background:var(--bad)!important;color:#fff!important;border-color:var(--bad)!important}
+.nl{align-content:end}
+[hidden]{display:none!important}
+body.pko{overflow:hidden}
+#pk{--ab:light-dark(#007aff,#0a84ff);--ag:light-dark(#f2f2f7,#1c1c1e);--ac:light-dark(#fff,#2c2c2e);--al:light-dark(rgba(60,60,67,.18),rgba(84,84,88,.6));--am:light-dark(rgba(60,60,67,.6),rgba(235,235,245,.6));--af:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.24));
+position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(0,0,0,.32);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang TC","Noto Sans TC",system-ui,sans-serif}
+.ap{width:min(1180px,96vw);height:min(900px,92vh);background:var(--ag);color:light-dark(#000,#fff);border-radius:20px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.35);animation:apin .32s cubic-bezier(.32,.72,0,1)}
+@keyframes apin{from{transform:translateY(40px)}}
+@media(prefers-reduced-motion:reduce){.ap{animation:none}}
+.ap h2,.ap h3{font-family:inherit}
+.ap-bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:8px 10px}
+.ap-bar h2{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.ap-bar .ok{justify-self:end;font-weight:600}.ap-bar #pkX{justify-self:start}
+.ap button.ap-b{background:none;border:0;color:var(--ab);font-size:17px;font-weight:400;min-height:44px;padding:0 10px}
+.ap button.ap-b.ok{font-weight:600}.ap button.ap-b.red{color:light-dark(#ff3b30,#ff453a)}
+.ap button.ap-b.armed{background:none!important;color:light-dark(#ff3b30,#ff453a)!important;font-weight:600}
+.ap-top{display:flex;gap:12px;padding:0 20px 10px;align-items:center;justify-content:center}
+.ap-s{flex:1;position:relative;color:var(--am)}
+.ap-s svg{position:absolute;left:10px;top:50%;width:16px;height:16px;transform:translateY(-50%)}
+.ap-s input{background:var(--af);border:0;border-radius:10px;min-height:36px;padding:0 10px 0 34px;font-size:17px;color:light-dark(#000,#fff)}
+.ap-seg{display:flex;background:var(--af);border-radius:9px;padding:2px;flex:none}
+.ap-seg button{background:none;color:inherit;font-size:13px;font-weight:500;min-height:32px;padding:0 22px;border-radius:7px}
+.ap-seg button.on{background:light-dark(#fff,#636366);font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.12),0 1px 1px rgba(0,0,0,.04)}
+.ap-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 20px 12px;scrollbar-width:none;flex:none}
+.ap-chips::-webkit-scrollbar{display:none}
+.ap-chips button{flex:none;background:var(--ac);color:inherit;border-radius:99px;font-size:15px;font-weight:400;min-height:34px;padding:0 14px}
+.ap-chips button.on{background:var(--ab);color:#fff}
+.ap-body{flex:1;min-height:0;overflow-y:auto;padding:0 20px 28px;overscroll-behavior:contain}
+.ap-h{display:flex;justify-content:space-between;align-items:center;min-height:40px;padding:4px 4px 0 16px}
+.ap-h h3{font-size:13px;font-weight:400;color:var(--am)}
+.ap-h button.ap-b{font-size:15px;min-height:36px}
+.ap-grid,.ap-g{background:var(--ac);border-radius:12px;overflow:hidden}
+.ap-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0}
+.ap button.ap-c{display:flex;align-items:center;gap:9px;background:none;color:inherit;border-radius:0;font-size:15px;font-weight:400;min-height:38px;padding:4px 10px;text-align:left;white-space:normal;line-height:1.2;box-shadow:0 1px 0 var(--al)}
+.ap button.ap-c:active{background:var(--af)}
+.ap-c i{flex:none;width:21px;height:21px;border-radius:50%;border:1.5px solid var(--al);font:600 12px/18px -apple-system,system-ui,sans-serif;text-align:center;color:#fff}
+.ap-c.on i{background:var(--ab) center/12px no-repeat;border-color:var(--ab)}
+.ap-c.on i:empty{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.5l2.7 2.7L10 3.4' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.ap-g{padding:0 16px}
+.ap-g label{padding:10px 0;color:var(--am);box-shadow:0 1px 0 var(--al)}.ap-g label:last-child{box-shadow:none}
+.ap-g input,.ap-g select,.ap-g textarea{background:var(--ac);border:0;padding:4px 0;font-size:17px;color:light-dark(#000,#fff)}
+.ap-g textarea{min-height:170px}
+.ap-r{display:flex;justify-content:space-between;align-items:center;font-size:17px;box-shadow:0 1px 0 var(--al)}
+.ap button.ap-w{width:100%;margin:18px 0 6px;background:var(--ab);color:#fff;border-radius:12px;min-height:50px;font-size:17px;font-weight:600}
+@media(pointer:coarse){.ap button.ap-c{min-height:44px}}
+@media(max-width:700px){#pk{place-items:end center}.ap{width:100vw;height:94dvh;border-radius:14px 14px 0 0}.ap-top{flex-wrap:wrap;padding:0 16px 10px}.ap-s{flex-basis:100%}.ap-seg{width:100%}.ap-seg button{flex:1}.ap-chips{padding-inline:16px}.ap-body{padding-inline:16px}.ap-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<style>
+/* inside the news system */
+header{position:sticky;top:0;z-index:4}
+.bar .pjctl{position:static;margin-left:auto;padding:0;background:none;border:0;box-shadow:none}
+.bar .pjctl .ghost{color:#fff!important;border-color:rgba(255,255,255,.35)!important}
+.bar .pjctl .ghost:disabled{opacity:.4}
+.bar nav{margin-left:0}
+body.embed #pjX,body.ro #pjX{display:none!important}
+#vPj{display:flex;flex-direction:column}
+#pjMain{flex:1}
+#pjAlert:empty,#pjDoc:empty,#pjNews:empty,body.pjdoc #pjMain:empty{display:none}
+#pjAlert{display:grid;gap:.6vh;flex:none;font-size:clamp(15px,1.7vw,30px)}
+#pjAlert div{background:#8e2430;border-radius:10px;padding:.7vh 1.2vw}
+#pjNews{flex:none;border-top:1px solid rgba(255,255,255,.18);padding-top:1.2vh;font-size:clamp(14px,1.5vw,26px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#d6dfea}
+#vPj #pjNews .lab{font-size:inherit;margin-right:.5em}
+body.pjdoc #pjMain{flex:none}
+#pjDoc{flex:1;min-height:0;overflow:auto;background:#fff;color:#16202b;border-radius:14px;padding:2vh 2vw;font-size:clamp(17px,1.9vw,34px);line-height:1.6;display:flex;flex-direction:column}
+#pjDoc h2{font-size:1.25em;flex:none;margin-bottom:.4em}
+#pjDoc h2 small{font-size:.6em;color:#5d6874;font-weight:500;margin-left:.8em}
+#pjDoc .doctext{white-space:pre-wrap;overflow-wrap:anywhere}
+#pjDoc .pdf{flex:1;min-height:55vh;width:100%;border:0}
+#pjDoc .docimg{max-width:100%;margin:auto}
+#pjDoc .pdf~p,#pjDoc .docimg~p{display:none}
+.pmini{display:flex;flex-wrap:wrap;align-items:baseline;gap:.4vh 2vw;font-size:clamp(16px,2vw,36px)}
+.pmini > b{font-size:1.5em}
+#vPj .pmini .pjc .tm{font-size:clamp(28px,3.6vw,64px)}
+</style>
+<style id="dutyCss"></style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <nav id="cnav" hidden>
+      <a href="#" id="navSetup">設定</a>
+      <a href="#" id="navAtt">點名</a>
+      <a href="#" id="navMot">動議</a>
+      <a href="#" id="navSpk">發言與計時</a>
+      <a href="#" id="navRec" hidden>發言紀錄</a>
+    </nav>
+    <span class="sync" id="sync">連線中…</span>
+  </div>
+</header>
+<div class="pjctl" id="pjCtl" hidden><div class="sp"><button type="button" class="ghost" id="undo" hidden>復原</button><button type="button" class="ghost" id="reply" hidden>答辯權</button><button type="button" class="keep acc" id="pjOpen">投影</button></div></div>
+<div class="robar" id="roBar" hidden>檢視模式</div>
+
+<div id="vCom" hidden>
+  <div class="ctop">
+    <div class="in">
+      <label>委員會名稱<input id="fName"></label>
+      <label>議題<input id="fTopic"></label>
+      <label>會議名稱<input id="fConf"></label>
+    </div>
+  </div>
+  <main>
+    <div class="layout">
+      <div>
+        <section>
+          <div class="sh"><h2>主席團</h2><span class="n" id="sCount"></span></div>
+          <div class="staff" id="sList"></div>
+          <form class="sadd tools" id="fStaff">
+            <label>姓名<input id="sName" required></label>
+            <label>職位<select id="sRole">
+              <option>主席</option><option>副主席</option><option>主席團成員</option><option>會議秘書</option>
+              <option>議事主持</option><option>危機總監</option><option>危機幕僚</option><option>評審</option>
+              <option value="_">自訂</option></select></label>
+            <label id="sCustomL" hidden>自訂職位<input id="sCustom"></label>
+            <fieldset class="duties"><legend>分工</legend><div id="sDuty"></div></fieldset>
+            <button type="submit" id="sBtn">登記</button>
+          </form>
+        </section>
+
+        <section>
+          <div class="sh">
+            <h2>代表名單</h2><span class="n" id="mCount"></span>
+            <div class="sp">
+              <button id="pkOpen" type="button">加入代表</button>
+              <button class="ghost" id="allIn" type="button">全部出席</button>
+              <button class="ghost" id="allOut" type="button">全部缺席</button>
+              <button class="danger" id="clearAll" type="button">清空名單</button>
+            </div>
+          </div>
+
+          <div class="scroll">
+            <table id="mt">
+              <thead><tr><th>代表</th><th>身分</th><th>出席</th><th>投票權</th><th></th></tr></thead>
+              <tbody id="mBody"></tbody>
+            </table>
+          </div>
+          <div class="empty" id="mEmpty">無代表</div>
+        </section>
+      </div>
+
+      <aside class="stats">
+        <h2>出席與表決門檻</h2>
+        <div class="big">
+          <div><b id="kTot">0</b><span>總代表數</span></div>
+          <div><b id="kPre">0</b><span>出席</span></div>
+          <div><b id="kVot">0</b><span>有投票權</span></div>
+        </div>
+        <table>
+          <tbody id="thBody"></tbody>
+        </table>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<div id="vAtt" hidden>
+  <div class="ctop slim"><div class="in"><h1 id="atTitle">點名</h1><p id="atSub"></p></div></div>
+  <main>
+    <section>
+      <div class="sh"><h2>點名</h2><span class="n" id="rcProg"></span><div class="sp"><button type="button" id="rcStart">開始點名</button><button type="button" class="danger" id="rcEnd" hidden>結束點名</button></div></div>
+            <div class="rcsum" id="rcSum"></div>
+      <div class="rcl" id="rcList"></div>
+      <div class="empty" id="rcEmpty" hidden>無代表</div>
+    </section>
+  </main>
+</div>
+
+<div id="vMot" hidden>
+  <div class="ctop slim"><div class="in"><h1 id="mTitle">動議</h1><p id="mSub"></p></div></div>
+  <main>
+    <div class="layout">
+      <div>
+        <section id="voteSec" hidden><div class="vbox" id="voteBox"></div></section>
+        <section>
+          <div class="sh"><h2>登記動議</h2></div>
+          <form class="tools" id="fMot">
+            <div class="mgrid">
+              <label>動議類型<select id="moType"></select></label>
+              <label>提案代表<input id="moBy" list="dlP" autocomplete="off"></label>
+              <label data-f="total"><span id="moTotalL">總時長（分鐘）</span><input id="moTotal" type="number" min="0.5" step="0.5"></label>
+              <label data-f="speak"><span id="moSpeakL">每位發言時間（秒）</span><input id="moSpeak" type="number" min="10" step="5"></label>
+              <label data-f="topic" class="wide"><span id="moTopicL">主題</span><input id="moTopic" list="dlDoc" autocomplete="off"></label>
+            </div>
+            <div class="mrow"><button type="submit" id="moSub">登記</button><button type="button" class="danger" id="cmDel" hidden>刪除</button></div>
+          </form>
+          <div class="tools" id="cmBox" hidden>
+            <div class="mgrid">
+              <label class="wide">議規名稱<input id="cmName" maxlength="30"></label>
+              <label>表決方式<select id="cmV"><option value="maj">簡單多數</option><option value="two">三分之二多數</option><option value="sub">實質性表決</option></select></label>
+              <label>通過後<select id="cmRun"><option value="none">不計時</option><option value="timer">總時長計時</option><option value="mod">特設發言名單</option></select></label>
+              <label>總時長上限（分鐘）<input id="cmMax" type="number" min="0.5" step="0.5"></label>
+              <div class="cmchk wide">
+                <label><input type="checkbox" id="cmTopic"> 主題</label>
+                <label><input type="checkbox" id="cmTotal"> 總時長</label>
+                <label><input type="checkbox" id="cmSpeak"> 發言時間</label>
+                <label><input type="checkbox" id="cmBy" checked> 提案代表</label>
+              </div>
+            </div>
+            <div class="mrow"><button type="button" id="cmSave">新增</button></div>
+          </div>
+          <datalist id="dlP"></datalist>
+          <datalist id="dlDoc"></datalist>
+        </section>
+        <section>
+          <div class="sh"><h2>待表決動議</h2><span class="n" id="pCount"></span><div class="sp"><button class="danger" type="button" id="clrPend">清除</button></div></div>
+          <div id="pList"></div>
+        </section>
+      </div>
+      <aside class="stats">
+        <h2>本場表決門檻</h2>
+        <div class="big">
+          <div><b id="qN">0</b><span>有投票權</span></div>
+          <div><b id="qMaj">0</b><span>簡單多數</span></div>
+          <div><b id="qTwo">0</b><span>三分之二</span></div>
+        </div>
+        
+        <div class="sh" style="margin-top:14px"><h2>動議紀錄</h2><div class="sp"><button class="danger" type="button" id="clrLog">清除</button></div></div>
+        <div class="log" id="mLog"></div>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<div id="vSpk" hidden>
+  <div class="ctop slim noproj"><div class="in"><h1 id="sTitle">發言與計時</h1><p id="sSub"></p></div></div>
+  <main>
+    <div id="spk"></div>
+    <datalist id="dlP2"></datalist>
+  </main>
+</div>
+<div id="vPj" hidden>
+  <div class="pjtop"><div><small id="pjConf"></small><h1 id="pjName"></h1><span class="tp" id="pjTopic"></span></div><div class="pjr"><b id="pjClock"></b><span id="pjAtt"></span></div></div>
+  <div id="pjAlert"></div>
+  <div id="pjDoc"></div>
+  <div id="pjMain"></div>
+  <div id="pjNews"></div>
+  <div class="pjhint" id="pjHint"></div>
+  <button type="button" class="keep" id="pjX">離開投影</button>
+</div>
+
+<div id="vRec" hidden>
+  <div class="ctop slim"><div class="in"><h1 id="rTitle">發言紀錄</h1></div></div>
+  <main>
+    <div class="warn" id="rDeny" hidden>無檢視權限</div>
+    <div id="rBody">
+      <section>
+        <div class="sh"><h2>各代表發言統計</h2><span class="n" id="rN"></span></div>
+        <div class="bars" id="rBars"></div>
+      </section>
+      <section>
+        <div class="sh"><h2>逐筆紀錄</h2>
+          <div class="sp"><label class="ck">篩選<input id="rFilter" style="width:150px"></label><button type="button" id="rXlsx">下載 Excel</button><button type="button" class="ghost" id="rCopy">複製</button><button type="button" class="danger" id="rClear">清除</button></div></div>
+        <form class="tools add" id="fRec">
+          <label>代表<input id="rName" list="dlP2" autocomplete="off"></label>
+          <label>發言秒數<input id="rSec" type="number" min="0" step="1"></label>
+          <label class="nl"><button type="submit">新增</button></label>
+        </form>
+        <div class="scroll"><table id="rt"><thead><tr><th>時間</th><th>代表</th><th>名單</th><th>用時</th><th>讓渡／質詢</th><th>主席筆記</th><th></th></tr></thead><tbody id="rRows"></tbody></table></div>
+        <div class="empty" id="rEmpty">無紀錄</div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div id="gate" class="gate" hidden><div class="gbox"><h1 id="gT"></h1><p id="gP"></p></div></div>
+
+<div id="pk" hidden><div class="ap" role="dialog" aria-modal="true" aria-labelledby="pkT">
+  <div class="ap-bar"><button type="button" class="ap-b" id="pkX">取消</button><h2 id="pkT"></h2><button type="button" class="ap-b ok" id="pkOk">完成</button></div>
+  <div class="ap-top"><div class="ap-s"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="search" id="pkQ" aria-label="搜尋" autocomplete="off" enterkeyhint="done"></div>
+    <div class="ap-seg" id="pkSeg"><button type="button" data-pt="c">國家</button><button type="button" data-pt="x">自訂</button></div></div>
+  <div class="ap-time" id="pkTime" hidden><span>發言時間</span><div class="ap-seg"><button type="button" data-sec="30">0:30</button><button type="button" data-sec="60">1:00</button><button type="button" data-sec="90">1:30</button><button type="button" data-sec="120">2:00</button><button type="button" data-sec="180">3:00</button></div><label><input type="number" id="pkSec" min="10" max="999" step="5" aria-label="發言秒數">秒</label></div>
+  <div class="ap-chips" id="pkC"></div>
+  <div class="ap-body" id="pkL"></div>
+  <div class="ap-body" id="pkX2" hidden><div class="ap-g"><label>名單<textarea id="bText"></textarea></label><label>身分<select id="bRank"></select></label><label>範本名稱<input id="bTpl"></label></div>
+    <button type="button" class="ap-w" id="bAdd">加入</button><div id="tplList"></div></div>
+</div></div>
+<div id="toast" role="status"></div>
+<div id="party" hidden role="dialog" aria-label="決議通過"><div class="card">
+  <svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="44" fill="none" stroke="var(--acc)" stroke-width="4"/><path d="M48 18l8.8 17.8 19.6 2.9-14.2 13.8 3.4 19.5L48 62.8 30.4 72l3.4-19.5L19.6 38.7l19.6-2.9z" fill="var(--acc)"/></svg>
+  <h2>決議通過</h2><p class="t" id="pTopic"></p><p id="pTally"></p>
+  <button type="button" id="pClose">關閉</button>
+</div></div>
+
+<script src="config.js"></script>
+<script src="store.js"></script>
+<script src="floordb.js"></script>
+<script src="docview.js"></script>
+<script>
+{
+const UN = "阿富汗,阿爾巴尼亞,阿爾及利亞,安道爾,安哥拉,安地卡及巴布達,阿根廷,亞美尼亞,澳洲,奧地利,亞塞拜然,巴哈馬,巴林,孟加拉,巴貝多,白俄羅斯,比利時,貝里斯,貝南,不丹,玻利維亞,波士尼亞與赫塞哥維納,波札那,巴西,汶萊,保加利亞,布吉納法索,蒲隆地,維德角,柬埔寨,喀麥隆,加拿大,中非共和國,查德,智利,中國,哥倫比亞,葛摩,剛果共和國,哥斯大黎加,象牙海岸,克羅埃西亞,古巴,賽普勒斯,捷克,北韓,剛果民主共和國,丹麥,吉布地,多米尼克,多明尼加,厄瓜多,埃及,薩爾瓦多,赤道幾內亞,厄利垂亞,愛沙尼亞,史瓦帝尼,衣索比亞,斐濟,芬蘭,法國,加彭,甘比亞,喬治亞,德國,迦納,希臘,格瑞那達,瓜地馬拉,幾內亞,幾內亞比索,蓋亞那,海地,宏都拉斯,匈牙利,冰島,印度,印尼,伊朗,伊拉克,愛爾蘭,以色列,義大利,牙買加,日本,約旦,哈薩克,肯亞,吉里巴斯,科威特,吉爾吉斯,寮國,拉脫維亞,黎巴嫩,賴索托,賴比瑞亞,利比亞,列支敦斯登,立陶宛,盧森堡,馬達加斯加,馬拉威,馬來西亞,馬爾地夫,馬利,馬爾他,馬紹爾群島,茅利塔尼亞,模里西斯,墨西哥,密克羅尼西亞,摩納哥,蒙古,蒙特內哥羅,摩洛哥,莫三比克,緬甸,納米比亞,諾魯,尼泊爾,荷蘭,紐西蘭,尼加拉瓜,尼日,奈及利亞,北馬其頓,挪威,阿曼,巴基斯坦,帛琉,巴拿馬,巴布亞紐幾內亞,巴拉圭,秘魯,菲律賓,波蘭,葡萄牙,卡達,南韓,摩爾多瓦,羅馬尼亞,俄羅斯,盧安達,聖克里斯多福及尼維斯,聖露西亞,聖文森及格瑞那丁,薩摩亞,聖馬利諾,聖多美普林西比,沙烏地阿拉伯,塞內加爾,塞爾維亞,塞席爾,獅子山,新加坡,斯洛伐克,斯洛維尼亞,索羅門群島,索馬利亞,南非,南蘇丹,西班牙,斯里蘭卡,蘇丹,蘇利南,瑞典,瑞士,敘利亞,塔吉克,泰國,東帝汶,多哥,東加,千里達及托巴哥,突尼西亞,土耳其,土庫曼,吐瓦魯,烏干達,烏克蘭,阿拉伯聯合大公國,英國,坦尚尼亞,美國,烏拉圭,烏茲別克,萬那杜,委內瑞拉,越南,葉門,尚比亞,辛巴威".split(",");
+const EXTRA = "中華民國（臺灣）,中華台北,中國香港,教廷,巴勒斯坦,科索沃,撒拉威阿拉伯民主共和國,庫克群島,紐埃,歐洲聯盟,非洲聯盟,阿拉伯國家聯盟,東南亞國協,海灣合作理事會,伊斯蘭合作組織,美洲國家組織,上海合作組織,北大西洋公約組織,大英國協,太平洋島國論壇,紅十字國際委員會,國際特赦組織,無國界醫生,世界衛生組織,國際貨幣基金".split(",");
+const S = s => s.split(",");
+const BUILTIN = [
+  {id:"b-sc",name:"安全理事會（2026 年）",list:S("中國,法國,俄羅斯,英國,美國,巴林,哥倫比亞,剛果民主共和國,拉脫維亞,賴比瑞亞,丹麥,希臘,巴基斯坦,巴拿馬,索馬利亞"),veto:S("中國,法國,俄羅斯,英國,美國")},
+  {id:"b-p5",name:"安理會五常",list:S("中國,法國,俄羅斯,英國,美國"),veto:S("中國,法國,俄羅斯,英國,美國")},
+  {id:"b-g20",g:"o",name:"二十國集團 G20",list:S("阿根廷,澳洲,巴西,加拿大,中國,法國,德國,印度,印尼,義大利,日本,南韓,墨西哥,俄羅斯,沙烏地阿拉伯,南非,土耳其,英國,美國,歐洲聯盟,非洲聯盟")},
+  {id:"b-g7",g:"o",name:"七大工業國 G7",list:S("加拿大,法國,德國,義大利,日本,英國,美國")},
+  {id:"b-eu",g:"o",name:"歐洲聯盟 27 國",list:S("奧地利,比利時,保加利亞,克羅埃西亞,賽普勒斯,捷克,丹麥,愛沙尼亞,芬蘭,法國,德國,希臘,匈牙利,愛爾蘭,義大利,拉脫維亞,立陶宛,盧森堡,馬爾他,荷蘭,波蘭,葡萄牙,羅馬尼亞,斯洛伐克,斯洛維尼亞,西班牙,瑞典")},
+  {id:"b-asean",g:"o",name:"東南亞國協",list:S("汶萊,柬埔寨,印尼,寮國,馬來西亞,緬甸,菲律賓,新加坡,泰國,越南,東帝汶")},
+  {id:"b-nato",g:"o",name:"北大西洋公約組織",list:S("阿爾巴尼亞,比利時,保加利亞,加拿大,克羅埃西亞,捷克,丹麥,愛沙尼亞,芬蘭,法國,德國,希臘,匈牙利,冰島,義大利,拉脫維亞,立陶宛,盧森堡,蒙特內哥羅,荷蘭,北馬其頓,挪威,波蘭,葡萄牙,羅馬尼亞,斯洛伐克,斯洛維尼亞,西班牙,瑞典,土耳其,英國,美國")},
+  {id:"b-un",name:"聯合國全體會員國（193）",list:UN},
+  {id:"b-una",name:"聯合國大會（含觀察員）",list:[...UN,"教廷","巴勒斯坦","歐洲聯盟"],obs:S("教廷,巴勒斯坦,歐洲聯盟")},
+  {id:"b-arab",g:"o",name:"阿拉伯國家聯盟",list:S("阿爾及利亞,巴林,葛摩,吉布地,埃及,伊拉克,約旦,科威特,黎巴嫩,利比亞,茅利塔尼亞,摩洛哥,阿曼,巴勒斯坦,卡達,沙烏地阿拉伯,索馬利亞,蘇丹,敘利亞,突尼西亞,阿拉伯聯合大公國,葉門")},
+  {id:"b-au",g:"o",name:"非洲聯盟",list:S("阿爾及利亞,安哥拉,貝南,波札那,布吉納法索,蒲隆地,維德角,喀麥隆,中非共和國,查德,葛摩,剛果共和國,象牙海岸,剛果民主共和國,吉布地,埃及,赤道幾內亞,厄利垂亞,史瓦帝尼,衣索比亞,加彭,甘比亞,迦納,幾內亞,幾內亞比索,肯亞,賴索托,賴比瑞亞,利比亞,馬達加斯加,馬拉威,馬利,茅利塔尼亞,模里西斯,摩洛哥,莫三比克,納米比亞,尼日,奈及利亞,盧安達,聖多美普林西比,塞內加爾,塞席爾,獅子山,索馬利亞,南非,南蘇丹,蘇丹,坦尚尼亞,多哥,突尼西亞,烏干達,尚比亞,辛巴威,撒拉威阿拉伯民主共和國")},
+  {id:"b-gcc",g:"o",name:"海灣合作理事會",list:S("巴林,科威特,阿曼,卡達,沙烏地阿拉伯,阿拉伯聯合大公國")},
+  {id:"b-oic",g:"o",name:"伊斯蘭合作組織",list:S("阿富汗,阿爾巴尼亞,阿爾及利亞,亞塞拜然,巴林,孟加拉,貝南,汶萊,布吉納法索,喀麥隆,查德,葛摩,象牙海岸,吉布地,埃及,加彭,甘比亞,幾內亞,幾內亞比索,蓋亞那,印尼,伊朗,伊拉克,約旦,哈薩克,科威特,吉爾吉斯,黎巴嫩,利比亞,馬來西亞,馬爾地夫,馬利,茅利塔尼亞,摩洛哥,莫三比克,尼日,奈及利亞,阿曼,巴基斯坦,巴勒斯坦,卡達,沙烏地阿拉伯,塞內加爾,獅子山,索馬利亞,蘇丹,蘇利南,敘利亞,塔吉克,多哥,突尼西亞,土耳其,土庫曼,烏干達,阿拉伯聯合大公國,烏茲別克,葉門")},
+  {id:"b-oas",g:"o",name:"美洲國家組織",list:S("安地卡及巴布達,阿根廷,巴哈馬,巴貝多,貝里斯,玻利維亞,巴西,加拿大,智利,哥倫比亞,哥斯大黎加,古巴,多米尼克,多明尼加,厄瓜多,薩爾瓦多,格瑞那達,瓜地馬拉,蓋亞那,海地,宏都拉斯,牙買加,墨西哥,巴拿馬,巴拉圭,秘魯,聖克里斯多福及尼維斯,聖露西亞,聖文森及格瑞那丁,蘇利南,千里達及托巴哥,美國,烏拉圭")},
+  {id:"b-mercosur",g:"o",name:"南方共同市場",list:S("阿根廷,巴西,巴拉圭,烏拉圭,玻利維亞")},
+  {id:"b-sco",g:"o",name:"上海合作組織",list:S("中國,俄羅斯,印度,巴基斯坦,哈薩克,吉爾吉斯,塔吉克,烏茲別克,伊朗,白俄羅斯")},
+  {id:"b-brics",g:"o",name:"金磚國家",list:S("巴西,俄羅斯,印度,中國,南非,埃及,衣索比亞,伊朗,阿拉伯聯合大公國,印尼")},
+  {id:"b-cw",g:"o",name:"大英國協",list:S("安地卡及巴布達,澳洲,巴哈馬,孟加拉,巴貝多,貝里斯,波札那,汶萊,喀麥隆,加拿大,賽普勒斯,多米尼克,史瓦帝尼,斐濟,加彭,甘比亞,迦納,格瑞那達,蓋亞那,印度,牙買加,肯亞,吉里巴斯,賴索托,馬拉威,馬來西亞,馬爾地夫,馬爾他,模里西斯,莫三比克,納米比亞,諾魯,紐西蘭,奈及利亞,巴基斯坦,巴布亞紐幾內亞,盧安達,聖克里斯多福及尼維斯,聖露西亞,聖文森及格瑞那丁,薩摩亞,塞席爾,獅子山,新加坡,索羅門群島,南非,斯里蘭卡,坦尚尼亞,多哥,東加,千里達及托巴哥,吐瓦魯,烏干達,英國,萬那杜,尚比亞")},
+  {id:"b-pif",g:"o",name:"太平洋島國論壇",list:S("澳洲,斐濟,吉里巴斯,馬紹爾群島,密克羅尼西亞,諾魯,紐西蘭,帛琉,巴布亞紐幾內亞,薩摩亞,索羅門群島,東加,吐瓦魯,萬那杜,庫克群島,紐埃,法屬玻里尼西亞,新喀里多尼亞")},
+  {id:"b-apec",g:"o",name:"亞太經濟合作會議 APEC",list:S("澳洲,汶萊,加拿大,智利,中國,中國香港,印尼,日本,南韓,馬來西亞,墨西哥,紐西蘭,巴布亞紐幾內亞,秘魯,菲律賓,俄羅斯,新加坡,中華台北,泰國,美國,越南")},
+];
+const RANKS = [["std","一般成員"],["veto","常任理事國（否決權）"],["obs","觀察員"],["ngo","非政府組織"]];
+const RL = Object.fromEntries(RANKS);
+const VOTES = r => true;
+const TH = [
+  {k:"debate",t:"法定開會人數",base:"T",mode:"ceil",p:25},
+  {k:"proc",t:"程序性投票",base:"V",mode:"over",p:50},
+  {k:"oper",t:"實質性表決",base:"M",mode:"over",p:50},
+  {k:"two",t:"三分之二多數",base:"V",mode:"ceil",p:66.67},
+  {k:"draft",t:"決議草案副署",base:"T",mode:"ceil",p:33.34},
+  {k:"amend",t:"修正案副署",base:"T",mode:"ceil",p:20}
+];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let skew = 0;
+const nowMs = () => Date.now()+skew;
+async function syncClock(){
+  const xs = [];
+  for(let i=0;i<3;i++){ try{ const a=Date.now(), t=await Store.floor.clock(), b=Date.now(); xs.push([b-a, t-(a+b)/2]); }catch(e){} }
+  if(!xs.length) return;
+  xs.sort((a,b)=>a[0]-b[0]); const v = xs[0][1];  // 來回最快的一次最準
+  skew = Math.abs(v)>250 ? Math.round(v) : 0;
+}
+const rid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const coll = new Intl.Collator("zh-Hant-TW");
+const store = { get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}} };
+let tt;
+const toast = m => { const t=$("toast"); t.textContent=m; t.classList.add("on"); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove("on"),2600); };
+
+let db = null, ro = false, isAdmin = false, isOwnerV = false, gAdmin = false, gOwner = false, myId = null, myName = "", pendingW = 0, stale = false, broken = false;
+let templates = new Map();
+let cid = null, com = null, members = new Map(), staff = new Map();
+let unsubC = [], motions = new Map();
+
+const rankOpts = sel => RANKS.map(([v,l])=>`<option value="${v}"${v===sel?" selected":""}>${l}</option>`).join("");
+$("bRank").innerHTML = rankOpts("std");
+
+function syncUI(){
+  const el = $("sync"); let t, c = "";
+  if(!db) t = "未同步";
+  else if(broken){ t = "連線中斷"; c = "bad"; }
+  else if(pendingW) { t = "儲存中…"; c = "busy"; }
+  else if(stale){ t = "連線緩慢"; c = "bad"; }
+  else t = ro ? "已同步・檢視模式" : "已同步";
+  el.textContent = t; el.className = "sync "+c;
+}
+function applyRO(){
+  document.body.classList.toggle("ro", ro);
+  $("roBar").hidden = !ro || !db;
+  $("navRec").hidden = !isAdmin;
+  syncUI(); applyDuty();
+}
+document.addEventListener("focusin", e=>{ if(ro && e.target.matches("input,select,textarea") && e.target.id!=="rFilter") e.target.blur(); });
+function lfail(e){
+  if(e && (e.code==="revoked" || e.code==="unavailable" || e.code==="resource_exhausted")){ broken = true; syncUI(); toast("連線中斷"); if(view==="p") setTimeout(()=>location.reload(), 5000); }
+  else fail(e);
+}
+function fail(e){
+  if(e && e.code==="invalid_argument"){ ro = true; applyRO(); toast("無編輯權限"); }
+  else if(e && e.code==="quota_exceeded") toast("資料空間已滿");
+  else toast("儲存失敗");
+}
+async function W(p){
+  if(!db){ toast("尚未連線"); return false }
+  if(ro){ toast("檢視模式"); return false }
+  pendingW++; syncUI();
+  try{
+    try{ await p(); }
+    catch(e){ if(e && e.code==="unavailable"){ await new Promise(r=>setTimeout(r,300+Math.random()*700)); await p(); } else throw e; }
+    return true;
+  }catch(e){ fail(e); return false }
+  finally{ pendingW--; syncUI(); }
+}
+
+/* ---------- routing ---------- */
+let view = null; const scrolls = {};
+function route(ev){
+  if(view) scrolls[view] = window.scrollY;
+  const mm = location.hash.slice(1).match(/^([cmsrpa])-([a-z0-9]+)$/);
+  const id = mm ? mm[2] : null; view = mm ? mm[1] : null;
+  const nav = !!ev && id===cid;
+  if(id!==cid){ leave(); if(id) enter(id); setRole(); }
+  $("vCom").hidden = view!=="c"; $("vAtt").hidden = view!=="a"; $("vMot").hidden = view!=="m"; $("vSpk").hidden = view!=="s"; $("vRec").hidden = view!=="r"; $("cnav").hidden = !id; pjEnter(view==="p"); renderPjCtl(); renderUndo();
+  if(id){ $("navSetup").href="#c-"+id; $("navMot").href="#m-"+id; $("navSetup").classList.toggle("on",view==="c"); $("navAtt").href="#a-"+id; $("navAtt").classList.toggle("on",view==="a"); $("navMot").classList.toggle("on",view==="m"); $("navSpk").href="#s-"+id; $("navSpk").classList.toggle("on",view==="s"); $("navRec").href="#r-"+id; $("navRec").classList.toggle("on",view==="r"); }
+  if(id && nav && ["a","m","s"].includes(view) && can("計時與投影")) pjLive(view);
+  if(id){ renderMotions(); renderSpk(); renderRec(); renderAtt(); }
+  window.scrollTo(0, scrolls[view]||0);
+}
+window.addEventListener("hashchange", e=>{ if(db) route(e); });
+
+/* ---------- committee ---------- */
+let staleT, recs = new Map(); const recRows = new Map();
+let recUnsub = null;
+function setRole(){
+  isAdmin = gAdmin; isOwnerV = gOwner; ro = !gAdmin;
+  if(cid && isAdmin && !recUnsub && db){
+    const id = cid;
+    recUnsub = db.collection(`rec/${id}/s`).onSnapshot(s=>{ if(cid!==id) return; recs = new Map(s.docs.map(d=>[d.id,{id:d.id,...d.data()}])); renderRec(); }, lfail);
+  } else if((!cid || !isAdmin) && recUnsub){ recUnsub(); recUnsub = null; recs = new Map(); }
+  applyRO();
+  if(cid) renderRec();
+}
+function leave(){ if(recUnsub){ recUnsub(); recUnsub = null; } unsubC.forEach(u=>u()); unsubC=[]; clearTimeout(staleT); stale=false; recs=new Map(); recRows.forEach(r=>r.remove()); recRows.clear(); cid=null; com=null; members=new Map(); staff=new Map(); motions=new Map(); lists=new Map(); queues=new Map(); made=new Set(); qsubs=new Map(); $("spk").dataset.key=""; $("spk").innerHTML=""; $("pjMain").innerHTML=""; pjKey=""; $("mBody").innerHTML=""; $("voteBox").dataset.key=""; $("rcList").innerHTML=""; rcRows.clear(); }
+function enter(id){
+  cid = id; $("sName").value = store.get("mun-name")||myName||"";
+  if(!db) return;
+  let seenAct;
+  clearTimeout(staleT); staleT = setTimeout(()=>{ stale = true; syncUI(); }, 10000);
+  subRest(id);
+  unsubC.push(db.doc("committees/"+id).onSnapshot(s=>{
+    if(!s.metadata.fromCache){ clearTimeout(staleT); if(stale){ stale=false; syncUI(); } }
+    com = s.exists ? {...s.data()} : null;
+    syncCM();
+    if(cid===id) setRole();
+    const act = (com && com.active) || null;
+    if(seenAct !== undefined && act && act !== seenAct && cid === id && view !== "s" && view !== "p" && can(D_TIME,D_HOST)) location.hash = "s-"+id;
+    if(!s.metadata.fromCache || seenAct !== undefined) seenAct = act;
+    renderCom();
+  }, lfail));
+}
+function subRest(id){
+  unsubC.push(db.collection(`committees/${id}/members`).onSnapshot(s=>{
+    members = new Map(s.docs.map(d=>[d.id,{id:d.id,...d.data()}])); renderMembers();
+  }, lfail));
+  unsubC.push(db.collection(`committees/${id}/staff`).onSnapshot(s=>{
+    staff = new Map(s.docs.map(d=>[d.id,{id:d.id,...d.data()}])); renderStaff();
+  }, lfail));
+  unsubC.push(db.collection(`committees/${id}/motions`).onSnapshot(s=>{
+    motions = new Map(s.docs.map(d=>[d.id,{id:d.id,...d.data()}])); renderMotions(); renderSpk(); party();
+  }, lfail));
+  unsubC.push(db.collection(`committees/${id}/lists`).onSnapshot(s=>{
+    lists = new Map(s.docs.map(d=>[d.id,{id:d.id,...d.data()}])); renderSpk();
+  }, lfail));
+}
+function setIf(el,v){ if(document.activeElement!==el && el.value!==v) el.value=v; }
+function renderCom(){
+  if(!com){ $("fName").value=""; return }
+  setIf($("fName"),com.name||""); setIf($("fTopic"),com.topic||""); setIf($("fConf"),com.conf||"");
+  document.title = (com.name||"委員會")+"｜主持台";
+  renderStats(); renderMotions(); renderSpk(); renderPjCtl(); renderAtt();
+}
+[["fName","name"],["fTopic","topic"],["fConf","conf"]].forEach(([el,k])=>{
+  $(el).addEventListener("change", ()=>{ const v=$(el).value.trim(); if(com && com[k]!==v) W(()=>db.doc("committees/"+cid).update({[k]:v})).then(ok=>{ if(!ok && com) $(el).value = com[k]||""; }); });
+});
+
+/* members: patch rows in place */
+const rows = new Map();
+function rowFor(m){
+  let tr = rows.get(m.id);
+  if(!tr){
+    tr = document.createElement("tr");
+    tr.innerHTML = `<td class="nm"></td><td><select aria-label="身分">${rankOpts("std")}</select></td><td><input type="checkbox" class="sw" aria-label="出席"></td><td><input type="checkbox" class="sw" aria-label="投票權"></td><td><button class="x" type="button" aria-label="移除">移除</button></td>`;
+    const [sel] = tr.getElementsByTagName("select"); const [pre,vot] = tr.querySelectorAll("input"); const x = tr.querySelector("button");
+    sel.onchange = ()=>{ const r=sel.value; W(()=>db.doc(`committees/${cid}/members/${m.id}`).update({rank:r,voting:VOTES(r)})); };
+    pre.onchange = ()=>W(()=>db.doc(`committees/${cid}/members/${m.id}`).update(pre.checked?{present:true}:{present:false,pv:false}));
+    vot.onchange = ()=>W(()=>db.doc(`committees/${cid}/members/${m.id}`).update({voting:vot.checked}));
+    x.onclick = ()=>W(()=>db.doc(`committees/${cid}/members/${m.id}`).delete());
+    rows.set(m.id,tr);
+  }
+  const sel = tr.querySelector("select"), [pre,vot] = tr.querySelectorAll("input");
+  tr.firstChild.innerHTML = esc(m.name) + (m.present&&m.pv ? `<span class="pvt">出席並投票</span>` : "");
+  if(sel.value!==m.rank) sel.value = m.rank||"std";
+  pre.checked = !!m.present; vot.checked = !!m.voting;
+  tr.cells[0].dataset.l="代表"; tr.cells[1].dataset.l="身分";
+  return tr;
+}
+function sorted(){
+  const ord = {veto:0,std:1,obs:2,ngo:3};
+  return [...members.values()].sort((a,b)=>(ord[a.rank]??1)-(ord[b.rank]??1) || coll.compare(a.name||"",b.name||""));
+}
+function renderMembers(){
+  const body = $("mBody"), list = sorted();
+  for(const [id,tr] of rows) if(!members.has(id)){ tr.remove(); rows.delete(id); }
+  let prev = null;
+  for(const m of list){
+    const tr = rowFor(m);
+    const want = prev ? prev.nextSibling : body.firstChild;
+    if(want!==tr) body.insertBefore(tr, want);
+    prev = tr;
+  }
+  $("mEmpty").hidden = list.length>0;
+  $("mCount").textContent = list.length ? `${list.length} 位` : "";
+  renderMotions(); renderSpk(); renderAtt();
+  renderStats();
+}
+function counts(){
+  let P=0,V=0,N=0,M=0; for(const m of members.values()){ if(m.present){P++; if(m.voting)V++; if(m.rank!=="ngo")N++; if(m.voting&&(m.rank==="std"||m.rank==="veto"))M++;} }
+  return {T:members.size,P,V,N,M};
+}
+function need(n,mode,p){ if(!n) return 0; const r=n*p/100; return mode==="over" ? Math.floor(r)+1 : Math.ceil(r-1e-9); }
+function renderStats(){
+  const c = counts();
+  $("kTot").textContent=c.T; $("kPre").textContent=c.P; $("kVot").textContent=c.V;
+  const pct = (com&&com.pct)||{};
+  const body = $("thBody");
+  if(!body.children.length){
+    body.innerHTML = TH.map(h=>`<tr><td><b>${h.t}</b><span class="pct">${h.mode==="over"?"超過":"至少"} <input type="number" min="0" max="100" step="any" data-k="${h.k}" aria-label="${h.t}百分比">%</span></td><td class="v" data-v="${h.k}">0</td></tr>`).join("");
+    body.querySelectorAll("input").forEach(inp=>inp.addEventListener("change",()=>{
+      const v = parseFloat(inp.value); if(!(v>=0&&v<=100)){ renderStats(); return }
+      W(()=>db.doc("committees/"+cid).update({pct:{[inp.dataset.k]:v}}));
+    }));
+  }
+  for(const h of TH){
+    const p = typeof pct[h.k]==="number" ? pct[h.k] : h.p;
+    const inp = body.querySelector(`input[data-k="${h.k}"]`); setIf(inp,String(p));
+    body.querySelector(`[data-v="${h.k}"]`).textContent = need(c[h.base],h.mode,p);
+  }
+}
+
+/* many writes at once: one batch, or small parallel groups */
+function Wm(ops){
+  if(!ops.length) return Promise.resolve(true);
+  const one = o => o.del ? db.doc(o.p).delete() : db.doc(o.p).set(o.d);
+  return W(async ()=>{
+    if(db.multi){
+      try{ for(let i=0;i<ops.length;i+=400) await db.multi(ops.slice(i,i+400)); return }
+      catch(e){ if(e && e.code==="unavailable") throw e; }
+    }
+    for(let i=0;i<ops.length;i+=20) await Promise.all(ops.slice(i,i+20).map(one));
+  });
+}
+const EUR = S("阿爾巴尼亞,安道爾,奧地利,白俄羅斯,比利時,波士尼亞與赫塞哥維納,保加利亞,克羅埃西亞,捷克,丹麥,愛沙尼亞,芬蘭,法國,德國,希臘,匈牙利,冰島,愛爾蘭,義大利,拉脫維亞,列支敦斯登,立陶宛,盧森堡,馬爾他,摩爾多瓦,摩納哥,蒙特內哥羅,荷蘭,北馬其頓,挪威,波蘭,葡萄牙,羅馬尼亞,俄羅斯,聖馬利諾,塞爾維亞,斯洛伐克,斯洛維尼亞,西班牙,瑞典,瑞士,烏克蘭,英國");
+const REG = (()=>{
+  const by = id => BUILTIN.find(t=>t.id===id).list, used = new Set();
+  const pick = l => { const r = UN.filter(n=>l.includes(n) && !used.has(n)); r.forEach(n=>used.add(n)); return r; };
+  const af = pick(by("b-au")), am = pick([...by("b-oas"),"尼加拉瓜","委內瑞拉"]), oc = pick(by("b-pif")), eu = pick(EUR);
+  return [["亞洲",UN.filter(n=>!used.has(n))],["歐洲",eu],["非洲",af],["美洲",am],["大洋洲",oc]].map(([t,l])=>[t,[...l].sort(coll.compare)]);
+})();
+const allTpl = () => [...(seatNames.length ? [{id:"seats", name:"已發帳號", list:seatNames}] : []), ...BUILTIN, ...[...templates.values()].sort((a,b)=>coll.compare(a.name||"",b.name||"")).map(t=>({...t,custom:true}))];
+let PK = null;
+function openPick(o){
+  PK = {sel:new Map(), base:new Set(), secs:[], chips:false, ordered:false, single:false, time:false, tab:"c", ...o};
+  $("pkTime").hidden = !PK.time; if(PK.time) pkSec(60);
+  $("pkT").dataset.t = o.title; $("pkQ").value = ""; $("pkSeg").hidden = !PK.chips;
+  $("pk").hidden = false; document.body.classList.add("pko");
+  pkBuild(); pkTab("c"); $("pkL").scrollTop = 0;
+  if(matchMedia("(pointer:fine)").matches) $("pkQ").focus();
+}
+function pkSec(v){ if($("pkSec").value!==String(v)) $("pkSec").value = v; $("pkTime").querySelectorAll("[data-sec]").forEach(b=>b.classList.toggle("on", +b.dataset.sec===+v)); }
+function closePick(){ PK = null; $("pk").hidden = true; document.body.classList.remove("pko"); }
+function pkTab(t){
+  PK.tab = t; const x = t==="x";
+  $("pkSeg").querySelectorAll("button").forEach(b=>b.classList.toggle("on", b.dataset.pt===t));
+  $("pkL").hidden = x; $("pkX2").hidden = !x; $("pkC").hidden = x || !PK.chips; $("pkQ").closest(".ap-s").hidden = x;
+}
+function pkBuild(){
+  $("pkL").innerHTML = PK.secs.filter(([,l])=>l.length).map(([t,l],i)=>`<section data-s="${i}"><div class="ap-h"><h3>${esc(t)}</h3>${PK.ordered||PK.single?"":`<button type="button" class="ap-b" data-all>全選</button>`}</div><div class="ap-grid">${l.map(n=>`<button type="button" class="ap-c" data-n="${esc(n)}" aria-pressed="false"><i></i><span>${esc(n)}</span></button>`).join("")}</div></section>`).join("");
+  $("pkC").innerHTML = PK.chips ? allTpl().map(t=>`<button type="button" data-t="${esc(t.id)}">${esc(t.name)}</button>`).join("") : "";
+  const cs = [...templates.values()];
+  $("tplList").innerHTML = cs.length ? `<div class="ap-h"><h3>範本</h3></div><div class="ap-g">${cs.map(t=>`<div class="ap-r"><span>${esc(t.name)}</span><button type="button" class="ap-b red" data-td="${esc(t.id)}">刪除</button></div>`).join("")}</div>` : "";
+  pkSync(); pkFilter();
+}
+function pkSync(){
+  const ord = PK.ordered ? [...PK.sel.keys()] : null;
+  $("pkL").querySelectorAll(".ap-c").forEach(b=>{ const on = PK.sel.has(b.dataset.n); b.classList.toggle("on",on); b.setAttribute("aria-pressed",on); b.firstChild.textContent = on && ord ? ord.indexOf(b.dataset.n)+1 : ""; });
+  $("pkL").querySelectorAll("[data-all]").forEach(b=>{ const c=[...b.closest("section").querySelectorAll(".ap-c")]; b.textContent = c.every(x=>PK.sel.has(x.dataset.n)) ? "取消全選" : "全選"; });
+  $("pkC").querySelectorAll("[data-t]").forEach(b=>{ const t=allTpl().find(t=>t.id===b.dataset.t); b.classList.toggle("on", !!t && t.list.length>0 && t.list.every(n=>PK.sel.has(n))); });
+  $("pkT").textContent = PK.single ? $("pkT").dataset.t : `${$("pkT").dataset.t}　${PK.sel.size}`;
+  const ok = $("pkOk"); ok.textContent = "完成"; ok.classList.remove("red"); ok.disabled = PK.single && !PK.sel.size;
+}
+function pkFilter(){
+  const f = $("pkQ").value.trim();
+  $("pkL").querySelectorAll("section").forEach(s=>{ let n=0; s.querySelectorAll(".ap-c").forEach(b=>{ b.hidden = !!f && !b.dataset.n.includes(f); if(!b.hidden) n++; }); s.hidden = !n; const a=s.querySelector("[data-all]"); if(a) a.hidden = !!f; });
+}
+// names already in the committee are only removed one at a time, never by a group button
+function pkGroup(names, rankOf){
+  if(names.every(n=>PK.sel.has(n))) names.forEach(n=>{ if(!PK.base.has(n)) PK.sel.delete(n); });
+  else names.forEach(n=>{ if(!PK.base.has(n)) PK.sel.set(n, rankOf(n)); else if(!PK.sel.has(n)) PK.sel.set(n,"std"); });
+  pkSync();
+}
+function pkExtra(names, rank){
+  const known = new Set(PK.secs.flatMap(x=>x[1])), last = PK.secs[PK.secs.length-1][1];
+  for(const n of names){ if(!known.has(n)){ last.unshift(n); known.add(n); } if(!PK.sel.has(n)) PK.sel.set(n, rank); }
+  pkBuild();
+}
+$("pkL").addEventListener("click", e=>{
+  const c = e.target.closest(".ap-c"); if(c){ const n=c.dataset.n; if(PK.sel.has(n)) PK.sel.delete(n); else { if(PK.single) PK.sel.clear(); PK.sel.set(n,"std"); } pkSync(); return }
+  const a = e.target.closest("[data-all]"); if(a) pkGroup([...a.closest("section").querySelectorAll(".ap-c")].map(b=>b.dataset.n), ()=>"std");
+});
+$("pkC").addEventListener("click", e=>{
+  const b = e.target.closest("[data-t]"), t = b && allTpl().find(t=>t.id===b.dataset.t); if(!t) return;
+  const known = new Set(PK.secs.flatMap(x=>x[1])), miss = t.list.filter(n=>!known.has(n));
+  if(miss.length){ PK.secs[PK.secs.length-1][1].unshift(...miss); const sl = $("pkC").scrollLeft; pkBuild(); $("pkC").scrollLeft = sl; }
+  const v = new Set(t.veto||[]), o = new Set(t.obs||[]);
+  pkGroup(t.list, n=>v.has(n)?"veto":o.has(n)?"obs":"std");
+});
+$("pkSeg").addEventListener("click", e=>{ const b=e.target.closest("[data-pt]"); if(b) pkTab(b.dataset.pt); });
+$("pkQ").addEventListener("input", pkFilter);
+$("pkQ").addEventListener("keydown", e=>{
+  if(e.key!=="Enter" || e.isComposing || e.keyCode===229) return;
+  e.preventDefault(); const f = $("pkQ").value.trim(); if(!f) return;
+  const vis = [...$("pkL").querySelectorAll(".ap-c")].filter(b=>!b.hidden), hit = vis.find(b=>b.dataset.n===f) || vis[0];
+  if(hit){ if(PK.single) PK.sel.clear(); PK.sel.has(hit.dataset.n) || PK.sel.set(hit.dataset.n,"std"); pkSync(); }
+  else if(!PK.ordered && !PK.single) pkExtra([f.slice(0,80)],"std"); else return;
+  $("pkQ").value = ""; pkFilter();
+});
+$("pkTime").addEventListener("click", e=>{ const b=e.target.closest("[data-sec]"); if(b) pkSec(b.dataset.sec); });
+$("pkSec").addEventListener("input", ()=>pkSec($("pkSec").value));
+$("pkX").onclick = closePick;
+$("pk").addEventListener("click", e=>{ if(e.target===$("pk")) closePick(); });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && PK) closePick(); });
+$("pkOk").onclick = ()=>{
+  const gone = [...PK.base].filter(n=>!PK.sel.has(n)), b = $("pkOk");
+  if(gone.length && !b.classList.contains("red")){ b.classList.add("red"); b.textContent = `移除 ${gone.length}`; return }
+  const sec = parseInt($("pkSec").value); if(PK.time && !(sec>=10 && sec<=999)){ $("pkSec").focus(); toast("發言時間 10–999 秒"); return }
+  const fn = PK.done, sel = PK.sel; closePick(); fn(sel, gone, sec);
+};
+$("bAdd").onclick = ()=>{
+  const names = [...new Set($("bText").value.split(/[\n,，、;；]+/).map(s=>s.trim().slice(0,80)).filter(Boolean))];
+  if(!names.length){ $("bText").focus(); return }
+  const tn = $("bTpl").value.trim(), id = rid();
+  if(tn) W(()=>db.doc("templates/"+id).set({name:tn.slice(0,60),list:names.slice(0,400),t:Date.now()}));
+  pkExtra(names, $("bRank").value); $("bText").value = ""; $("bTpl").value = ""; $("pkQ").value = ""; pkFilter(); pkTab("c"); $("pkL").scrollTop = $("pkL").scrollHeight;
+};
+$("tplList").addEventListener("click", e=>{ const b=e.target.closest("[data-td]"); if(b && armB(b)) W(()=>db.doc("templates/"+b.dataset.td).delete()); });
+function renderTpl(){ if(PK && PK.chips) pkBuild(); }
+$("pkOpen").onclick = ()=>{
+  if(!cid) return;
+  const have = [...members.values()].map(m=>m.name), known = new Set([...UN,...EXTRA]);
+  openPick({title:"代表", chips:true, base:new Set(have), sel:new Map(have.map(n=>[n,"std"])),
+    secs:[...REG.map(([t,l])=>[t,[...l]]), ["其他",[...have.filter(n=>!known.has(n)),...EXTRA]]],
+    done:(sel, gone)=>{
+      const now = new Set([...members.values()].map(m=>m.name)), g = new Set(gone);
+      Wm([...[...sel].filter(([n])=>!now.has(n)).map(([n,r])=>({p:`committees/${cid}/members/${rid()}`, d:{name:n,rank:r||"std",present:true,voting:VOTES(r),t:Date.now()}})),
+        ...[...members.values()].filter(m=>g.has(m.name)).map(m=>({p:`committees/${cid}/members/${m.id}`, del:true}))]);
+    }});
+};
+
+/* two-step confirm */
+function arm(btn, fn){
+  const label = btn.textContent; let timer;
+  return ()=>{
+    if(btn.classList.contains("armed")){ clearTimeout(timer); btn.classList.remove("armed"); btn.textContent=label; fn(); return }
+    btn.classList.add("armed"); btn.textContent="確認"+label; timer=setTimeout(()=>{btn.classList.remove("armed");btn.textContent=label},3500);
+  };
+}
+async function bulk(fn){ for(const m of [...members.values()]) if(!(await fn(m))) break; }
+$("allIn").onclick = ()=>bulk(m=>m.present?true:W(()=>db.doc(`committees/${cid}/members/${m.id}`).update({present:true})));
+$("allOut").onclick = ()=>bulk(m=>!m.present?true:W(()=>db.doc(`committees/${cid}/members/${m.id}`).update({present:false,pv:false})));
+$("clearAll").onclick = arm($("clearAll"), ()=>bulk(m=>W(()=>db.doc(`committees/${cid}/members/${m.id}`).delete())));
+
+/* staff */
+$("sRole").onchange = ()=>{ $("sCustomL").hidden = $("sRole").value!=="_"; };
+const DUTIES = ["主持議事","點名","計時與投影","動議與表決","發言紀錄"];
+const [D_HOST,D_ATT,D_TIME,D_MOT,D_REC] = DUTIES;
+// whoever holds the chair password is never limited; everyone else gets the controls of their own duties
+const free = () => isOwnerV;
+function can(...ds){ if(ro) return false; if(!cid || free()) return true; const m = mineEntry(); return !!m && (m.duties||[]).some(d=>ds.includes(d)); }
+const GATE = [ // duties, controls to hide, areas to show without editing
+  [[D_ATT], '#rcStart,#rcEnd,#pkOpen,#allIn,#allOut,#clearAll', '#rcList,#mBody'],
+  [[D_TIME], '#spk [data-act="go"],#spk [data-act="rs"]', ''],
+  [[D_TIME,D_HOST], '#undo,#reply,#spk [data-act="next"],#spk [data-act="yld"],#spk .yld,#spk [data-act="end"],#spk [data-x="ph"],#spk [data-act="ph-qa"]', '#spk [data-x="spk"]'],
+  [[D_HOST], '#spk [data-x="add"],#spk [data-x="ask"],#spk [data-x="pick"],#spk [data-x="chips"],#spk ol.q button,#spk [data-x="last"] button', '#fName,#fTopic,#fConf,#thBody'],
+  [[D_MOT], '#fMot,#cmBox,#pList .acts,#clrPend,#clrLog,#vCancel,#vDone,#cVote', '#voteBox'],
+  [[D_REC], '#fRec,#rClear,#rRows .x', '#rRows']
+];
+let gateSig = "";
+function applyDuty(){
+  const off = ro ? [] : GATE.filter(g=>!can(...g[0])), css = off.map(([,h,l])=>`${h}{display:none!important}` + (l?`${l}{pointer-events:none}`:"")).join("\n");
+  if(css!==gateSig){ gateSig = css; $("dutyCss").textContent = css; }
+}
+for(const ev of ["click","submit","change","focusin","input"]) document.addEventListener(ev, e=>{
+  if(ro || !cid || !e.target.closest) return;
+  for(const [ds,h,l] of GATE) if(!can(...ds) && e.target.closest(l ? h+","+l : h)){
+    e.stopImmediatePropagation(); if(ev==="focusin") e.target.blur(); else e.preventDefault(); return;
+  }
+}, true);
+const duWho = (...ds) => ds.map(d=>{ const w = [...staff.values()].filter(s=>(s.duties||[]).includes(d)).map(s=>s.name); return w.length ? `${d}：${w.join("、")}` : ""; }).filter(Boolean).join("　");
+const duLocked = m => !!(m && (m.duties||[]).some(d=>DUTIES.includes(d)) && !free());
+$("sDuty").innerHTML = DUTIES.map((d,i)=>`<label class="chk"><input type="checkbox" value="${d}" id="du${i}"><span>${d}</span></label>`).join("");
+const isMine = s => (myId && s.uid===myId) || (!myId && s.name && s.name===store.get("mun-name"));
+const mineEntry = () => [...staff.values()].find(isMine);
+$("fStaff").onsubmit = async e => {
+  e.preventDefault();
+  const name=$("sName").value.trim(); let role=$("sRole").value; if(role==="_") role=$("sCustom").value.trim();
+  if(!name||!role){ toast("未填姓名或職位"); return }
+  store.set("mun-name",name);
+  const ord = ["主席","副主席","主席團成員","會議秘書","議事主持","危機總監","危機幕僚","評審"];
+  const mine = mineEntry(), duties = duLocked(mine) ? mine.duties : [...$("sDuty").querySelectorAll("input:checked")].map(i=>i.value), id = mine ? mine.id : (myId || rid());
+  if(await W(()=>db.doc(`committees/${cid}/staff/${id}`).set({name:name.slice(0,40),role:role.slice(0,30),duties,uid:myId||null,o:ord.includes(role)?ord.indexOf(role):50,t:mine?.t||Date.now()}))){
+    $("sCustom").value=""; toast(mine?"已更新你的登記":`已登記：${role} ${name}`);
+  }
+};
+function renderStaff(){
+  const arr = [...staff.values()].sort((a,b)=>(a.o??50)-(b.o??50)||(a.t||0)-(b.t||0));
+  $("sCount").textContent = arr.length?`${arr.length} 位`:"";
+  $("sList").innerHTML = arr.length ? arr.map(s=>{ const mine = isMine(s), du = (Array.isArray(s.duties)?s.duties:[]).filter(d=>DUTIES.includes(d));
+    return `<div class="st${mine?" me":""}"><div class="sx"><span class="r">${esc(s.role)}</span>${mine?`<span class="mine">我</span>`:""}</div><span class="nm">${esc(s.name)}</span>
+      ${free()&&!ro?`<div class="dut">${DUTIES.map(d=>`<button type="button" data-sd="${esc(s.id)}" data-d="${d}" class="${du.includes(d)?"on":""}" aria-pressed="${du.includes(d)}">${d}</button>`).join("")}</div>`:du.length?`<span class="du">${du.map(esc).join("・")}</span>`:""}
+      ${(free()||(mine&&!du.length))?`<button class="x" type="button" data-id="${esc(s.id)}" aria-label="移除 ${esc(s.name)}">移除</button>`:""}</div>`; }).join("")
+    : `<div class="empty" style="grid-column:1/-1">無登記</div>`;
+  const mine = mineEntry();
+  $("sBtn").textContent = mine ? "更新" : "登記";
+  $("sDuty").closest("fieldset").disabled = duLocked(mine);
+  if(mine && !$("fStaff").contains(document.activeElement) && $("fStaff").dataset.f!==mine.id+mine.t){
+    $("fStaff").dataset.f = mine.id+mine.t;
+    $("sName").value = mine.name||"";
+    const known = [...$("sRole").options].some(o=>o.value===mine.role||o.text===mine.role);
+    $("sRole").value = known ? mine.role : "_"; $("sCustomL").hidden = known; if(!known) $("sCustom").value = mine.role||"";
+    $("sDuty").querySelectorAll("input").forEach(i=>i.checked = (mine.duties||[]).includes(i.value));
+  }
+  applyDuty(); renderMotions(); renderSpk(); renderAtt();
+}
+$("sList").onclick = e => {
+  const t = e.target.closest("button[data-sd]");
+  if(t){ const m = staff.get(t.dataset.sd); if(!m || !free()) return; const du = m.duties||[], d = t.dataset.d;
+    W(()=>db.doc(`committees/${cid}/staff/${m.id}`).update({duties: du.includes(d) ? du.filter(x=>x!==d) : DUTIES.filter(x=>x===d||du.includes(x))})); return }
+  const b = e.target.closest("button[data-id]"); if(b) W(()=>db.doc(`committees/${cid}/staff/${b.dataset.id}`).delete());
+};
+
+/* ---------- motions ---------- */
+const MT = [
+  {k:"adjourn",n:"終止會議",f:[],v:"maj",p:1},
+  {k:"suspend",n:"暫停會議",f:[],v:"maj",p:2},
+  {k:"unmod",n:"自由磋商",f:["total"],v:"maj",p:3,max:20},
+  {k:"cow",n:"全體諮詢",f:["total"],v:"maj",p:4,max:10},
+  {k:"mod",n:"有主持核心磋商",f:["topic","total","speak"],v:"maj",p:5,max:20,tl:"目的"},
+  {k:"draft",n:"介紹決議草案",f:["topic","total"],v:"maj",p:6,tl:"決議草案",ttl:"問答時間（分鐘）",opt:true},
+  {k:"introam",n:"介紹修正案",f:["topic","speak"],v:"maj",p:7,tl:"修正案",stl:"每位發言時間（秒）",sopt:true},
+  {k:"close",n:"結束辯論",f:[],v:"two",p:8},
+  {k:"speak",n:"修改常設發言時間",f:["speak"],v:"maj",p:9,stl:"新的發言時間（秒）"},
+  {k:"extend",n:"延長上一動議",f:["total"],v:"maj",p:10},
+  {k:"appeal",n:"上訴",f:["topic"],v:"two",p:11,tl:"上訴的主席決定"},
+  {k:"reorder",n:"重新排序決議草案",f:["topic"],v:"maj",p:21,tl:"建議順序",g:"s"},
+  {k:"amend",n:"修正案表決",f:["topic"],v:"sub",p:31,tl:"修正案",g:"v"},
+  {k:"res",n:"決議草案表決",f:["topic"],v:"sub",p:32,tl:"決議草案",g:"v"}
+];
+const OLD_MT = [{k:"roll",n:"唱名表決",f:[],v:"right",p:90},{k:"agenda",n:"設定議程",f:[],v:"maj",p:90},{k:"divide",n:"分段表決",f:[],v:"maj",p:90},{k:"reconsider",n:"重新考慮",f:[],v:"two",p:90}];
+const MTM = Object.fromEntries([...MT, ...OLD_MT].map(t=>[t.k,t]));
+let CMT = [], cmSig = "";
+function syncCM(){
+  const cm = (com && com.cm) || {}, sig = JSON.stringify(cm);
+  if(sig===cmSig) return; cmSig = sig;
+  CMT = [];
+  for(const [id,c] of Object.entries(cm)){
+    if(!c || !c.n) continue;
+    const f = Array.isArray(c.f) ? c.f.filter(x=>["topic","total","speak","by"].includes(x)) : [];
+    const t = {k:"x"+id, id, n:String(c.n).slice(0,30), f, v:["maj","two","sub"].includes(c.v)?c.v:"maj", run:["timer","mod"].includes(c.run)?c.run:"none", p:12, max:c.max>0?+c.max:0, custom:true, del:!!c.del, t:c.t||0};
+    MTM[t.k] = t; if(!t.del) CMT.push(t);
+  }
+  CMT.sort((a,b)=>a.t-b.t||coll.compare(a.n,b.n));
+  buildMoType();
+}
+const RULE = {maj:"簡單多數",two:"三分之二多數",sub:"實質性表決"};
+const VL = {y:"同意",n:"反對",a:"棄權"};
+const ST = {passed:"通過",failed:"未通過",void:"作廢",withdrawn:"撤回",dilatory:"不合程序",right:"行使權利"};
+const optG = g => MT.filter(t=>(t.g||"")===g).map(t=>`<option value="${t.k}">${t.n}</option>`).join("");
+function buildMoType(){
+  const sel = $("moType"), cur = sel.value;
+  sel.innerHTML = `<optgroup label="程序性動議">${optG("")}</optgroup><optgroup label="實質性表決之始">${optG("s")}</optgroup><optgroup label="實質性表決">${optG("v")}</optgroup>`
+    + `<optgroup label="其他">${CMT.map(t=>`<option value="${t.k}">${esc(t.n)}</option>`).join("")}<option value="__other">自訂動議</option></optgroup>`;
+  if([...sel.options].some(o=>o.value===cur)) sel.value = cur;
+  if(typeof moForm==="function") moForm();
+}
+buildMoType();
+function moForm(){
+  const other = $("moType").value==="__other";
+  $("cmBox").hidden = !other;
+  document.querySelectorAll("#fMot .mgrid > label:not(:first-child)").forEach(l=>l.hidden=other);
+  $("moSub").hidden = other;
+  if(other){ $("cmDel").hidden = true; return }
+  const t = MTM[$("moType").value];
+  $("cmDel").hidden = !t.custom;
+  $("moBy").closest("label").hidden = !!t.custom && !t.f.includes("by");
+  document.querySelectorAll("#fMot [data-f]").forEach(l=>l.hidden=!t.f.includes(l.dataset.f));
+  $("moTopicL").textContent = t.tl||"主題";
+  $("moTotalL").textContent = t.ttl||"總時長（分鐘）"; $("moSpeakL").textContent = t.stl||"每位發言時間（秒）";
+}
+$("moType").onchange = moForm; moForm();
+$("cmRun").onchange = ()=>{ if($("cmRun").value==="mod"){ $("cmTotal").checked = $("cmSpeak").checked = $("cmBy").checked = true; } else if($("cmRun").value==="timer") $("cmTotal").checked = true; };
+$("cmSave").onclick = async ()=>{
+  if(!cid) return;
+  const n = $("cmName").value.trim().slice(0,30), run = $("cmRun").value;
+  if(!n){ toast("未填名稱"); $("cmName").focus(); return }
+  if([...MT,...CMT].some(t=>t.n===n)){ toast("已有同名動議"); $("cmName").focus(); return }
+  if(run==="mod"){ $("cmTotal").checked = $("cmSpeak").checked = $("cmBy").checked = true; }
+  if(run==="timer") $("cmTotal").checked = true;
+  const f = [["topic","cmTopic"],["total","cmTotal"],["speak","cmSpeak"],["by","cmBy"]].filter(([,id])=>$(id).checked).map(([k])=>k);
+  const mx = parseFloat($("cmMax").value), id = rid();
+  const def = {n, f, v:$("cmV").value, run, t:Date.now(), ...(mx>0?{max:Math.min(mx,999)}:{})};
+  if(await W(()=>db.doc("committees/"+cid).update({cm:{[id]:def}}))){
+    com = {...(com||{}), cm:{...((com&&com.cm)||{}), [id]:def}}; syncCM();
+    $("moType").value = "x"+id; moForm();
+    $("cmName").value = ""; $("cmMax").value = ""; ["cmTopic","cmTotal","cmSpeak"].forEach(i=>$(i).checked=false); $("cmBy").checked = true; $("cmRun").value="none"; $("cmV").value="maj";
+    toast("已新增：「"+n+"」");
+  }
+};
+$("cmDel").onclick = arm($("cmDel"), async ()=>{
+  const t = MTM[$("moType").value]; if(!t || !t.custom || !cid) return;
+  if(await W(()=>db.doc("committees/"+cid).update({cm:{[t.id]:{del:true}}}))) toast("已刪除："+t.n);
+});
+
+const qs = new Map();
+function Wq(path, fn){ const p=(qs.get(path)||Promise.resolve()).then(()=>W(fn)); qs.set(path,p); return p; }
+const mref = id => db.doc(`committees/${cid}/motions/${id}`);
+const mup = (id,data) => Wq("m"+id, ()=>mref(id).update(data));
+
+function detail(m){
+  const a=[];
+  if(m.type==="speak") return m.speak ? `每人 ${fmt((m.from||gslSpeak())*1000)} → ${fmt(m.speak*1000)}` : "";
+  if(m.type==="draft") return [m.topic, "介紹 5 分鐘", `問答 ${m.total||5} 分鐘`].filter(Boolean).join("・");
+  if(m.total) a.push(`${m.total} 分鐘`);
+  if(m.speak) a.push(`每人 ${m.speak} 秒`);
+  if((m.type==="mod"||MTM[m.type]?.run==="mod")&&m.total&&m.speak) a.push(`約 ${Math.floor(m.total*60/m.speak)} 位發言`);
+  if(m.topic) a.push(m.topic);
+  return a.join("・");
+}
+const rank0 = m => (MTM[m.type]?.p||99)*1e5 - Math.min(m.total||0,999)*50 + Math.min(m.speak||0,999)*0.04;
+const key = m => typeof m.pos==="number" ? m.pos : rank0(m);
+const pending = () => [...motions.values()].filter(m=>m.status==="pending").sort((a,b)=>key(a)-key(b)||(a.t||0)-(b.t||0));
+const isSC = () => [...members.values()].some(m=>m.rank==="veto");
+function elig(t){
+  return sorted().filter(m=>m.present && m.voting && (t.v!=="sub" || m.rank==="std" || m.rank==="veto"));
+}
+const R1 = [["y","同意"],["ys","同意並發言"],["n","反對"],["ns","反對並發言"],["a","棄權"],["p","跳過"]];
+const RL1 = Object.fromEntries(R1);
+function rfin(m, id){
+  let v = (m.roll||{})[id]||"";
+  if(v==="p") v = (m.roll2||{})[id]||"";
+  return {y:"y",ys:"y",n:"n",ns:"n",a:"a"}[v]||"";
+}
+function tally(m, el){
+  if(m.method==="roll" && el.some(x=>!(m.roll||{})[x.id])){ const c={y:0,n:0,a:0}; for(const x of el){ let v=(m.roll||{})[x.id]; v={y:"y",ys:"y",n:"n",ns:"n",a:"a"}[v]; if(v) c[v]++; } return c; }
+  if(m.method==="roll"){ const c={y:0,n:0,a:0}; for(const x of el){ const v=rfin(m,x.id); if(c[v]!==undefined) c[v]++; } return c; }
+  const c=m.cnt||{}; return {y:+c.y||0,n:+c.n||0,a:+c.a||0};
+}
+function ballot(m, t, el){
+  const c = tally(m,el), cast = c.y+c.n+(t.v==="sub"?c.a:0), want = el.length;
+  let msg = "";
+  if(m.method==="roll"){
+    const nm = a => a.slice(0,8).map(x=>x.name).join("、")+(a.length>8?` 等 ${a.length} 位`:"");
+    if(t.v==="sub"){
+      const m1 = el.filter(x=>!RL1[(m.roll||{})[x.id]]), m2 = m1.length ? [] : el.filter(x=>(m.roll||{})[x.id]==="p" && !["y","n"].includes((m.roll2||{})[x.id]));
+      if(m1.length) msg = `未投：${nm(m1)}`; else if(m2.length) msg = `未投：${nm(m2)}`;
+    } else { const miss = el.filter(x=>!["y","n"].includes((m.roll||{})[x.id])); if(miss.length) msg = `未投：${nm(miss)}`; }
+  }
+  else if(cast<want) msg = `差 ${want-cast} 票`;
+  else if(cast>want) msg = `多 ${cast-want} 票`;
+  return {cast, want, done: want>0 && cast===want && !msg, msg};
+}
+const VMODE = [["vote","一般表決"],["cons","共識決"],["cbv","以共識為主"]];
+const inCons = m => (m.mode==="cons"||m.mode==="cbv") && m.stage!=="vote";
+function consInfo(m, el){ const o = m.obj||{}; return {obj:el.filter(x=>o[x.id]==="o"), rsv:el.filter(x=>o[x.id]==="r")}; }
+function judge(m, t, el){
+  const c = tally(m,el), cn = counts(), pct=(com&&com.pct)||{};
+  const pp = typeof pct.proc==="number" ? pct.proc : 50;
+  if(m.mode==="cbv" && t.v==="sub" && !isSC()){
+    const need = Math.ceil(el.length*2/3-1e-9);
+    return {c, need, pass: need>0 && c.y>=need, rule:`需 ${need} 票`, warn:""};
+  }
+  if(t.v!=="sub"){
+    const need = t.v==="two" ? Math.ceil(cn.V*2/3-1e-9) : need0(cn.V,pp);
+    return {c, need, pass: need>0 && c.y>=need,
+      rule:`需 ${need} 票`, warn:""};
+  }
+  if(isSC()){
+    const need = Math.ceil(cn.V*0.6-1e-9);
+    const vetoed = m.method==="roll" ? el.some(x=>x.rank==="veto"&&rfin(m,x.id)==="n") : !!m.veto;
+    return {c, need, pass: c.y>=need && !vetoed, vetoed, rule:`需 ${need} 票`, warn: vetoed?"否決":""};
+  }
+  return {c, need:c.n+1, pass:c.y>c.n, rule:"", warn:""};
+}
+const need0 = (n,p) => n ? Math.floor(n*p/100)+1 : 0;
+
+function renderMotions(){
+  if(view!=="m") return;
+  const cn = counts(), pp = (com&&typeof com.pct?.proc==="number")?com.pct.proc:50;
+  $("mTitle").textContent = (com&&com.name)||"委員會";
+  $("mSub").textContent = [com&&com.topic, cn.T?`出席 ${cn.P} / ${cn.T}`:"", duWho(D_MOT)].filter(Boolean).join("　");
+  $("qN").textContent = cn.V; $("qMaj").textContent = need0(cn.V,pp); $("qTwo").textContent = Math.ceil(cn.V*2/3-1e-9);
+  $("dlP").innerHTML = sorted().filter(m=>m.present).map(m=>`<option value="${esc(m.name)}">`).join("");
+  const pl = pending(), voting = [...motions.values()].find(m=>m.status==="voting");
+  $("pCount").textContent = pl.length ? `${pl.length} 項` : "";
+  $("pList").innerHTML = pl.length ? pl.map((m,i)=>`<div class="mo"><span class="k">${i+1}</span><div><h3>${esc(MTM[m.type]?.n||m.type)}</h3><div class="meta">${esc([m.by,detail(m)].filter(Boolean).join("｜"))}</div><div class="meta">${RULE[MTM[m.type]?.v]||""}</div></div>
+    <div class="acts"><button type="button" data-a="vote" data-id="${esc(m.id)}"${voting?" disabled":""}>表決</button><button class="ghost" type="button" data-a="up" data-id="${esc(m.id)}" aria-label="上移"${i?"":" disabled"}>↑</button><button class="ghost" type="button" data-a="down" data-id="${esc(m.id)}" aria-label="下移"${i<pl.length-1?"":" disabled"}>↓</button><button class="ghost" type="button" data-a="withdrawn" data-id="${esc(m.id)}">撤回</button><button class="danger" type="button" data-a="dilatory" data-id="${esc(m.id)}">不合程序</button></div></div>`).join("")
+    : `<div class="empty">無動議</div>`;
+  const done = [...motions.values()].filter(m=>ST[m.status]).sort((a,b)=>(b.at||0)-(a.at||0));
+  $("mLog").innerHTML = done.length ? done.map(m=>{ const r=m.res; const time=m.at?new Date(m.at).toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit"}):"";
+    return `<div class="lg"><span class="chip ${esc(m.status)}">${ST[m.status]}</span><b style="display:inline">${esc(MTM[m.type]?.n||m.type)}</b>${m.cons?`　${m.status==="passed"?"共識通過":"未達共識"}`:r?`　${+r.y||0}–${+r.n||0}${MTM[m.type]?.v==="sub"?"–"+(+r.a||0):""}`:""}<small>${esc([time,m.by,detail(m),m.cons&&m.mode==="cons"?"共識決":"",m.mode==="cbv"?(m.cons?"以共識為主":"以共識為主"):"",Array.isArray(m.rsv)&&m.rsv.length?"保留："+m.rsv.join("、"):"",Array.isArray(m.objn)&&m.objn.length?"反對："+m.objn.join("、"):"",m.method==="roll"&&MTM[m.type]?.v==="sub"&&m.res?"唱名表決":"",Array.isArray(m.exp)&&m.exp.length?"投票後發言："+m.exp.join("、"):""].filter(Boolean).join("｜"))}</small></div>`; }).join("")
+    : ``;
+  renderVote(voting);
+}
+
+function renderVote(m){
+  const box = $("voteBox");
+  $("voteSec").hidden = !m;
+  if(!m){ box.dataset.key=""; return }
+  const t = MTM[m.type]||MT[0], el = elig(t), sub = t.v==="sub", sc = isSC();
+  const modeSeg = `<div class="seg" id="vMode">${VMODE.map(([k,l])=>`<button type="button" data-mode="${k}">${l}</button>`).join("")}</div>`;
+  if(inCons(m)){ renderCons(m,t,el,box,modeSeg); return }
+  const k = [m.id, m.method, m.mode||"vote", m.stage||"", el.map(x=>x.id).join("."), sc].join("|");
+  if(box.dataset.key!==k){
+    box.dataset.key = k;
+    const ks = sub ? ["y","n","a"] : ["y","n"];
+    box.innerHTML = `<div class="sh"><h2 id="vT"></h2><div class="sp">${m.stage==="vote"?"":modeSeg}<div class="seg"><button type="button" data-meth="count">舉牌</button><button type="button" data-meth="roll">唱名表決</button></div></div></div>
+      <p class="hint" id="vD"></p>
+      ${m.method==="roll"
+        ? (el.length ? (sub
+            ? `<h3 class="rh">第一輪</h3><div class="roll r6">${el.map(x=>`<div class="rc" data-m="${esc(x.id)}"><span class="nm">${esc(x.name)}${x.rank==="veto"?"（常）":""}</span>${R1.map(([v,l])=>`<button type="button" class="${v}" data-v="${v}"${v==="a"&&x.pv?' disabled':""}>${l}</button>`).join("")}</div>`).join("")}</div><div id="vR2"></div><div id="vExp"></div>`
+            : `<div class="roll">${el.map(x=>`<div class="rc" data-m="${esc(x.id)}"><span class="nm">${esc(x.name)}${x.rank==="veto"?"（常）":""}</span>${ks.map(v=>`<button type="button" class="${v}" data-v="${v}">${VL[v]}</button>`).join("")}</div>`).join("")}</div>`)
+          : `<div class="warn">無出席代表</div>`)
+        : `<div class="steps">${ks.map(v=>`<div><label>${VL[v]}</label><div class="step"><button type="button" class="ghost" data-d="-1" data-k="${v}" aria-label="${VL[v]}減一">−</button><input type="number" min="0" data-k="${v}" aria-label="${VL[v]}票數"><button type="button" class="ghost" data-d="1" data-k="${v}" aria-label="${VL[v]}加一">＋</button></div></div>`).join("")}</div>
+          ${sub&&sc?`<label class="ck"><input type="checkbox" class="sw" id="vVeto">否決</label>`:""}`}
+      <div class="tally" id="vTally"></div>
+      <div class="sh"><span class="verdict" id="vVer"></span><div class="sp"><button type="button" class="ghost" id="vCancel">取消表決</button><button type="button" id="vDone">宣布結果</button></div></div>
+      <p class="hint" id="vWarn"></p>`;
+  }
+  const j = judge(m,t,el), c = j.c, tot = Math.max(1, el.length, c.y+c.n+c.a);
+  $("vT").textContent = m.stage==="vote" ? `${t.n}` : t.n;
+  box.querySelectorAll("[data-mode]").forEach(b=>b.classList.toggle("on", b.dataset.mode===(m.mode||"vote")));
+  const pvN = sub ? el.filter(x=>x.pv).length : 0;
+  $("vD").textContent = [m.by&&`${m.by} 提出`, detail(m), j.rule, pvN&&`出席並投票 ${pvN}`].filter(Boolean).join("｜");
+  box.querySelectorAll("[data-meth]").forEach(b=>b.classList.toggle("on", b.dataset.meth===(m.method||"count")));
+  box.querySelectorAll(".rc").forEach(r=>{ const v=(m.roll||{})[r.dataset.m]; r.querySelectorAll("button[data-v]").forEach(b=>b.classList.toggle("on", b.dataset.v===v)); });
+  if(m.method==="roll" && sub && $("vR2")){
+    const r1done = el.every(x=>RL1[(m.roll||{})[x.id]]), sk = el.filter(x=>(m.roll||{})[x.id]==="p");
+    $("vR2").innerHTML = r1done && sk.length ? `<h3 class="rh">第二輪</h3><div class="roll">${sk.map(x=>{ const v=(m.roll2||{})[x.id]||""; return `<div class="rc" data-m2="${esc(x.id)}"><span class="nm">${esc(x.name)}</span>${["y","n"].map(k=>`<button type="button" class="${k}${v===k?" on":""}" data-v2="${k}">${VL[k]}</button>`).join("")}</div>`; }).join("")}</div>` : "";
+    const ex = el.filter(x=>["ys","ns"].includes((m.roll||{})[x.id]));
+    $("vExp").innerHTML = ex.length ? `<p class="rexp"><b>投票後發言：</b>${ex.map(x=>`${esc(x.name)}（${(m.roll||{})[x.id]==="ys"?"同意":"反對"}）`).join("、")}</p>` : "";
+  }
+  box.querySelectorAll(".step input").forEach(i=>setIf(i, String(c[i.dataset.k])));
+  const vv = $("vVeto"); if(vv) vv.checked = !!m.veto;
+  const col = {y:"var(--ok)",n:"var(--bad)",a:"var(--mut)"};
+  $("vTally").innerHTML = (sub?["y","n","a"]:["y","n"]).map(v=>`<div class="tr"><span>${VL[v]}</span><span class="b"><i style="width:${(c[v]/tot*100).toFixed(1)}%;background:${col[v]}"></i></span><span>${c[v]}</span></div>`).join("");
+  const bl = ballot(m,t,el), ver = $("vVer");
+  if(!bl.done){ ver.textContent = `已投 ${bl.cast} / ${bl.want}`; ver.className = "verdict"; }
+  else { ver.textContent = j.pass ? "通過" : "未通過"; ver.className = "verdict "+(j.pass?"pass":"fail"); }
+  $("vDone").disabled = !bl.done;
+  const abMax = el.length - pvN, abW = sub && m.method!=="roll" && c.a > abMax ? `棄權上限 ${abMax}` : "";
+  $("vWarn").textContent = [bl.msg, j.warn, abW].filter(Boolean).join("；");
+  if(abW) $("vDone").disabled = true;
+}
+
+function renderCons(m, t, el, box, modeSeg){
+  const k = ["cons", m.id, m.mode, el.map(x=>x.id).join(".")].join("|");
+  if(box.dataset.key!==k){
+    box.dataset.key = k;
+    box.innerHTML = `<div class="sh"><h2 id="vT"></h2><div class="sp">${modeSeg}</div></div>
+      <p class="hint" id="vD"></p>
+      ${el.length ? `<div class="roll">${el.map(x=>`<div class="rc" data-c="${esc(x.id)}"><span class="nm">${esc(x.name)}</span><button type="button" class="r" data-cv="r">保留</button><button type="button" class="n" data-cv="o">反對</button></div>`).join("")}</div>` : `<div class="warn">無出席代表</div>`}
+      <div class="tally csum" id="cSum"></div>
+      <div class="sh"><span class="verdict" id="vVer"></span><div class="sp"><button type="button" class="ghost" id="vCancel">取消表決</button><button type="button" class="ghost" id="cVote" hidden>改為表決</button><button type="button" id="vDone">宣布結果</button></div></div>`;
+  }
+  const {obj, rsv} = consInfo(m,el), o = m.obj||{};
+  $("vT").textContent = `${m.mode==="cons"?"共識決":"以共識為主"}：${t.n}`;
+  $("vD").textContent = [m.by&&`${m.by} 提出`, detail(m), ""].filter(Boolean).join("｜");
+  box.querySelectorAll("[data-mode]").forEach(b=>b.classList.toggle("on", b.dataset.mode===m.mode));
+  box.querySelectorAll(".rc[data-c]").forEach(r=>{ const v=o[r.dataset.c]||""; r.querySelectorAll("button").forEach(b=>b.classList.toggle("on", b.dataset.cv===v)); });
+  $("cSum").innerHTML = `<div class="tr"><span>無異議</span><span>${el.length-obj.length-rsv.length}</span></div>`
+    + (rsv.length?`<div class="tr"><span>保留</span><span>${esc(rsv.map(x=>x.name).join("、"))}</span></div>`:"")
+    + (obj.length?`<div class="tr"><span>反對</span><span>${esc(obj.map(x=>x.name).join("、"))}</span></div>`:"");
+  const ver = $("vVer"), blocked = obj.length>0;
+  ver.textContent = blocked ? (m.mode==="cbv" ? "未達共識" : "未達共識") : "共識通過";
+  ver.className = "verdict "+(blocked?"fail":"pass");
+  $("cVote").hidden = !(m.mode==="cbv" && blocked);
+  $("vDone").hidden = m.mode==="cbv" && blocked;
+  $("vDone").disabled = !el.length;
+}
+$("voteBox").addEventListener("click", e=>{
+  const m = [...motions.values()].find(x=>x.status==="voting"); if(!m) return;
+  const b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.meth){ if(b.dataset.meth!==(m.method||"count")) mup(m.id,{method:b.dataset.meth}); return }
+  if(b.dataset.mode){ if(b.dataset.mode!==(m.mode||"vote")){ mup(m.id,{mode:b.dataset.mode, stage:""}); W(()=>db.doc("committees/"+cid).update({vmode:b.dataset.mode})); } return }
+  if(b.dataset.cv){ const id=b.closest(".rc").dataset.c, cur=(m.obj||{})[id]; mup(m.id,{obj:{[id]: cur===b.dataset.cv ? "" : b.dataset.cv}}); return }
+  if(b.id==="cVote"){ mup(m.id,{stage:"vote"}); return }
+  if(b.dataset.v){ const id=b.closest(".rc").dataset.m, cur=(m.roll||{})[id]; mup(m.id,{roll:{[id]: cur===b.dataset.v ? "" : b.dataset.v}}); return }
+  if(b.dataset.v2){ const id=b.closest(".rc").dataset.m2, cur=(m.roll2||{})[id]; mup(m.id,{roll2:{[id]: cur===b.dataset.v2 ? "" : b.dataset.v2}}); return }
+  if(b.dataset.d){ const k=b.dataset.k, v=Math.max(0,(+((m.cnt||{})[k])||0)+(+b.dataset.d)); mup(m.id,{cnt:{[k]:v}}); return }
+  if(b.id==="vCancel"){ mup(m.id,{status:"pending"}); return }
+  if(b.id==="vDone") decide(m);
+});
+$("voteBox").addEventListener("change", e=>{
+  const m = [...motions.values()].find(x=>x.status==="voting"); if(!m) return;
+  const i = e.target;
+  if(i.id==="vVeto"){ mup(m.id,{veto:i.checked}); return }
+  if(i.dataset.k){ const v=Math.max(0,parseInt(i.value)||0); mup(m.id,{cnt:{[i.dataset.k]:v}}); }
+});
+async function decide(m){
+  const t = MTM[m.type]||MT[0], el = elig(t);
+  if(!el.length){ toast("無出席代表"); return }
+  const now = Date.now(); let pass;
+  if(inCons(m)){
+    const {obj, rsv} = consInfo(m,el);
+    if(m.mode==="cbv" && obj.length){ toast("有代表反對"); return }
+    pass = !obj.length;
+    if(!(await mup(m.id,{status:pass?"passed":"failed",res:{y:el.length-obj.length,n:obj.length,a:0},cons:true,rsv:rsv.map(x=>x.name),objn:obj.map(x=>x.name),at:now}))) return;
+    toast(`${t.n}：${pass?"共識通過":"未達共識"}`);
+  } else {
+    const bl = ballot(m,t,el);
+    if(!bl.done){ toast(`已投 ${bl.cast} / ${bl.want}`); return }
+    const j = judge(m,t,el); pass = j.pass;
+    const exp = m.method==="roll" && t.v==="sub" ? el.filter(x=>["ys","ns"].includes((m.roll||{})[x.id])).map(x=>`${x.name}（${(m.roll||{})[x.id]==="ys"?"同意":"反對"}）`) : [];
+    if(!(await mup(m.id,{status:j.pass?"passed":"failed",res:{y:j.c.y,n:j.c.n,a:j.c.a},cons:false,at:now, ...(exp.length?{exp}:{})}))) return;
+    toast(`${t.n}：${j.pass?"通過":"未通過"}（${j.c.y}–${j.c.n}${t.v==="sub"?"–"+j.c.a:""}）`);
+  }
+  if(!pass) return;
+  for(const o of pending()) await mup(o.id,{status:"void",at:now-1});
+  if(m.type==="suspend" || m.type==="adjourn") pauseOthers(null, 0);
+  if(m.type==="agenda" && m.topic) W(()=>db.doc("committees/"+cid).update({topic:m.topic}));
+  if(m.type==="speak" && m.speak){ W(()=>db.doc("committees/"+cid).update({speakTime:m.speak})); toast(`常設發言時間改為每人 ${m.speak} 秒`); const d=m.speak*1000, t=T(getL("gsl"),"sT"); lup("gsl",{speak:m.speak, ...(t.run?{}:{sT:{run:false,at:0,rem:d,dur:d}})}); }
+  if(["mod","unmod","cow","extend","draft","introam"].includes(m.type) || (t.custom && t.run!=="none")){ await startCaucus(m); if(m.type!=="extend") toast(`${t.n}已開始`); if(cid && can(D_TIME,D_HOST)) location.hash = "s-"+cid; }
+}
+$("pList").addEventListener("click", async e=>{
+  const b = e.target.closest("button[data-a]"); if(!b) return;
+  const id = b.dataset.id, a = b.dataset.a, pl = pending(), i = pl.findIndex(m=>m.id===id);
+  if(i<0) return;
+  if(a==="vote"){ if([...motions.values()].some(m=>m.status==="voting")){ toast("表決進行中"); return } pjLive("m"); mup(id,{status:"voting",method:"count",mode:(com&&com.vmode)||"vote",stage:"",obj:Object.fromEntries(Object.keys(motions.get(id)?.obj||{}).map(k=>[k,""])),cnt:{y:0,n:0,a:0},roll2:{},roll:Object.fromEntries(Object.keys(motions.get(id)?.roll||{}).map(k=>[k,""])),veto:false}); return }
+  if(a==="withdrawn"||a==="dilatory"){ mup(id,{status:a,at:Date.now()}); return }
+  const j = a==="up" ? i-1 : i+1; if(j<0||j>=pl.length) return;
+  const A=pl[i], B=pl[j]; let ka=key(B), kb=key(A); if(ka===kb){ ka += a==="up"?-0.01:0.01 }
+  await mup(A.id,{pos:ka}); await mup(B.id,{pos:kb});
+});
+$("fMot").onsubmit = async e=>{
+  e.preventDefault();
+  if(!cid) return;
+  const t = MTM[$("moType").value]; if(!t) return;
+  const doc = {type:t.k, by:$("moBy").value.trim().slice(0,80), status:"pending", t:Date.now()};
+  if(t.f.includes("total")){ const v=parseFloat($("moTotal").value); if(v>0) doc.total=Math.min(v,999); else if(!t.opt){ toast("未填總時長"); $("moTotal").focus(); return } }
+  if(t.f.includes("speak")){ const v=parseInt($("moSpeak").value); if(v>0) doc.speak=Math.min(v,999); else if(!t.sopt){ toast("未填發言時間"); $("moSpeak").focus(); return } }
+  if(t.f.includes("topic")) doc.topic = $("moTopic").value.trim().slice(0,200);
+  if(t.max && doc.total > t.max){ toast(`${t.n}上限 ${t.max} 分鐘`); $("moTotal").focus(); return }
+  if(t.custom && t.f.includes("by") && !doc.by){ toast("未填提案代表"); $("moBy").focus(); return }
+  if(t.custom && !t.f.includes("by")) doc.by = "";
+  if(t.k==="mod" || (t.custom && t.run==="mod")){
+    if(!doc.by){ toast("未填提案代表"); $("moBy").focus(); return }
+    if(Math.round(doc.total*60) % doc.speak){ toast("總時長非發言時間整數倍"); $("moSpeak").focus(); return }
+  }
+  if((t.k==="speak" || t.k==="draft" || t.k==="introam") && doc.speak && doc.speak < 10){ toast("發言時間至少 10 秒"); return }
+  if(t.k==="speak") doc.from = gslSpeak();
+  if(t.k==="extend"){ const why = extWhy(doc.total); if(why){ toast(why); return } }
+  if(await W(()=>db.doc(`committees/${cid}/motions/${rid()}`).set(doc))){ pjLive("m"); $("moBy").value=""; $("moTopic").value=""; toast("已登記："+t.n); }
+};
+$("clrPend").onclick = arm($("clrPend"), async ()=>{ for(const m of pending()) if(!(await Wq("m"+m.id,()=>mref(m.id).delete()))) break; });
+$("clrLog").onclick = arm($("clrLog"), async ()=>{ for(const m of [...motions.values()].filter(m=>ST[m.status])) if(!(await Wq("m"+m.id,()=>mref(m.id).delete()))) break; });
+
+const partied = new Set();
+let partyT;
+function party(){
+  for(const m of motions.values()){
+    if(m.type!=="res" || m.status!=="passed" || partied.has(m.id)) continue;
+    partied.add(m.id);
+    if(!(nowMs()-(m.at||0) < 30000)) continue;
+    const r = m.res||{};
+    $("pTopic").textContent = m.topic ? "決議草案 "+m.topic : "決議草案";
+    $("pTally").textContent = m.cons ? "共識通過"+(Array.isArray(m.rsv)&&m.rsv.length?`（保留：${m.rsv.join("、")}）`:"") : `同意 ${r.y||0}・反對 ${r.n||0}・棄權 ${r.a||0}`;
+    const box = $("party"); box.querySelectorAll(".cf").forEach(x=>x.remove());
+    const cols = ["#1b3f6b","#d4a849","#4f8fd6","#e4574b","#3aa676","#f2c94c","#ffffff"];
+    for(let i=0;i<120;i++){
+      const c = document.createElement("i"); c.className="cf";
+      c.style.cssText = `left:${Math.random()*100}%;background:${cols[i%cols.length]};animation-duration:${2.8+Math.random()*2.6}s;animation-delay:${Math.random()*1.6}s;--dx:${(Math.random()-.5)*240}px;--r:${(Math.random()*4-2)*360}deg;width:${6+Math.random()*8}px;height:${10+Math.random()*10}px`;
+      box.appendChild(c);
+    }
+    box.hidden = false; clearTimeout(partyT); partyT = setTimeout(()=>box.hidden=true, 12000);
+  }
+}
+$("pClose").onclick = ()=>{ $("party").hidden = true; clearTimeout(partyT); };
+$("party").onclick = e=>{ if(e.target.id==="party") $("pClose").onclick(); };
+
+/* ---------- speakers & timers ---------- */
+let lists = new Map(), queues = new Map(), made = new Set(), qsubs = new Map();
+const lref = lid => db.doc(`committees/${cid}/lists/${lid}`);
+const qcol = lid => `committees/${cid}/lists/${lid}/q`;
+const gslSpeak = () => (lists.get("gsl")||{}).speak || (com&&com.speakTime) || 60;
+const getL = lid => lid==="gsl" ? {kind:"gsl", speak:gslSpeak(), ...(lists.get("gsl")||{}), speak:gslSpeak()} : lists.get(lid);
+function lup(lid, data){
+  data = {ta:nowMs(), ...data};
+  return Wq("l"+lid, async ()=>{
+    if(lists.has(lid)||made.has(lid)) return lref(lid).update(data);
+    await lref(lid).set({kind:"gsl", speak:gslSpeak(), spokeN:0, t:Date.now(), ...data}); made.add(lid);
+  });
+}
+function ensureQ(lid){
+  if(!db||!cid||qsubs.has(lid)) return;
+  qsubs.set(lid,()=>{});
+  const u = db.collection(qcol(lid)).onSnapshot(s=>{
+    queues.set(lid, s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.o||0)-(b.o||0)));
+    renderSpk();
+  }, lfail);
+  qsubs.set(lid,u); unsubC.push(u);
+}
+const dflt = (L,f) => { const d = (f==="cT" ? (L.total||0)*60 : (L.speak||60))*1000; return {run:false,at:0,rem:d,dur:d}; };
+const T = (L,f) => (L&&L[f]) || dflt(L||{},f);
+const left = t => t.run ? t.rem - (nowMs()-t.at) : t.rem;
+function fmt(ms){
+  const neg = ms<0, s = Math.ceil(Math.abs(ms)/1000 - (neg?0.999:0));
+  const v = neg ? Math.floor(Math.abs(ms)/1000) : Math.ceil(ms/1000);
+  return (neg?"+":"") + Math.floor(v/60) + ":" + String(v%60).padStart(2,"0");
+}
+/* undo: each timing action stores the state before it, shared by every chair */
+const fz = t => ({run:false, at:0, rem:Math.round(left(t)), dur:t.dur});
+const undoH = () => (lists.get("undo")||{}).h || [];
+function setU(h){
+  lists.set("undo", {id:"undo", kind:"undo", h}); renderUndo();
+  return Wq("undo", ()=>db.doc(`committees/${cid}/lists/undo`).set({kind:"undo", h}));
+}
+function snap(L, keys){
+  const o = {};
+  for(const k of keys){
+    if(k==="sT" || k==="cT") o[k] = fz(T(L,k));
+    else if(k==="cur") o.cur = L.cur && L.cur.name ? {name:L.cur.name, from:L.cur.from||"", note:L.cur.note||"", y0:typeof L.cur.y0==="number"?L.cur.y0:null} : null;
+    else if(k==="sides") o.sides = {y:(L.sides||{}).y||0, n:(L.sides||{}).n||0};
+    else if(k==="last") o.last = L.last && L.last.name ? {name:L.last.name, done:!!L.last.done} : null;
+    else if(k==="ly") o.ly = {from:(L.ly||{}).from||"", to:(L.ly||{}).to||"", at:(L.ly||{}).at||0};
+    else if(k==="closed") o.closed = !!L.closed;
+    else if(k==="spokeN") o.spokeN = L.spokeN||0;
+    else o[k] = L[k]||"";
+  }
+  return o;
+}
+let actAt = 0, actK = "";
+function mark(lid, L, keys, extra){
+  actAt = Date.now();
+  setU([...undoH(), {lid, s:snap(L,keys), q:[], rec:"", act:false, ...(extra||{})}].slice(-12));
+}
+const tooSoon = k => { if(Date.now()-actAt < (k && k!==actK ? 300 : 500)) return true; if(k) actK = k; return false; };
+function pauseOthers(lid, ta){
+  for(const [id,L] of [...lists]){
+    if(id===lid || id==="undo") continue;
+    const d = {}; for(const f of ["sT","cT"]) if(L[f] && L[f].run) d[f] = pauseT(L[f]);
+    if(Object.keys(d).length) lup(id, ta===undefined ? d : {...d, ta});
+  }
+}
+async function undo(){
+  const h = undoH(); if(!h.length || ro || !db || tooSoon()) return;
+  actAt = Date.now();
+  const e = h[h.length-1]; setU(h.slice(0,-1));
+  if(e.lid!=="gsl" && !lists.has(e.lid)) return;
+  if(e.act) pauseOthers(e.lid);
+  lup(e.lid, e.s);
+  for(const x of e.q||[]){ const {id, ...d} = x; Wq("q"+id, ()=>db.doc(`${qcol(e.lid)}/${id}`).set(d)); }
+  if(e.rec && isAdmin) Wq("r"+e.rec, ()=>db.doc(`rec/${cid}/s/${e.rec}`).delete());
+  if(e.act) W(()=>db.doc("committees/"+cid).update({active:e.lid==="gsl"?null:e.lid}));
+  toast("已復原");
+}
+function renderUndo(){ const b = $("undo"); b.hidden = view!=="s"; b.disabled = !undoH().length; $("reply").hidden = view!=="s"; }
+$("undo").onclick = undo;
+document.addEventListener("keydown", e=>{
+  if(e.code!=="KeyZ" || e.shiftKey || e.altKey || e.repeat || (view!=="s" && view!=="p") || !$("pk").hidden) return;
+  if(e.target.closest?.("input,textarea,select")) return;
+  if(!can(D_TIME,D_HOST)) return;
+  e.preventDefault(); undo();
+});
+const noSpk = (lid, L) => !!L && L.type!=="draft" && hasQ(L) && !(L.cur && L.cur.name) && (queues.get(lid)||[]).length>0;
+const talking = L => !!(L && L.cur && L.cur.name && T(L,"sT").run && left(T(L,"sT"))>0);
+function armB(b){
+  if(b.dataset.armed){ clearTimeout(+b.dataset.armed); delete b.dataset.armed; b.classList.remove("armed"); b.textContent = b.dataset.lb; return true }
+  b.dataset.lb = b.textContent; b.textContent = "確認"+b.dataset.lb; b.classList.add("armed");
+  b.dataset.armed = setTimeout(()=>{ delete b.dataset.armed; b.classList.remove("armed"); b.textContent = b.dataset.lb; }, 3000);
+  return false;
+}
+function activeId(){ const a = com&&com.active; return a && lists.has(a) ? a : null; }
+
+const SESS = {draft:"介紹決議草案", introam:"修正案辯論", reply:"答辯權"};
+const hasQ = L => !L || L.kind!=="caucus" || isMod(L) || !!SESS[L.type];
+const sesTitle = L => L.kind==="caucus" ? (SESS[L.type] || MTM[L.type]?.n || "核心磋商") : "常設發言名單";
+function draftHTML(lid, L){
+  const c = (f, ph, label, extra) => `<div class="clk" data-l="${esc(lid)}" data-f="${f}" data-ph="${ph}"><small>${label}</small><div class="who" data-x="w${ph}">—</div>
+      <b class="tm">0:00</b><span class="pb"><i></i></span>
+      <div class="btns"><button type="button" data-act="go" data-f="${f}">開始</button><button type="button" class="ghost" data-act="rs" data-f="${f}">重設</button>${extra}</div></div>`;
+  return `<div class="pan cau" data-l="${esc(lid)}">
+    <div class="sh"><h2>介紹決議草案</h2><span class="n meta" data-x="meta"></span>
+      <div class="sp noproj"><div class="seg" data-x="ph"><button type="button" data-act="ph-intro">介紹</button><button type="button" data-act="ph-qa">問答</button></div><button type="button" class="danger" data-act="end">結束</button></div></div>
+    <div class="clocks">
+      ${c("sT","intro","介紹",`<button type="button" class="ghost" data-act="ph-qa">進入問答</button>`)}
+      ${c("cT","qa","問答時間","")}
+      <form class="qadd noproj" data-x="ask" data-ph="qa"><input list="dlP2" aria-label="提問代表" autocomplete="off"><button type="submit">提問</button></form>
+    </div></div>`;
+}
+function replyHTML(lid){
+  return `<div class="pan cau" data-l="${esc(lid)}">
+    <div class="sh"><h2>答辯權</h2><div class="sp"><button type="button" class="danger" data-act="end">結束</button></div></div>
+    <div class="clocks"><div class="clk" data-l="${esc(lid)}" data-f="sT"><small>目前發言</small><div class="who">—</div><b class="tm">0:00</b><span class="pb"><i></i></span>
+      <div class="btns"><button type="button" data-act="go" data-f="sT">開始</button><button type="button" class="ghost" data-act="rs" data-f="sT">重設</button></div></div></div></div>`;
+}
+async function startReply(name, sec){
+  const a = activeId(), A = a && lists.get(a), prev = a || "gsl", now = nowMs(), id = rid(), rec = rid();
+  const back = A ? (A.type==="reply" ? A.back||"" : a) : "", d = sec*1000;
+  mark(prev, getL(prev), ["sT","cT"], {act:true, rec:A && A.type==="reply" ? rec : ""});
+  if(A && A.type==="reply") recLog(A, null, rec);
+  pauseOthers(null);
+  const doc = {kind:"caucus", type:"reply", mode:"", topic:"", total:0, speak:sec, by:name, back, closed:true, spokeN:1, t:now, ta:now,
+    cur:{name, from:"", note:"", y0:null}, cT:{run:false,at:0,rem:0,dur:0}, sT:{run:false,at:0,rem:d,dur:d}};
+  if(!(await W(()=>db.doc(`committees/${cid}/lists/${id}`).set(doc)))) return;
+  made.add(id);
+  if(await W(()=>db.doc("committees/"+cid).update({active:id}))) pjLive("s");
+}
+$("reply").onclick = ()=>{
+  if(!cid) return;
+  openPick({title:"答辯權", single:true, time:true, secs:[["出席代表", sorted().filter(m=>m.present).map(m=>m.name)]],
+    done:(sel, gone, sec)=>{ const n = [...sel.keys()][0]; if(n) startReply(n, sec); }});
+};
+function panelHTML(lid){
+  const L = getL(lid) || {kind:"gsl"}, cau = L.kind==="caucus", sp = hasQ(L), ses = SESS[L.type];
+  if(L.type==="draft") return draftHTML(lid, L);
+  if(L.type==="reply") return replyHTML(lid);
+  const title = sesTitle(L);
+  const canY = !cau;
+  const clk = (f,label) => `<div class="clk" data-l="${esc(lid)}" data-f="${f}">
+      <small>${label}</small>${f==="sT"?`<div class="who">—</div>`:""}
+      <b class="tm">0:00</b><span class="pb"><i></i></span>
+      <div class="btns${f==="sT"?" pjb":" noproj"}"><button type="button" class="pj" data-act="go" data-f="${f}">開始</button><button type="button" class="ghost" data-act="rs" data-f="${f}">重設</button>
+      ${f==="sT"?`<button type="button" class="ghost pj" data-act="next">下一位</button>${canY?`<button type="button" class="ghost" data-act="yld">讓渡</button>`:""}`:""}</div>
+      ${f==="sT"&&canY?`<div class="yld noproj" hidden><input list="dlP2" aria-label="讓渡對象"><button type="button" data-act="y-del">代表</button><button type="button" class="ghost" data-act="y-q">質詢</button><button type="button" class="ghost" data-act="y-chair">主席</button></div>`:""}
+    </div>`;
+  return `<div class="pan${cau?" cau":""}" data-l="${esc(lid)}">
+    <div class="sh"><h2>${title}</h2><span class="n meta" data-x="meta"></span>
+      <div class="sp noproj">${L.type==="draft"?`<div class="seg" data-x="ph"><button type="button" data-act="ph-intro">介紹</button><button type="button" data-act="ph-qa">問答</button></div>`:""}${cau?`<button type="button" class="danger" data-act="end">${L.type==="draft"?"結束":"結束"}</button>`:`<label class="ck" style="font-size:14px!important">每人<input type="number" min="5" step="5" data-x="spk" style="width:84px;min-height:38px" aria-label="每人發言秒數">秒</label>`}</div></div>
+    <div class="pbody${sp?"":" one"}">
+      <div class="clocks">${cau&&(!ses||L.total)?clk("cT",L.type==="draft"?"問答剩餘時間":"剩餘時間"):""}${sp?clk("sT","目前發言"):""}</div>
+      ${sp?`<div class="qwrap noproj"><div class="sh"><h3 data-x="qh">${cau?"特設發言名單":"待發言"}</h3><span class="n" data-x="qn"></span></div>
+        ${L.type==="introam"?`<p class="hint" data-x="sides"></p>`:""}
+        <ol class="q" data-x="q"></ol>
+        ${cau?`<div class="plast" data-x="last" hidden></div>`:""}
+        <form class="qadd${L.type==="introam"?" side":""}" data-x="add"><input list="dlP2" aria-label="加入發言名單" autocomplete="off">${L.type==="introam"?`<select data-x="side" aria-label="立場"><option value="y">支持</option><option value="n">反對</option></select>`:""}<button type="submit">加入</button></form>
+        ${L.type==="introam"?`<div class="chips" data-x="chips"></div>`:`<button type="button" class="ghost" data-x="pick" data-act="pick">選擇代表</button>`}
+      </div>`:""}
+    </div></div>`;
+}
+function patchPanel(lid){
+  const p = $("spk").querySelector(`.pan[data-l="${lid}"]`), L = getL(lid); if(!p||!L) return;
+  if(L.type==="reply"){ p.querySelector(".who").textContent = L.by||"—"; return }
+  const q = queues.get(lid)||[], cau = L.kind==="caucus";
+  const ses = SESS[L.type], sd = L.sides||{};
+  const meta = ses ? [L.topic && `${L.type==="draft"?"決議草案":"修正案"}：${L.topic}`, L.by && `提案：${L.by}`,
+      L.type==="draft" ? (L.phase==="qa" ? `問答・每次 ${L.speak} 秒${L.total?`・共 ${L.total} 分鐘`:""}` : `介紹・每位 ${L.speak} 秒`) : `每位 ${L.speak} 秒・支持 ${sd.y||0}/2・反對 ${sd.n||0}/2`].filter(Boolean).join("・")
+    : cau ? [L.topic, L.by&&`提案：${L.by}${L.bypos==="first"?"（首位）":L.bypos==="last"?"（末位）":""}`, L.total&&`總時長 ${L.total} 分鐘`, L.speak&&`每人 ${L.speak} 秒`].filter(Boolean).join("・") : `已發言 ${L.spokeN||0} 位`;
+  p.querySelector('[data-x="meta"]').textContent = cau && L.speak && !ses ? meta+`・已發言 ${L.spokeN||0} 位` : meta;
+  p.querySelectorAll('[data-x="ph"] button').forEach(b=>b.classList.toggle("on", b.dataset.act===(L.phase==="qa"?"ph-qa":"ph-intro")));
+  if(L.type==="draft"){
+    const qa = L.phase==="qa";
+    p.querySelector('[data-x="meta"]').textContent = [L.topic && `決議草案：${L.topic}`, L.by && `提案：${L.by}`].filter(Boolean).join("・");
+    p.querySelectorAll("[data-ph]").forEach(x=>x.hidden = x.dataset.ph!==(qa?"qa":"intro"));
+    p.querySelector('[data-x="wintro"]').textContent = L.by || "提案國";
+    p.querySelector('[data-x="wqa"]').textContent = qa && L.cur && L.cur.name ? `提問：${L.cur.name}` : "開放提問";
+    return;
+  }
+  const qh = p.querySelector('[data-x="qh"]'); if(qh && ses) qh.textContent = L.type==="draft" ? (L.phase==="qa"?"提問代表":"介紹代表") : "支持與反對發言";
+  const sdx = p.querySelector('[data-x="sides"]');
+  if(sdx){ const qy = q.filter(x=>x.side==="y").length, qn = q.filter(x=>x.side==="n").length;
+    sdx.textContent = `支持 ${(sd.y||0)+qy}/2　反對 ${(sd.n||0)+qn}/2`; }
+  const si = p.querySelector('[data-x="spk"]'); if(si) setIf(si, String(L.speak));
+  const who = p.querySelector(".who");
+  if(who){ const c=L.cur; who.textContent = c&&c.name ? c.name + (c.from?`（${c.from} 讓渡）`:"") + (c.note?`・${c.note}`:"") : "—"; }
+  const ol = p.querySelector('[data-x="q"]');
+  if(ol){
+    p.querySelector('[data-x="qn"]').textContent = q.length?`${q.length} 位`:"";
+    ol.innerHTML = q.length ? q.map((x,i)=>`<li><span>${esc(x.name)}${x.side?`（${x.side==="y"?"支持":"反對"}）`:""}</span><button type="button" class="ghost" data-act="up" data-q="${esc(x.id)}" aria-label="上移"${i?"":" disabled"}>↑</button><button type="button" class="ghost" data-act="down" data-q="${esc(x.id)}" aria-label="下移"${i<q.length-1?"":" disabled"}>↓</button><button type="button" class="x" data-act="rm" data-q="${esc(x.id)}" aria-label="移除">×</button></li>`).join("") : "";
+    const lb = p.querySelector('[data-x="last"]');
+    if(lb){
+      const ask = isMod(L) && L.by && !L.bypos, show = ask || (isMod(L) && L.last && L.last.name);
+      lb.hidden = !show;
+      if(ask) lb.innerHTML = `<span>提案國 <b>${esc(L.by)}</b></span><button type="button" data-act="pos-first">首位</button><button type="button" data-act="pos-last">末位</button>`;
+      else if(show) lb.innerHTML = L.last.done
+        ? `<span>提案國 <b>${esc(L.last.name)}</b> 已發言</span>`
+        : `<span>末位：<b>${esc(L.last.name)}</b>（提案國）</span><button type="button" class="ghost" data-act="early">提前發言</button>`;
+    }
+    const closed = !!L.closed;
+    p.querySelector('[data-x="add"]').hidden = closed;
+    const dt = p.querySelector('[data-x="chips"],[data-x="pick"]'); if(dt) dt.hidden = closed;
+    if(closed && !q.length) ol.innerHTML = `<li class="hint" style="justify-content:center">已關閉</li>`;
+    const inq = new Set(q.map(x=>x.name));
+    if(dt && dt.dataset.x==="chips") dt.innerHTML = sorted().filter(m=>m.present&&!inq.has(m.name)).map(m=>`<button type="button" data-act="add" data-name="${esc(m.name)}">${esc(m.name)}</button>`).join("");
+  }
+}
+function renderSpk(){
+  if(view==="p"){ renderPj(); return }
+  renderUndo();
+  if(view!=="s") return;
+  const cn = counts();
+  $("sTitle").textContent = (com&&com.name)||"委員會";
+  $("sSub").textContent = [com&&com.topic, cn.T?`出席 ${cn.P} / ${cn.T}`:"", duWho(D_TIME,D_HOST)].filter(Boolean).join("　");
+  const act = activeId(), ids = act ? [act,"gsl"] : ["gsl"];
+  ids.forEach(ensureQ);
+  const box = $("spk"), k = ids.join(",");
+  if(box.dataset.key!==k){ box.dataset.key=k; box.innerHTML = ids.map(panelHTML).join(""); }
+  ids.forEach(patchPanel);
+  $("dlP2").innerHTML = sorted().filter(m=>m.present).map(m=>`<option value="${esc(m.name)}">`).join("");
+  tick();
+}
+const YMIN = 15000;
+function noYield(L){
+  if(!L || L.kind==="caucus") return "不可讓渡";
+  if(!L.cur || !L.cur.name) return "目前沒有發言代表";
+  if(L.cur.from) return "不可再讓渡";
+  if(L.cur.note) return "不可讓渡";
+  if(left(T(L,"sT")) <= YMIN) return "不足 15 秒";
+  return "";
+}
+function tick(){
+  if(view!=="s") return;
+  document.querySelectorAll("#spk .clk").forEach(c=>{
+    const L = getL(c.dataset.l); if(!L) return;
+    const t = T(L,c.dataset.f), r = left(t);
+    const tm = c.querySelector(".tm"), s = fmt(r); if(tm.textContent!==s) tm.textContent = s;
+    c.querySelector(".pb i").style.width = (t.dur ? Math.max(0,Math.min(1,r/t.dur))*100 : 0).toFixed(1)+"%";
+    c.classList.toggle("warn", r>0 && r<=10000 && t.dur>10000); c.classList.toggle("over", r<=0 && t.dur>0);
+    const g = c.querySelector('[data-act="go"]'); const gl = t.run?"暫停":"開始"; if(g.textContent!==gl) g.textContent = gl; g.disabled = !t.run && c.dataset.f==="sT" && noSpk(c.dataset.l, L);
+    const yb = c.querySelector('[data-act="yld"]');
+    if(yb){ const why = noYield(L); yb.disabled = !!why; if(why){ const y=c.querySelector(".yld"); if(y && !y.hidden) y.hidden = true; } }
+  });
+}
+setInterval(tick, 250);
+
+const isMod = L => L && L.kind==="caucus" && (L.type==="mod" || L.mode==="mod");
+const pendLast = L => isMod(L) && L.last && L.last.name && !L.last.done;
+// 置末提案國：剩餘總時長已不足兩位代表的發言時間（只夠最後一位）時輪到提案國
+const lastDue = L => pendLast(L) && left(T(L,"cT")) < 2*((L.speak||60)*1000);
+const pauseT = t => t.run ? {run:false,at:0,rem:left(t),dur:t.dur} : t;
+async function proposerSpeaks(lid, close){
+  const L = getL(lid), rec = rid(), d = (L.speak||60)*1000, r = left(T(L,"cT"));
+  const sd = close ? d : (r>0 ? Math.min(d, r) : d);
+  mark(lid, L, ["cur","sT","cT","spokeN","last","closed"], {q:[...(queues.get(lid)||[])], rec});
+  recLog(L, null, rec);
+  const data = {cur:{name:L.last.name,from:"",note:close?"提前發言":"提案國末位",y0:null}, sT:{run:false,at:0,rem:sd,dur:sd},
+    spokeN:(L.spokeN||0)+1, last:{name:L.last.name, done:true}, closed:true, cT:pauseT(T(L,"cT"))};
+  if(!(await lup(lid, data))) return false;
+  for(const x of (queues.get(lid)||[])) await Wq("q"+x.id, ()=>db.doc(`${qcol(lid)}/${x.id}`).delete());
+  toast(L.last.name);
+  return true;
+}
+function setPhase(lid, qa){
+  const L = getL(lid); if(!L || (L.phase==="qa")===qa) return;
+  pjLive("s"); const rec = rid(); mark(lid, L, ["phase","cur","sT","cT"], {rec: qa?rec:""});
+  if(qa) recLog(L, null, rec);
+  return lup(lid,{phase:qa?"qa":"intro", mode:"", cur:qa?null:{name:L.by||"提案國",from:"",note:"介紹決議草案",y0:null}, sT:pauseT(T(L,"sT")), cT:pauseT(T(L,"cT"))});
+}
+async function nextSpeaker(lid){
+  const L = getL(lid), q = queues.get(lid)||[], d = (L.speak||60)*1000;
+  const mod = isMod(L), cpause = mod ? {cT:pauseT(T(L,"cT"))} : {};
+  if(!L || L.type==="reply" || tooSoon("next")) return;
+  if(lastDue(L)){ await proposerSpeaks(lid, false); return }
+  pjLive("s");
+  const st = T(L,"sT"), rec = rid();
+  if(!q.length && !(L.cur&&L.cur.name) && !st.run && left(st)===st.dur){ actAt = Date.now(); toast("名單已空"); return }
+  if(!(L.type==="draft" && L.phase!=="qa" && !q.length)) mark(lid, L, ["cur","sT","cT","spokeN","sides"], {q:q.slice(0,1), rec});
+  if(mod && L.last && L.last.done){ recLog(L, null, rec); await lup(lid,{cur:null, sT:{run:false,at:0,rem:d,dur:d}, ...cpause}); return }
+  if(!q.length && L.type==="draft" && L.phase!=="qa"){ await setPhase(lid, true); return }
+  if(!q.length){ recLog(L, null, rec); await lup(lid,{cur:null, sT:{run:false,at:0,rem:d,dur:d}, ...cpause}); toast("名單已空"); return }
+  const f = q[0];
+  if(!(await Wq("q"+f.id, ()=>db.doc(`${qcol(lid)}/${f.id}`).delete()))) return;
+  recLog(L, null, rec);
+  const note = f.side ? (f.side==="y"?"支持修正案":"反對修正案") : L.type==="draft" ? (L.phase==="qa"?"提問":"介紹決議草案") : "";
+  await lup(lid,{cur:{name:f.name,from:"",note,y0:null}, sT:{run:false,at:0,rem:d,dur:d}, spokeN:(L.spokeN||0)+1, ...cpause, ...(f.side?{sides:{[f.side]:((L.sides||{})[f.side]||0)+1}}:{})});
+}
+function goTimer(lid, f){
+  const L = getL(lid); if(!L) return;
+  if(tooSoon("go")) return;
+  if(!T(L,f).run){
+    if(f==="sT" && noSpk(lid,L)) return;
+    pauseOthers(lid); mark(lid, L, ["sT","cT"]); pjLive("s");
+  } else actAt = Date.now();
+  const t=T(L,f), r=left(t), now=nowMs(), nt = t.run ? {run:false,at:0,rem:r,dur:t.dur} : {run:true,at:now,rem:r,dur:t.dur}, data = {[f]:nt};
+  if(f==="sT" && isMod(L)){ const c=T(L,"cT"), cr=left(c); data.cT = nt.run ? (c.run?c:{run:true,at:now,rem:cr,dur:c.dur}) : {run:false,at:0,rem:cr,dur:c.dur}; }
+  return lup(lid,data);
+}
+async function addQ(lid, name, side){
+  name = (name||"").trim().slice(0,80); if(!name) return;
+  const q = queues.get(lid)||[], L = getL(lid);
+  if(L && L.type==="introam"){
+    if(side!=="y" && side!=="n") side = "y";
+    const used = ((L.sides||{})[side]||0) + q.filter(x=>x.side===side).length;
+    if(used>=2){ toast(`${side==="y"?"支持":"反對"}已滿 2 位`); return }
+  } else side = "";
+  if(L && L.closed){ toast("名單已關閉"); return }
+  if(pendLast(L) && L.last.name===name){ toast(`${name} 已在末位`); return }
+  if(q.some(x=>x.name===name)){ toast(`${name} 已在名單中`); return }
+  const o = q.length ? Math.max(...q.map(x=>x.o||0))+1 : 1;
+  await W(()=>db.doc(`${qcol(lid)}/${rid()}`).set(side?{name,o,side}:{name,o}));
+}
+$("spk").addEventListener("submit", e=>{
+  const fa = e.target.closest('[data-x="ask"]');
+  if(fa){ e.preventDefault(); const i = fa.querySelector("input"), n = i.value.trim().slice(0,80), lid = fa.closest(".pan").dataset.l; if(!n) return;
+    lup(lid,{cur:{name:n,from:"",note:"提問",y0:null}}).then(()=>{ i.value=""; }); return }
+  const f = e.target.closest('[data-x="add"]'); if(!f) return; e.preventDefault();
+  const i = f.querySelector("input"), sd = f.querySelector('[data-x="side"]'), lid = f.closest(".pan").dataset.l; addQ(lid, i.value, sd?sd.value:"").then(()=>{ i.value=""; i.focus(); });
+});
+$("spk").addEventListener("change", e=>{
+  if(e.target.dataset.x!=="spk") return;
+  const v = parseInt(e.target.value); if(!(v>=5&&v<=999)){ renderSpk(); return }
+  W(()=>db.doc("committees/"+cid).update({speakTime:v}));
+  const L = getL("gsl"), t = T(L,"sT"), d = v*1000;
+  lup("gsl",{speak:v, ...(t.run?{}:{sT:{run:false,at:0,rem:d,dur:d}})});
+});
+$("spk").addEventListener("click", async e=>{
+  const b = e.target.closest("[data-act]"); if(!b) return;
+  const lid = b.closest(".pan").dataset.l, L = getL(lid), a = b.dataset.act; if(!L) return;
+  if(a==="go"){ goTimer(lid, b.dataset.f); return }
+  if(a==="pos-first" || a==="pos-last"){
+    if(!isMod(L) || !L.by || L.bypos) return;
+    const by = L.by, q = queues.get(lid)||[];
+    for(const x of q.filter(x=>x.name===by)) await Wq("q"+x.id, ()=>db.doc(`${qcol(lid)}/${x.id}`).delete());
+    if(a==="pos-last"){ await lup(lid,{bypos:"last", last:{name:by, done:false}}); return }
+    if(!L.cur || !L.cur.name){ await lup(lid,{bypos:"first", cur:{name:by,from:"",note:"提案國首位",y0:null}, spokeN:(L.spokeN||0)+1}); return }
+    const rest = (queues.get(lid)||[]).filter(x=>x.name!==by), o = rest.length ? Math.min(...rest.map(x=>x.o||0))-1 : 1;
+    await W(()=>db.doc(`${qcol(lid)}/${rid()}`).set({name:by,o})); await lup(lid,{bypos:"first"}); return }
+  if(a==="early"){ if(armB(b)) proposerSpeaks(lid, true); return }
+  if(a==="rs"){ const f=b.dataset.f, t=T(L,f), d=dflt(L,f);
+    if(!t.run && left(t)===t.dur) return;
+    if(t.run && !armB(b)) return;
+    mark(lid, L, ["sT","cT"]); lup(lid,{[f]:{run:false,at:0,rem:t.dur||d.dur,dur:t.dur||d.dur}}); return }
+  if(a==="next"){ if((talking(L) || b.dataset.armed) && !armB(b)) return; nextSpeaker(lid); return }
+  if(a==="yld"){ const y=b.closest(".clk").querySelector(".yld"); y.hidden=!y.hidden; if(!y.hidden) y.querySelector("input").focus(); return }
+  const prev = L.cur&&L.cur.name;
+  if(a.startsWith("y-")){ const why = noYield(L); if(why){ toast(why); const y=b.closest(".yld"); if(y) y.hidden=true; return } }
+  if(a==="y-del"){ const i=b.closest(".yld").querySelector("input"), n=i.value.trim(); if(!n){ toast("未選代表"); return } if(!prev){ toast("目前沒有發言代表"); return }
+    const rec = rid(); mark(lid, L, ["cur","sT","ly"], {rec}); recLog(L,{to:n.slice(0,80)},rec);
+    await lup(lid,{cur:{name:n.slice(0,80),from:prev,note:"",y0:left(T(L,"sT"))}, ly:{from:prev,to:n.slice(0,80),at:nowMs()}}); i.value=""; b.closest(".yld").hidden=true; return }
+  if(a==="y-q"){ if(!prev){ return } mark(lid, L, ["cur","sT","ly"]); await lup(lid,{cur:{name:prev,from:L.cur.from||"",note:"質詢時間"}, ly:{from:prev,to:"提問",at:nowMs()}}); b.closest(".yld").hidden=true; return }
+  if(a==="y-chair"){ const t=T(L,"sT"), rec=rid(); mark(lid, L, ["cur","sT","ly"], {rec}); recLog(L,{to:"主席"},rec); await lup(lid,{cur:null, sT:{run:false,at:0,rem:t.dur,dur:t.dur}, ly:{from:prev,to:"主席",at:nowMs()}}); b.closest(".yld").hidden=true; return }
+  if(a==="add"){ addQ(lid, b.dataset.name, b.closest(".pan").querySelector('[data-x="side"]')?.value); return }
+  if(a==="pick"){
+    const inq = new Set((queues.get(lid)||[]).map(x=>x.name)); if(pendLast(L)) inq.add(L.last.name);
+    openPick({title:"發言名單", ordered:true, secs:[["出席代表", sorted().filter(m=>m.present && !inq.has(m.name)).map(m=>m.name)]], done:sel=>{
+      const q = queues.get(lid)||[], has = new Set(q.map(x=>x.name)); let o = q.length ? Math.max(...q.map(x=>x.o||0)) : 0;
+      if((getL(lid)||{}).closed) return;
+      Wm([...sel.keys()].filter(n=>!has.has(n)).map(n=>({p:`${qcol(lid)}/${rid()}`, d:{name:n, o:++o}})));
+    }}); return }
+  if(a==="ph-intro" || a==="ph-qa"){ setPhase(lid, a==="ph-qa"); return }
+  if(a==="end"){ if(!armB(b)) return; const rec = rid(); mark(lid, L, ["cur","sT","cT"], {rec, act:true}); recLog(L, null, rec); pauseOthers("gsl"); W(()=>db.doc("committees/"+cid).update({active:L.back && lists.has(L.back) ? L.back : null})); return }
+  const q = queues.get(lid)||[], i = q.findIndex(x=>x.id===b.dataset.q); if(i<0) return;
+  if(a==="rm"){ W(()=>db.doc(`${qcol(lid)}/${q[i].id}`).delete()); return }
+  const j = a==="up" ? i-1 : i+1; if(j<0||j>=q.length) return;
+  await Wq("q"+q[i].id, ()=>db.doc(`${qcol(lid)}/${q[i].id}`).update({o:q[j].o}));
+  await Wq("q"+q[j].id, ()=>db.doc(`${qcol(lid)}/${q[j].id}`).update({o:q[i].o}));
+});
+function lastCaucus(){
+  const a = activeId(); if(a && !SESS[lists.get(a).type]) return {id:a, ...lists.get(a)};
+  let best = null; for(const [id,L] of lists) if(L.kind==="caucus" && !SESS[L.type] && (!best || (L.t||0)>(best.t||0))) best = {id,...L};
+  return best;
+}
+function extWhy(add){
+  const L = lastCaucus();
+  if(!L) return "無可延長的磋商";
+  if(L.ext) return "已延長過一次";
+  if((L.total||0)+(add||0) > 20) return `總時長上限 20 分鐘`;
+  return "";
+}
+async function startCaucus(m){
+  const now = nowMs();
+  pauseOthers(m.type==="extend" ? activeId() : null); if(undoH().length) setU([]);
+  pjLive("s");
+  if(m.type==="extend"){
+    const L = lastCaucus(); if(!L||!m.total) return;
+    const add = m.total*60000, name = MTM[L.type]?.n||"磋商";
+    if(activeId()===L.id){
+      const t = T(L,"cT"), r = left(t);
+      await lup(L.id,{cT:{run:t.run, at:t.run?now:0, rem:r+add, dur:t.dur+add}, total:(L.total||0)+m.total, ext:true});
+    } else {
+      const sd = (L.speak||0)*1000;
+      if(!(await lup(L.id,{cT:{run:false,at:0,rem:add,dur:add}, total:(L.total||0)+m.total, ext:true, cur:null, ...(sd?{sT:{run:false,at:0,rem:sd,dur:sd}}:{})}))) return;
+      await W(()=>db.doc("committees/"+cid).update({active:L.id}));
+    }
+    toast(`${name}延長 ${m.total} 分鐘`); return;
+  }
+  if(m.type==="draft" || m.type==="introam"){
+    const dr = m.type==="draft", sp = dr ? 300 : (m.speak || gslSpeak()), d = dr ? (m.total||5)*60000 : 0, by = (m.by||"").trim().slice(0,80);
+    const ok = await W(()=>db.doc(`committees/${cid}/lists/${m.id}`).set({kind:"caucus", type:m.type, mode:"", topic:m.topic||"", total:dr?(m.total||5):0, speak:sp, isp:sp, t:now,
+      by, bypos:"first", closed:false, phase:"intro", sides:{y:0,n:0}, spokeN:dr&&by?1:0,
+      cur: dr&&by ? {name:by, from:"", note:"介紹決議草案", y0:null} : null,
+      cT:{run:false,at:0,rem:d,dur:d}, sT:{run:false,at:0,rem:sp*1000,dur:sp*1000}}));
+    if(!ok) return; made.add(m.id);
+    await W(()=>db.doc("committees/"+cid).update({active:m.id}));
+    return;
+  }
+  const d = (m.total||0)*60000, sd = (m.speak||0)*1000;
+  const by = (m.by||"").trim().slice(0,80), extra = {};
+  const ok = await W(()=>db.doc(`committees/${cid}/lists/${m.id}`).set({kind:"caucus",type:m.type,mode:(m.type==="mod"||MTM[m.type]?.run==="mod")?"mod":"",topic:m.topic||"",total:m.total||0,speak:m.speak||0,spokeN:0,t:now,
+    by, bypos:"", closed:false,
+    cT:{run:false,at:0,rem:d,dur:d}, ...(sd?{sT:{run:false,at:0,rem:sd,dur:sd}}:{}), ...extra}));
+  if(!ok) return; made.add(m.id);
+  await W(()=>db.doc("committees/"+cid).update({active:m.id}));
+}
+/* ---------- roll call (點名) ---------- */
+const RCV = [["p","出席"],["pv","出席並投票"],["a","缺席"]];
+const RCL = Object.fromEntries(RCV);
+const rcOn = () => !!(com && com.rc && com.rc.on);
+const canPV = m => m.rank==="std" || m.rank==="veto";
+const rcRows = new Map();
+function rcOf(m){
+  if(rcOn()) return ((com.rc.m||{})[m.id]) || "";
+  return m.present ? (m.pv ? "pv" : "p") : "a";
+}
+function rcCur(){ if(!rcOn()) return null; return sorted().find(m=>!rcOf(m)) || null; }
+function quorum(){ const c = counts(), pct = (com&&com.pct)||{}, h = TH.find(x=>x.k==="debate"); return need(c[h.base], h.mode, typeof pct.debate==="number" ? pct.debate : h.p); }
+function renderAtt(){
+  if(view!=="a") return;
+  const list = sorted(), on = rcOn(), cur = rcCur(), c = counts(), q = quorum();
+  $("atTitle").textContent = (com&&com.name) || "委員會";
+  $("atSub").textContent = [com&&com.topic, c.T?`出席 ${c.P} / ${c.T}`:"", duWho(D_ATT)].filter(Boolean).join("　");
+  $("rcStart").hidden = on; $("rcEnd").hidden = !on;
+  $("rcEmpty").hidden = list.length>0;
+  const marked = on ? list.filter(m=>rcOf(m)).length : 0;
+  $("rcProg").textContent = on ? `已點 ${marked} / ${list.length}` : "";
+  const pv = list.filter(m=>m.present&&m.pv).length;
+  $("rcSum").innerHTML = c.T ? `<span>出席 <b>${c.P}</b> / ${c.T}</span><span>出席並投票 <b>${pv}</b></span><span>法定開會人數 <b>${q}</b></span><span class="${c.P>=q?"ok":"bad"}"><b>${c.P>=q?"已達法定人數":"未達法定人數"}</b></span>` : "";
+  for(const [id,r] of rcRows) if(!members.has(id)){ r.remove(); rcRows.delete(id); }
+  const box = $("rcList"); let prev = null;
+  list.forEach((m,i)=>{
+    let r = rcRows.get(m.id);
+    if(!r){ r = document.createElement("div"); r.className = "rcr"; r.dataset.m = m.id; rcRows.set(m.id, r); }
+    const v = rcOf(m), k = [i, m.name, m.rank, v, cur&&cur.id===m.id].join("|");
+    if(r.dataset.k!==k){
+      r.dataset.k = k;
+      r.innerHTML = `<span class="k">${i+1}</span><span class="nm">${esc(m.name)}${m.rank!=="std"?`<small>${esc(RL[m.rank]||"")}</small>`:""}</span><div class="rcb">${RCV.filter(([x])=>x!=="pv"||canPV(m)).map(([x,l])=>`<button type="button" data-rc="${x}" class="${v===x?"on":""}">${l}</button>`).join("")}</div>`;
+      r.classList.toggle("cur", !!(cur && cur.id===m.id));
+    }
+    const want = prev ? prev.nextSibling : box.firstChild;
+    if(want!==r) box.insertBefore(r, want);
+    prev = r;
+  });
+  if(on && cur && rcScrollTo!==cur.id){ rcScrollTo = cur.id; const r = rcRows.get(cur.id); if(r) r.scrollIntoView({block:"center",behavior:"smooth"}); }
+}
+let rcScrollTo = null;
+async function rcMark(id, v){
+  const m = members.get(id); if(!m) return;
+  if(v==="pv" && !canPV(m)) v = "p";
+  const on = rcOn(); pjLive("a");
+  if(on){ com.rc = {...com.rc, m:{...(com.rc.m||{}), [id]:v}}; renderAtt(); renderPj(); }
+  await Promise.all([
+    W(()=>db.doc(`committees/${cid}/members/${id}`).update({present:v!=="a", pv:v==="pv"})),
+    on ? W(()=>db.doc("committees/"+cid).update({rc:{m:{[id]:v}}})) : null
+  ]);
+}
+$("rcList").addEventListener("click", e=>{
+  const b = e.target.closest("[data-rc]"); if(!b) return;
+  rcMark(b.closest(".rcr").dataset.m, b.dataset.rc);
+});
+$("rcStart").onclick = ()=>{
+  if(!cid || !members.size){ toast("無代表"); return }
+  const old = (com.rc && com.rc.m) || {};
+  rcScrollTo = null; pjLive("a");
+  W(()=>db.doc("committees/"+cid).update({rc:{on:true, at:nowMs(), m:Object.fromEntries(Object.keys(old).map(k=>[k,""]))}}));
+};
+$("rcEnd").onclick = async ()=>{
+  const rest = sorted().filter(m=>!rcOf(m));
+  if(rest.length && !$("rcEnd").classList.contains("armed")){
+    $("rcEnd").classList.add("armed"); $("rcEnd").textContent = `確認結束（${rest.length} 位缺席）`;
+    clearTimeout(rcEndT); rcEndT = setTimeout(()=>{ $("rcEnd").classList.remove("armed"); $("rcEnd").textContent = "結束點名"; }, 4000);
+    return;
+  }
+  clearTimeout(rcEndT); $("rcEnd").classList.remove("armed"); $("rcEnd").textContent = "結束點名";
+  for(const m of rest) if(!(await W(()=>db.doc(`committees/${cid}/members/${m.id}`).update({present:false, pv:false})))) return;
+  if(await W(()=>db.doc("committees/"+cid).update({rc:{on:false}}))){
+    const c = counts(), q = quorum();
+    toast(`出席 ${c.P} / ${c.T}`);
+  }
+};
+let rcEndT;
+document.addEventListener("keydown", e=>{
+  if(view!=="a" || !rcOn() || !can(D_ATT) || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.("input,textarea,select")) return;
+  const v = {Digit1:"p",Digit2:"pv",Digit3:"a",Numpad1:"p",Numpad2:"pv",Numpad3:"a"}[e.code]; if(!v) return;
+  const cur = rcCur(); if(!cur) return;
+  e.preventDefault(); rcMark(cur.id, v);
+});
+function pjRc(){
+  const list = sorted(), cur = rcCur(), c = counts(), q = quorum();
+  const marked = list.filter(m=>rcOf(m));
+  const n = list.length, fs = n<=30 ? "clamp(15px,1.7vw,30px)" : n<=80 ? "clamp(12px,1.2vw,22px)" : "clamp(10px,.85vw,16px)";
+  const cnt = v => marked.filter(m=>rcOf(m)===v).length;
+  return `<div class="pa prc">
+    <div><span class="lab">點名中・已點 ${marked.length} / ${n}</span><div class="pcur">${cur ? esc(cur.name) : "點名完畢"}</div></div>
+    <div class="pth"><div><b style="color:#5fd08f">${cnt("p")}</b><span>出席</span></div><div><b style="color:#8cc6f5">${cnt("pv")}</b><span>出席並投票</span></div><div><b style="color:#b9c6d6">${cnt("a")}</b><span>缺席</span></div><div><b>${q}</b><span>法定開會人數</span></div></div>
+    <div class="prg" style="--fs:${fs};--w:${n<=30?"12em":"10em"}">${list.map(m=>{ const v = rcOf(m); return `<span class="${v==="pv"?"pv":v==="p"?"y":v==="a"?"a":"o"}${cur&&cur.id===m.id?" cur":""}"><b>${esc(m.name)}</b><i>${v?RCL[v]:"—"}</i></span>`; }).join("")}</div></div>`;
+}
+
+/* ---------- projection screen (#p-<id>): read-only, follows synced state ---------- */
+const pjState = () => ({pg:"", ...((com&&com.pj)||{})});
+// the projector follows the operator: page changes and live actions both move it
+function pjLive(pg){
+  if(!cid || !db || ro || !com) return;
+  if(pjState().pg!==pg) W(()=>db.doc("committees/"+cid).update({pj:{pg}}));
+}
+// every action on 點名／動議／發言 moves the projector there
+for(const ev of ["click","submit","change"]) document.addEventListener(ev, e=>{
+  if(!cid || !e.target.closest || !e.target.closest(ev==="click" ? "button,label,a" : "form,input,select")) return;
+  const v = e.target.closest("#vAtt") ? "a" : e.target.closest("#vMot") ? "m" : e.target.closest("#vSpk") ? "s" : "";
+  if(v && v===view && (can(D_TIME) || (v==="m" && can(D_MOT)))) pjLive(v);
+}, true);
+const ticking = () => { const L = getL(activeId()||"gsl"); return !!L && ["sT","cT"].some(f=>L[f] && L[f].run); };
+const lastDone = () => [...motions.values()].filter(m=>(m.status==="passed"||m.status==="failed")&&(m.res||m.cons)).sort((a,b)=>(b.at||0)-(a.at||0))[0];
+function pjPick(){
+  const s = pjState(), voting = [...motions.values()].find(m=>m.status==="voting");
+  if(rcOn() && (!s.pg || s.pg==="a")) return ["rc"];
+  if(voting && !(s.pg==="s" && ticking())) return ["vote", voting];
+  const d = lastDone(), h = haltNow(), age = d ? nowMs()-(d.at||0) : 1e9, pl = pending();
+  if(age < 6000) return ["res", d];
+  if(h) return ["halt", h];
+  if(ticking()) return ["spk"];
+  if(s.pg==="a") return ["att"];
+  if(s.pg==="m"){
+    if(d && age < 45000 && activeId()!==d.id && !pl.length) return ["res", d];
+    return ["mot"];
+  }
+  if(!s.pg && pl.length) return ["mot"];
+  return ["spk"];
+}
+function lastAct(skip){
+  let t = (com&&com.rc&&com.rc.at)||0;
+  for(const m of motions.values()) if(m.id!==skip) t = Math.max(t, m.t||0, m.status==="void"?0:(m.at||0));
+  for(const L of lists.values()) t = Math.max(t, L.ta||0, (L.sT&&L.sT.at)||0, (L.cT&&L.cT.at)||0);
+  return t;
+}
+function haltNow(){
+  const h = [...motions.values()].filter(m=>m.status==="passed" && (m.type==="suspend"||m.type==="adjourn")).sort((a,b)=>(b.at||0)-(a.at||0))[0];
+  return h && lastAct(h.id) <= (h.at||0) ? h : null;
+}
+const hm = t => new Date(t).toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit",hour12:false});
+function pjHalt(h){
+  return h.type==="adjourn"
+    ? `<div class="pmsg idle">會議結束<small>${esc((com&&com.name)||"")}</small></div>`
+    : `<div class="pmsg idle">暫停會議<small>${hm(h.at||nowMs())} 起暫停${h.topic?`・${esc(h.topic)}`:""}</small></div>`;
+}
+function pjMot(){
+  const [m, ...pl] = pending();
+  if(!m) return `<div class="ps one"><div><div class="phd"><span class="lab">動議</span></div><div class="pwho">徵求動議</div></div></div>`;
+  return `<div class="pmo"><div class="pnow"><span class="lab">目前動議</span><div class="pwho">${esc(MTM[m.type]?.n||m.type)}</div><p>${esc([m.by, detail(m)].filter(Boolean).join("・"))}</p></div>
+    ${pl.length?`<span class="lab">待處理 ${pl.length}</span><ol class="pml">${pl.slice(0,5).map((m,i)=>`<li><span class="k">${i+2}</span><div><b>${esc(MTM[m.type]?.n||m.type)}</b><small>${esc([m.by, detail(m)].filter(Boolean).join("・"))}</small></div></li>`).join("")}</ol>`:""}${pl.length>5?`<p class="prule">另有 ${pl.length-5} 項</p>`:""}</div>`;
+}
+const pjNames = a => a.map(x=>esc(x.name)).join("、");
+function pjSpk(){
+  const act = activeId(), lid = act || "gsl";
+  ensureQ(lid);
+  const L = getL(lid) || {kind:"gsl"}, cau = L.kind==="caucus", sp = hasQ(L), ses = SESS[L.type], sd = L.sides||{};
+  if(L.type==="draft") return pjDraft(lid, L);
+  if(L.type==="reply") return `<div class="ps one"><div><div class="phd"><span class="lab">答辯權</span></div><div class="pwho">${esc(L.by||"")}</div><div class="pjc xxl" data-l="${esc(lid)}" data-f="sT"><b class="tm">${fmt(left(T(L,"sT")))}</b><span class="pbar"><i></i></span></div><div class="pper">發言時間 ${fmt((L.speak||60)*1000)}</div></div></div>`;
+  const clk = (f, cls) => `<div class="pjc ${cls}" data-l="${esc(lid)}" data-f="${f}"><b class="tm">${fmt(left(T(L,f)))}</b><span class="pbar"><i></i></span></div>`;
+  const title = sesTitle(L) + (L.type==="draft" ? (L.phase==="qa" ? "・問答" : "・介紹") : "");
+  const sub = ses
+    ? [L.topic && `${L.type==="draft"?"決議草案":"修正案"}：${L.topic}`, L.by && `提案：${L.by}`, L.type==="introam" && `支持 ${sd.y||0}/2・反對 ${sd.n||0}/2`].filter(Boolean).join("　")
+    : cau
+    ? [L.topic && `${MTM[L.type]?.tl||"主題"}：${L.topic}`, L.by && `提案：${L.by}`, L.total && `總時長 ${L.total} 分鐘`].filter(Boolean).join("　")
+    : `已發言 ${L.spokeN||0} 位`;
+  const head = `<div class="phd"><span class="lab">${esc(title)}</span><span class="sub">${esc(sub)}</span></div>`;
+  if(!sp) return `<div class="ps one"><div>${head}<div class="lab">剩餘時間</div>${clk("cT","xxl")}</div></div>`;
+  const q = queues.get(lid) || [], c = L.cur, N = 7, ly = L.ly;
+  const sideTag = x => x.side ? `<em class="${x.side}">${x.side==="y"?"支持":"反對"}</em>` : "";
+  const curLab = L.type==="draft" ? (L.phase==="qa" ? "目前提問" : "介紹決議草案") : L.type==="introam" && c && c.note ? c.note : "目前發言";
+  const recentChair = !(c&&c.name) && ly && ly.to==="主席" && nowMs()-(ly.at||0) < 60000;
+  const who = c && c.name ? esc(c.name) : recentChair ? `<span class="dim">${esc(ly.from)} 已讓渡給主席</span>` : `<span class="dim">—</span>`;
+  const yb = c && c.name && c.from ? `<div class="pyld"><b>${esc(c.from)}</b> 讓渡給 <b>${esc(c.name)}</b></div>`
+    : c && c.note==="質詢時間" ? `<div class="pyld"><b>${esc(c.name)}</b> 讓渡給提問</div>`
+    : c && c.note && !curLab.includes(c.note) ? `<div class="pyld">${esc(c.note)}</div>` : "";
+  const lastP = isMod(L) && L.last && L.last.name && !L.last.done ? L.last.name : "";
+  const nx = q[0] ? `${esc(q[0].name)}${sideTag(q[0])}` : L.type==="draft" && L.phase!=="qa" ? "進入問答" : lastP ? `${esc(lastP)}<em>提案國・末位</em>` : `<span class="dim">${L.closed ? "已關閉" : "—"}</span>`;
+  const rest = q.slice(1, N);
+  const list = rest.length ? rest.map(x=>`<li>${esc(x.name)}${sideTag(x)}</li>`).join("") + (q.length>N ? `<li class="more">另有 ${q.length-N} 位</li>` : "") + (lastP&&q.length?`<li class="more">末位：${esc(lastP)}（提案國）</li>`:"") : (lastP&&q.length?`<li class="more">末位：${esc(lastP)}（提案國）</li>`:"");
+  const per = `${L.type==="draft"&&L.phase!=="qa"?"介紹時間":"每位發言"} ${fmt((L.speak||60)*1000)}`;
+  return `<div class="ps"><div class="pmainc">${head}
+      ${cau && (!ses || (L.type==="draft" && L.phase==="qa" && L.total)) ? `<div class="ctot">${ses?"問答剩餘":"磋商剩餘"} ${clk("cT","sm")}</div>` : ""}
+      <div class="lab">${esc(curLab)}</div><div class="pwho">${who}</div>${yb}${clk("sT","xl")}<div class="pper">${per}</div></div>
+    <aside class="pside"><div class="pnext"><span class="lab">下一位</span><b>${nx}</b></div>
+      ${list?`<div class="lab" style="margin-top:2.4vh">之後${q.length>1?`（共 ${q.length} 位登記）`:""}</div><ol class="pq">${list}</ol>`:""}</aside></div>`;
+}
+function pjDraft(lid, L){
+  const qa = L.phase==="qa", f = qa ? "cT" : "sT", t = T(L,f);
+  const head = `<div class="phd"><span class="lab">介紹決議草案・${qa?"問答":"介紹"}</span><span class="sub">${esc([L.topic && `決議草案：${L.topic}`].filter(Boolean).join(""))}</span></div>`;
+  const who = qa ? (L.cur && L.cur.name ? esc(L.cur.name) : `<span class="dim">開放提問</span>`) : esc(L.by || "提案國");
+  return `<div class="ps"><div class="pmainc">${head}
+      <div class="lab">${qa ? "提問代表" : "介紹"}</div><div class="pwho">${who}</div>
+      <div class="pjc xl" data-l="${esc(lid)}" data-f="${f}"><b class="tm">${fmt(left(t))}</b><span class="pbar"><i></i></span></div>
+      <div class="pper">${qa ? `問答時間 ${L.total||5} 分鐘` : "介紹時間 5 分鐘"}</div></div>
+    <aside class="pside"><div class="pnext"><span class="lab">${qa ? "回答" : "接著"}</span><b>${qa ? esc(L.by || "提案國") : `問答 ${L.total||5} 分鐘`}</b></div></aside></div>`;
+}
+function pjVote(m){
+  const t = MTM[m.type] || MT[0], el = elig(t), sub = t.v==="sub";
+  const mode = (VMODE.find(x=>x[0]===(m.mode||"vote"))||VMODE[0])[1];
+  const lab = m.stage==="vote" ? "表決" : inCons(m) ? mode : (m.method==="roll" ? "唱名表決" : "表決中");
+  const head = `<div class="pvh"><span class="lab">${esc(lab)}</span><h2>${esc(t.n)}</h2><p>${esc([m.by&&`${m.by} 提出`, detail(m)].filter(Boolean).join("｜"))}</p></div>`;
+  if(inCons(m)){
+    const {obj, rsv} = consInfo(m, el);
+    return `<div class="pvw">${head}
+      <div>${`<div class="pnum" style="--k:3"><div style="--c:#5fd08f"><b>${el.length-obj.length-rsv.length}</b><span>無異議</span></div><div style="--c:#d4a849"><b>${rsv.length}</b><span>保留</span></div><div style="--c:#ff7b7b"><b>${obj.length}</b><span>反對</span></div></div>`}
+      ${rsv.length?`<p class="plist"><b>保留：</b>${pjNames(rsv)}</p>`:""}${obj.length?`<p class="plist n"><b>反對：</b>${pjNames(obj)}</p>`:""}</div></div>`;
+  }
+  const j = judge(m,t,el), c = j.c, bl = ballot(m,t,el);
+  const ks = sub ? ["y","n","a"] : ["y","n"], col = {y:"#5fd08f", n:"#ff7b7b", a:"#b9c6d6"};
+  const nums = `<div class="pnum" style="--k:${ks.length}">${ks.map(k=>`<div style="--c:${col[k]}"><b>${c[k]}</b><span>${VL[k]}</span></div>`).join("")}</div>`;
+  const prog = `<p class="pprog">已投 ${bl.cast} / ${bl.want}</p><p class="prule">${esc(j.rule)}</p>`;
+  if(m.method!=="roll") return `<div class="pvw">${head}<div>${nums}${prog}</div></div>`;
+  const r1 = m.roll||{}, r2 = m.roll2||{}, n = el.length;
+  const fs = n<=24 ? "clamp(16px,1.9vw,34px)" : n<=60 ? "clamp(13px,1.35vw,25px)" : "clamp(11px,.95vw,18px)";
+  const w = n<=24 ? "13em" : n<=60 ? "12em" : "11em";
+  const chips = el.map(x=>{
+    const v = r1[x.id]||"", v2 = r2[x.id]||"";
+    const lbl = v==="p" ? (v2 ? `跳過→${VL[v2]}` : "跳過") : sub ? (RL1[v]||"") : (VL[v]||"");
+    const cls = v==="p" ? (v2||"p") : ({y:"y",ys:"y",n:"n",ns:"n",a:"a"}[v]||"o");
+    return `<span class="${cls}"><b>${esc(x.name)}</b><i>${esc(lbl||"—")}</i></span>`;
+  }).join("");
+  return `<div class="pvw">${head}<div style="display:flex;gap:2vw;align-items:baseline;flex-wrap:wrap">${ks.map(k=>`<span style="font-size:clamp(20px,2.6vw,46px);color:${col[k]}">${VL[k]} <b>${c[k]}</b></span>`).join("")}<span class="pprog" style="margin:0;color:#b9c6d6">已投 ${bl.cast} / ${bl.want}</span></div>
+    <div class="prg" style="--fs:${fs};--w:${w}">${chips}</div></div>`;
+}
+function pjRes(m){
+  const t = MTM[m.type] || {n:m.type}, r = m.res || {}, pass = m.status==="passed";
+  const rsv = Array.isArray(m.rsv)&&m.rsv.length ? `保留：${m.rsv.join("、")}` : "", obj = Array.isArray(m.objn)&&m.objn.length ? `反對：${m.objn.join("、")}` : "";
+  const line = m.cons ? (pass ? "共識通過" : "未達共識") : `同意 ${+r.y||0}・反對 ${+r.n||0}${t.v==="sub"?`・棄權 ${+r.a||0}`:""}`;
+  const extra = [m.cons ? [rsv, obj].filter(Boolean).join("　") : "", m.mode==="cbv" && !m.cons ? "以共識為主" : ""].filter(Boolean).join("　");
+  return `<div class="pres ${pass?"ok":"bad"}"><span class="lab">${esc(t.n)}${m.topic?`：${esc(m.topic)}`:""}${m.type==="speak"?`：${esc(detail(m))}`:""}</span><div class="pv">${ST[m.status]}</div><p>${esc(line)}</p>${extra?`<p class="s">${esc(extra)}</p>`:""}</div>`;
+}
+function pjAtt(){
+  const c = counts(), pct = (com&&com.pct)||{};
+  const th = k => { const h = TH.find(x=>x.k===k); return need(c[h.base], h.mode, typeof pct[k]==="number" ? pct[k] : h.p); };
+  const q = th("debate"), ok = c.P >= q && c.T > 0;
+  const list = sorted();
+  const n = list.length, fs = n<=30 ? "clamp(15px,1.7vw,30px)" : n<=80 ? "clamp(12px,1.2vw,22px)" : "clamp(10px,.85vw,16px)";
+  const st = (v, l, c) => `<div style="--c:${c}"><b>${v}</b><span>${l}</span></div>`;
+  return `<div class="pa patt">
+    <div class="pstat">${st(`${c.P}<small> / ${c.T}</small>`, c.T ? (ok ? "出席・已達法定人數" : "出席・未達法定人數") : "出席", ok ? "#5fd08f" : "#ff7b7b")}${st(c.V, "有投票權", "#8cc6f5")}${st(q, "法定開會人數", "#d4a849")}${st(th("proc"), "程序性投票", "#d4a849")}${st(th("oper"), "實質性表決", "#d4a849")}${st(th("two"), "三分之二", "#d4a849")}</div>
+    <div class="prg fit">${list.map(m=>`<span class="${m.present?(m.pv?"pv":"y"):"o"}"><b>${esc(m.name)}</b><i>${m.present?(m.pv?"出席並投票":"出席"):"缺席"}</i></span>`).join("")}</div></div>`;
+}
+function renderPj(){
+  if(view!=="p") return;
+  const cn = counts();
+  $("pjConf").textContent = (com&&com.conf) || "";
+  $("pjName").textContent = (com&&com.name) || "委員會";
+  $("pjTopic").textContent = com&&com.topic ? "議題："+com.topic : "";
+  $("pjAtt").textContent = cn.T ? `出席 ${cn.P} / ${cn.T}` : "";
+  const [k, m] = pjPick();
+  let h;
+  if(pjDocOn(k)) h = pjMini(k);
+  else if(k==="spk") h = pjSpk();
+  else if(k==="vote") h = pjVote(m);
+  else if(k==="res") h = pjRes(m);
+  else if(k==="att") h = pjAtt();
+  else if(k==="rc") h = pjRc();
+  else if(k==="halt") h = pjHalt(m);
+  else h = pjMot();
+  pjKey = pjSig(k, m); pjExtras(k);
+  const main = $("pjMain");
+  if(main.innerHTML!==h){
+    const g0 = main.querySelector(".prg"), top = g0 ? g0.scrollTop : 0, c0 = g0 && g0.querySelector(".cur b");
+    main.innerHTML = h;
+    const g = main.querySelector(".prg");
+    if(g){ g.scrollTop = top; const c = g.querySelector(".cur"); if(c && (!c0 || c0.textContent!==c.querySelector("b").textContent)) g.scrollTop += c.getBoundingClientRect().top - g.getBoundingClientRect().top - (g.clientHeight - c.offsetHeight)/2; }
+  }
+  pjFit();
+  pjTick();
+}
+function pjFit(){
+  const g = $("pjMain").querySelector(".prg.fit"); if(!g) return;
+  const W = g.clientWidth || 1;
+  let lo = 10, hi = Math.min(34, Math.max(12, W/18));
+  for(let k=0; k<8; k++){ const m = (lo+hi)/2; g.style.fontSize = m+"px"; if(g.scrollHeight > g.clientHeight+1) hi = m; else lo = m; }
+  g.style.fontSize = lo+"px";
+}
+addEventListener("resize", ()=>{ if(view==="p") pjFit(); });
+function pjTick(){
+  if(view!=="p") return;
+  const d = new Date(nowMs()), hm = d.toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit",hour12:false});
+  if($("pjClock").textContent!==hm) $("pjClock").textContent = hm;
+  const [k, m] = pjPick(); if(pjSig(k, m) !== pjKey){ renderPj(); return }
+  pjCrisisTick();
+  document.querySelectorAll("#pjMain .pjc").forEach(c=>{
+    const L = getL(c.dataset.l); if(!L) return;
+    const t = T(L, c.dataset.f), r = left(t), tm = c.querySelector(".tm"), s = fmt(r);
+    if(tm.textContent!==s) tm.textContent = s;
+    const bar = c.querySelector(".pbar i"); if(bar) bar.style.width = (t.dur ? Math.max(0,Math.min(1,r/t.dur))*100 : 0).toFixed(1)+"%";
+    c.classList.toggle("warn", r>0 && r<=10000 && t.dur>10000); c.classList.toggle("over", r<=0 && t.dur>0);
+  });
+}
+setInterval(pjTick, 250);
+function pjHint(text, ms){ const h=$("pjHint"); h.textContent = text; h.classList.remove("off"); clearTimeout(pjHintT); pjHintT = setTimeout(()=>h.classList.add("off"), ms||5000); }
+async function pjWake(on){
+  try{
+    if(on && !pjLock && navigator.wakeLock) pjLock = await navigator.wakeLock.request("screen");
+    if(!on && pjLock){ await pjLock.release(); pjLock = null; }
+  }catch(e){ pjLock = null; }
+}
+document.addEventListener("visibilitychange", ()=>{ if(view==="p" && document.visibilityState==="visible"){ pjLock = null; pjWake(true); } });
+function pjEnter(on){
+  const was = document.body.classList.contains("pjv");
+  document.body.classList.toggle("pjv", on); $("vPj").hidden = !on;
+  if(on && !was){ pjKey = ""; pjWake(true); }
+  if(!on && was){ pjWake(false); try{ document.fullscreenElement && document.exitFullscreen().catch(()=>{}) }catch(e){} }
+}
+function pjFull(){
+  try{ if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); else document.documentElement.requestFullscreen?.().catch(()=>{}); }catch(e){}
+}
+$("vPj").addEventListener("dblclick", pjFull);
+$("pjX").onclick = ()=>{ location.hash = "s-"+cid; };
+document.addEventListener("keydown", e=>{
+  if(view!=="p" || e.metaKey || e.ctrlKey || e.altKey || e.target.closest("input,textarea,select")) return;
+  if(e.code==="KeyF"){ e.preventDefault(); pjFull(); return }
+  if(ro || !db || e.repeat) return;
+  if(!(e.code==="Space" ? can(D_TIME) : can(D_TIME,D_HOST))) return;
+  const act = activeId(), lid = act || "gsl", L = getL(lid);
+  if(L && L.type==="draft"){
+    if(e.code==="Space"){ e.preventDefault(); goTimer(lid, L.phase==="qa" ? "cT" : "sT"); }
+    else if((e.code==="ArrowRight" || e.code==="KeyN") && L.phase!=="qa"){ e.preventDefault(); setPhase(lid, true); }
+    return;
+  }
+  if(e.code==="Space"){
+    e.preventDefault(); if(e.target.closest("button")) e.target.blur();
+    goTimer(lid, hasQ(L) ? "sT" : "cT");
+  } else if(e.code==="ArrowRight" || e.code==="KeyN"){
+    if(!hasQ(L)) return;
+    e.preventDefault();
+    if(talking(L) && Date.now()-pjArm > 3000){ pjArm = Date.now(); pjHint("確認下一位", 3000); return }
+    pjArm = 0; pjHint("", 1); nextSpeaker(lid);
+  }
+});
+
+/* operator control bar: chooses what the projection screen shows */
+function renderPjCtl(){
+  const bar = $("pjCtl"), show = !!(cid && db && view && view!=="p");
+  bar.hidden = !show; if(!show) return;
+}
+// separate clean window; with an extended display it opens there by itself (Chrome / Edge)
+$("pjOpen").onclick = async ()=>{
+  if(!cid) return;
+  const id = cid, url = location.pathname + location.search + "#p-" + id;
+  let o = null;
+  if(window.getScreenDetails){ try{ const d = await getScreenDetails(); o = d.screens.find(x=>x!==d.currentScreen) || null; }catch(e){} }
+  const w = window.open(url, "mun-proj-"+id, o ? `popup,left=${o.availLeft},top=${o.availTop},width=${o.availWidth},height=${o.availHeight},fullscreen` : "popup,width=1280,height=720");
+  if(w) w.focus(); else toast("投影視窗遭瀏覽器封鎖");
+};
+
+/* ---------- speech record (admins only) ---------- */
+function recLog(L, extra, id){
+  if(!isAdmin || !db || !cid || !L || !L.cur || !L.cur.name) return;
+  const t = T(L,"sT"), base = typeof L.cur.y0==="number" ? L.cur.y0 : t.dur;
+  const used = Math.max(0, Math.round((base - Math.max(0,left(t)))/1000)), over = Math.max(0, Math.round(-left(t)/1000));
+  const doc = {name:L.cur.name, list:L.type==="reply"?"答辯權":L.kind==="caucus"?"特設":"常設", topic:L.kind==="caucus"&&L.type!=="reply"?(L.topic||MTM[L.type]?.n||""):"",
+    from:L.cur.from||"", to:"", q:L.cur.note==="質詢時間", used:used+over, over, at:Date.now(), note:"", ...(extra||{})};
+  id = id || rid();
+  Wq("r"+id, ()=>db.doc(`rec/${cid}/s/${id}`).set(doc));
+}
+const mmss = v => `${Math.floor(v/60)}:${String(v%60).padStart(2,"0")}`;
+function recWhen(at){ const d=new Date(at||0); return d.toLocaleString("zh-TW",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}); }
+function recRow(r){
+  let tr = recRows.get(r.id);
+  if(!tr){
+    tr = document.createElement("tr");
+    tr.innerHTML = `<td class="tn"></td><td class="nm"></td><td></td><td></td><td></td><td><input aria-label="主席筆記"></td><td><button type="button" class="x">刪除</button></td>`;
+    const inp = tr.querySelector("input");
+    inp.addEventListener("change", ()=>W(()=>db.doc(`rec/${cid}/s/${r.id}`).update({note:inp.value.slice(0,500)})));
+    tr.querySelector("button").onclick = ()=>W(()=>db.doc(`rec/${cid}/s/${r.id}`).delete());
+    recRows.set(r.id, tr);
+  }
+  const c = tr.cells;
+  c[0].textContent = recWhen(r.at); c[1].textContent = r.name||"";
+  c[2].textContent = r.list==="特設" ? `特設${r.topic?"・"+r.topic:""}` : (r.list||"");
+  c[3].textContent = mmss(+r.used||0) + (r.over?`（超時 ${r.over} 秒）`:"");
+  c[4].textContent = [r.from&&`受 ${r.from} 讓渡`, r.to&&`讓渡給 ${r.to}`, r.q&&"有質詢"].filter(Boolean).join("、") || "—";
+  setIf(c[5].firstChild, r.note||"");
+  return tr;
+}
+function renderRec(){
+  if(view!=="r") return;
+  $("rTitle").textContent = `發言紀錄｜${(com&&com.name)||"委員會"}`;
+  $("rDeny").hidden = isAdmin; $("rBody").hidden = !isAdmin;
+  if(!isAdmin) return;
+  $("dlP2").innerHTML = sorted().map(m=>`<option value="${esc(m.name)}">`).join("");
+  const f = $("rFilter").value.trim();
+  const all = [...recs.values()].sort((a,b)=>(b.at||0)-(a.at||0));
+  const list = f ? all.filter(r=>(r.name||"").includes(f)) : all;
+  for(const [id,tr] of recRows) if(!recs.has(id)){ tr.remove(); recRows.delete(id); }
+  const body = $("rRows"); let prev = null;
+  for(const [id,tr] of recRows) if(!list.some(r=>r.id===id)) tr.remove();
+  for(const r of list){ const tr = recRow(r); const want = prev ? prev.nextSibling : body.firstChild; if(want!==tr) body.insertBefore(tr,want); prev = tr; }
+  $("rEmpty").hidden = list.length>0;
+  const by = new Map();
+  for(const r of all){ const o = by.get(r.name)||{n:0,t:0}; o.n++; o.t += +r.used||0; by.set(r.name,o); }
+  const rows = [...by.entries()].sort((a,b)=>b[1].n-a[1].n||b[1].t-a[1].t), mx = Math.max(1,...rows.map(x=>x[1].n));
+  $("rN").textContent = all.length ? `共 ${all.length} 次發言・${by.size} 位代表` : "";
+  $("rBars").innerHTML = rows.length ? rows.map(([n,o])=>`<div class="br"><span class="nm">${esc(n)}</span><span class="b"><i style="width:${(o.n/mx*100).toFixed(1)}%"></i></span><span class="v">${o.n} 次・${mmss(o.t)}</span></div>`).join("")
+    : ``;
+}
+$("rFilter").addEventListener("input", renderRec);
+$("fRec").onsubmit = async e=>{
+  e.preventDefault();
+  const n = $("rName").value.trim(); if(!n){ toast("未填代表"); return }
+  const sec = Math.max(0, parseInt($("rSec").value)||0);
+  if(await W(()=>db.doc(`rec/${cid}/s/${rid()}`).set({name:n.slice(0,80),list:"補登",topic:"",from:"",to:"",q:false,used:sec,over:0,at:Date.now(),note:""}))){ $("rName").value=""; $("rSec").value=""; }
+};
+$("rCopy").onclick = async ()=>{
+  const all = [...recs.values()].sort((a,b)=>(a.at||0)-(b.at||0));
+  const clean = v => String(v??"").replace(/[\t\n\r]+/g," ");
+  const tsv = [["時間","代表","名單","主題","用時(秒)","超時(秒)","受讓渡自","讓渡給","質詢","主席筆記"].join("\t"),
+    ...all.map(r=>[recWhen(r.at),r.name,r.list,r.topic,+r.used||0,+r.over||0,r.from,r.to,r.q?"是":"",r.note].map(clean).join("\t"))].join("\n");
+  try{ await navigator.clipboard.writeText(tsv); toast("已複製"); }catch(e){ toast("無法複製"); }
+};
+/* minimal .xlsx writer (stored zip, no dependencies) */
+const CRC = (()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = c&1 ? 0xEDB88320^(c>>>1) : c>>>1; t[n]=c>>>0; } return t; })();
+function crc32(b){ let c=0xFFFFFFFF; for(let i=0;i<b.length;i++) c = CRC[(c^b[i])&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0; }
+function zip(files){
+  const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+  for(const [name,text] of files){
+    const nm = enc.encode(name), data = enc.encode(text), crc = crc32(data);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true); h.setUint16(4,20,true); h.setUint16(6,0x0800,true); h.setUint16(8,0,true);
+    h.setUint32(14,crc,true); h.setUint32(18,data.length,true); h.setUint32(22,data.length,true); h.setUint16(26,nm.length,true);
+    parts.push(new Uint8Array(h.buffer), nm, data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true); c.setUint16(4,20,true); c.setUint16(6,20,true); c.setUint16(8,0x0800,true);
+    c.setUint32(16,crc,true); c.setUint32(20,data.length,true); c.setUint32(24,data.length,true); c.setUint16(28,nm.length,true); c.setUint32(42,off,true);
+    cen.push(new Uint8Array(c.buffer), nm);
+    off += 30 + nm.length + data.length;
+  }
+  const csz = cen.reduce((a,b)=>a+b.length,0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true); e.setUint16(8,files.length,true); e.setUint16(10,files.length,true); e.setUint32(12,csz,true); e.setUint32(16,off,true);
+  return new Blob([...parts, ...cen, new Uint8Array(e.buffer)], {type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+function xlsx(sheets){
+  const x = v => String(v??"").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const col = i => { let s=""; i++; while(i){ const m=(i-1)%26; s=String.fromCharCode(65+m)+s; i=Math.floor((i-1)/26); } return s; };
+  const sheetXml = ({rows,widths}) => `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${rows.map((r,ri)=>`<row r="${ri+1}">${r.map((v,ci)=>{ const ref=col(ci)+(ri+1), st=ri?"":' s="1"'; return typeof v==="number" ? `<c r="${ref}"${st}><v>${v}</v></c>` : `<c r="${ref}" t="inlineStr"${st}><is><t xml:space="preserve">${x(v)}</t></is></c>`; }).join("")}</row>`).join("")}</sheetData></worksheet>`;
+  const files = [
+    ["[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`],
+    ["_rels/.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ["xl/workbook.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s,i)=>`<sheet name="${x(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join("")}</sheets></workbook>`],
+    ["xl/_rels/workbook.xml.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join("")}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ["xl/styles.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="12"/><name val="Calibri"/></font><font><b/><sz val="12"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf fontId="0"/><xf fontId="1" applyFont="1"/></cellXfs></styleSheet>`],
+    ...sheets.map((s,i)=>[`xl/worksheets/sheet${i+1}.xml`, sheetXml(s)])
+  ];
+  return zip(files);
+}
+function recWorkbook(){
+  const all = [...recs.values()].sort((a,b)=>(a.at||0)-(b.at||0));
+  const rows = [["時間","代表","名單","主題","用時(秒)","用時","超時(秒)","受讓渡自","讓渡給","質詢","主席筆記"],
+    ...all.map(r=>[recWhen(r.at),r.name||"",r.list||"",r.topic||"",+r.used||0,mmss(+r.used||0),+r.over||0,r.from||"",r.to||"",r.q?"是":"",r.note||""])];
+  const by = new Map();
+  for(const r of all){ const o = by.get(r.name)||{n:0,t:0,o:0}; o.n++; o.t += +r.used||0; o.o += +r.over||0; by.set(r.name,o); }
+  const stat = [["代表","發言次數","總用時(秒)","總用時","超時(秒)"],
+    ...[...by.entries()].sort((a,b)=>b[1].n-a[1].n||b[1].t-a[1].t).map(([n,o])=>[n||"",o.n,o.t,mmss(o.t),o.o])];
+  return xlsx([{name:"逐筆紀錄",rows,widths:[18,18,8,20,10,8,10,14,14,6,30]},{name:"發言統計",rows:stat,widths:[20,10,12,10,10]}]);
+}
+function recFileName(){
+  const d = new Date(), pad = n=>String(n).padStart(2,"0");
+  return `${((com&&com.name)||"委員會").replace(/[\\/:*?"<>|]/g,"")}_發言紀錄_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.xlsx`;
+}
+$("rXlsx").onclick = ()=>{
+  if(!recs.size){ toast("無紀錄"); return }
+  const fn = recFileName();
+  const a = document.createElement("a"); a.href = URL.createObjectURL(recWorkbook()); a.download = fn;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
+};
+$("rClear").onclick = arm($("rClear"), async ()=>{ for(const r of [...recs.values()]) if(!(await W(()=>db.doc(`rec/${cid}/s/${r.id}`).delete()))) break; });
+
+/* ---------- shared with the news system: documents, crises, headlines ---------- */
+let feed = [], seatNames = [], fromHost = false;
+const feedOf = k => feed.filter(i=>i.kind===k);
+// inside the main site its item list is reused; a separate projector window reads its own
+const hostItems = () => { try{ return parent!==window && parent.sharedItems ? parent.sharedItems() : null; }catch(e){ return null; } };
+async function feedLoad(){
+  const h = hostItems(); fromHost = !!h;
+  feed = h || await Store.list();
+  moDocs(); renderPj();
+}
+window.onSharedItems = ()=>feedLoad().catch(()=>{});
+const moDocType = () => ({draft:"決議草案", res:"決議草案", reorder:"決議草案", introam:"修正案", amend:"修正案"})[$("moType").value];
+const openDocs = () => feedOf("doc").filter(x=>x.data.status==="approved");
+function moDocs(){
+  const t = moDocType();
+  $("dlDoc").innerHTML = t ? openDocs().filter(x=>x.data.type===t).map(x=>`<option value="${esc(x.data.no||x.data.title)}">${esc(x.data.title)}</option>`).join("") : "";
+}
+// the picker offers the issued accounts as a group; read again on every opening
+$("pkOpen").addEventListener("click", async ()=>{ if(!Store.online) return; seatNames = (await Store.listSeats().catch(()=>[])).filter(s=>s.kind==="member").map(s=>s.name); renderTpl(); });
+$("moType").addEventListener("change", moDocs);
+$("moTopic").addEventListener("change", ()=>{
+  const t = moDocType(), v = $("moTopic").value.trim(), x = t && openDocs().find(x=>x.data.type===t && (x.data.no||x.data.title)===v);
+  if(x && x.data.country && !$("moBy").value) $("moBy").value = x.data.country.slice(0,80);
+});
+/* projector: crisis strip, headline strip, and a document with a slim status row */
+const pjDocItem = () => { const id = (feedOf("floor").at(-1)?.data||{}).show; return id ? openDocs().find(x=>x.id===id) || null : null; };
+const pjDocOn = k => ["spk","mot","att","halt"].includes(k) ? pjDocItem() : null;
+const pjSig = (k,m) => { const d = pjDocOn(k); return k + (m ? m.id : "") + (k==="mot" ? pending().length : "") + (d ? "|"+d.id : ""); };
+const crisisLeft = c => { const ms = Date.parse(c.data.deadline)-nowMs(); return ms>0 ? "剩 "+fmt(ms) : "升級中"; };
+const setHtml = (el,h) => { if(el.dataset.h!==h){ el.dataset.h = h; el.innerHTML = h; } };
+function pjMini(k){
+  if(k==="halt") return `<div class="pmini"><b>暫停會議</b></div>`;
+  if(k==="att") return "";
+  if(k==="mot"){ const p = pending()[0]; return p ? `<div class="pmini"><span class="lab">目前動議</span><b>${esc(MTM[p.type]?.n||p.type)}</b><span>${esc([p.by,detail(p)].filter(Boolean).join("・"))}</span></div>` : ""; }
+  const lid = activeId()||"gsl"; ensureQ(lid);
+  const L = getL(lid)||{kind:"gsl"}, cur = L.cur && L.cur.name, nx = (queues.get(lid)||[])[0], total = !hasQ(L) || (L.type==="draft" && L.phase==="qa");
+  if(!cur && !nx && !total) return "";
+  const clk = f => `<span class="pjc sm" data-l="${esc(lid)}" data-f="${f}"><b class="tm">${fmt(left(T(L,f)))}</b></span>`;
+  return `<div class="pmini"><span class="lab">${esc(sesTitle(L))}</span>${cur?`<b>${esc(cur)}</b>`:""}${total?clk("cT"):cur?clk("sT"):""}${nx?`<span>下一位　${esc(nx.name)}</span>`:""}</div>`;
+}
+function pjExtras(k){
+  const news = feedOf("post").filter(p=>(p.data.status||"published")==="published").sort((a,b)=>(b.data.headline?1:0)-(a.data.headline?1:0)||Date.parse(b.created_at)-Date.parse(a.created_at))[0];
+  setHtml($("pjAlert"), feedOf("crisis").filter(c=>c.data.status==="active").map(c=>`<div>危機 ${+c.data.level||1}／5　<b>${esc(c.data.title)}</b>　<span data-cr="${esc(c.id)}"></span></div>`).join(""));
+  setHtml($("pjNews"), news ? `<span class="lab">${news.data.headline?"頭條":"最新"}</span> ${news.data.station?.real?"【模擬】":""}${esc(news.data.station?.name)}　<b>${esc(news.data.title)}</b>` : "");
+  const d = pjDocOn(k), box = $("pjDoc");
+  if(d && d.data.file && !DocView.has(d.id)) DocView.load(d.id).then(renderPj, e=>toast(e.message));
+  setHtml(box, d ? `<h2>${esc(d.data.no)} ${esc(d.data.title)}<small>${esc(d.data.country)}</small></h2>${DocView.body(d.data)}${d.data.file ? DocView.file(d.id) : ""}` : "");
+  document.body.classList.toggle("pjdoc", !!d);
+}
+function pjCrisisTick(){ document.querySelectorAll("#pjAlert [data-cr]").forEach(el=>{ const c = feed.find(i=>i.id===el.dataset.cr), t = c ? crisisLeft(c) : ""; if(el.textContent!==t) el.textContent = t; }); }
+
+/* ---------- boot ---------- */
+function gate(title, text){ document.body.classList.add("gated"); $("gate").hidden = false; $("gT").textContent = title; $("gP").textContent = text||""; $("sync").textContent = "未同步"; }
+if(parent!==window) document.body.classList.add("embed");
+else addEventListener("storage", e=>{ if(e.key==="newsroom.room") location.reload(); }); // projector window follows a change of room
+document.querySelector(".bar").append($("pjCtl")); // one row of controls instead of two
+renderTpl();
+(async()=>{
+  try{ await Store.init(); }
+  catch(e){ gate("連線失敗","重新連線中"); setTimeout(()=>location.reload(), 5000); return }
+  if(Store.online && !Store.room){ gate("請先登入新聞系統"); return }
+  gAdmin = Store.chair; gOwner = Store.main; myId = Store.seat ? Store.seat.id : "main"; myName = Store.seat ? Store.seat.name : "";
+  await syncClock(); setInterval(syncClock, 300000);
+  const d = FloorDB.open(Store.floor);
+  try{ await d.sync(); }
+  catch(e){
+    if(/floor_docs|schema cache/.test(e.message)) gate("主持台尚未啟用","請主席在 Supabase 執行 upgrade2.sql");
+    else { gate("連線失敗","重新連線中"); setTimeout(()=>location.reload(), 5000); }
+    return;
+  }
+  await feedLoad().catch(()=>{});
+  if(!fromHost) Store.subscribe(window.onSharedItems);
+  db = d;
+  // one committee per room, set up the first time a chair opens it
+  if(gAdmin && !(await db.doc("committees/main").get()).exists)
+    await W(()=>db.doc("committees/main").set({name:Store.online ? Store.room : "委員會", topic:feedOf("agenda").at(-1)?.data.title||"", conf:"", t:Date.now(), pct:{}}));
+  if(!$("sName").value && myName) $("sName").value = myName;
+  db.collection("templates").onSnapshot(s=>{ templates = new Map(s.docs.map(x=>[x.id,{id:x.id,...x.data(),list:Array.isArray(x.data().list)?x.data().list.map(String):[]}])); renderTpl(); }, ()=>{});
+  // delegates and the press only ever see the projected page
+  const want = gAdmin ? (/^#[cmsrpa]-main$/.test(location.hash) ? location.hash : "#c-main") : "#p-main";
+  if(location.hash!==want) history.replaceState(null, "", want);
+  cid = null; route();
+  window.addEventListener("hashchange", ()=>{ if(!gAdmin && location.hash!=="#p-main") location.replace("#p-main"); });
+})();
+let verTag = null, verNew = false, lastAct_ = Date.now();
+for(const ev of ["pointerdown","keydown","input"]) addEventListener(ev, ()=>{ lastAct_ = Date.now(); }, true);
+const SRC = document.currentScript.textContent;
+async function verCheck(){
+  if(!Store.online || verNew) return;
+  try{
+    const t = (await fetch(location.pathname, {method:"HEAD", cache:"no-store"})).headers.get("etag");
+    if(!t || t===verTag) return;
+    const r = await fetch(location.pathname, {cache:"no-store"}); if(!r.ok) return;
+    const h = await r.text(); verTag = t;
+    if(h.includes("</html>") && !h.includes(SRC) && sessionStorage.getItem("mun-ver")!==t){ sessionStorage.setItem("mun-ver", t); verNew = true; }
+  }catch(e){}
+}
+// projector: at once; chairs: only when nothing is being typed, voted on or chosen
+function verApply(){
+  if(!verNew) return;
+  if(view==="p"){ location.reload(); return }
+  const a = document.activeElement, busy = pendingW || !$("pk").hidden || $("moBy").value || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || [...motions.values()].some(m=>m.status==="voting");
+  if(!busy && Date.now()-lastAct_ > 15000) location.reload();
+}
+setInterval(verCheck, 60000); setInterval(verApply, 3000); setTimeout(verCheck, 5000);
+document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") verCheck(); });
+}
+</script>
+</body>
+</html>

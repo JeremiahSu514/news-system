@@ -116,10 +116,12 @@ ACTIONS.delCrisis = async el => {
 
 /* ---------- AI 推演（手動貼上） ---------- */
 let aiPrompt = '', aiResult = null, situation = '';
-function buildPrompt() {
+async function buildPrompt() {
   const clip = (s, n) => String(s || '').slice(0, n);
-  const a = agenda()?.data;
+  const a = agenda()?.data, f = await floorState();
   const state = {
+    出席國家: f.present,
+    已處理動議: f.results,
     議案: a ? { 名稱: a.title, 摘要: a.summary, 階段: a.stage, 框架: a.framework } : null,
     記者團回報的現場狀況: situation,
     危機: by('crisis').filter(c => ['active', 'paused'].includes(c.data.status)).map(c => ({
@@ -184,7 +186,7 @@ VIEWS.ai = () => {
 };
 SUBMIT.aiPrompt = async v => {
   situation = v.situation;
-  aiPrompt = buildPrompt();
+  aiPrompt = await buildPrompt();
   try { await navigator.clipboard.writeText(aiPrompt); toast('提示詞已複製'); } catch { toast('請手動全選複製'); }
 };
 SUBMIT.aiPaste = async v => {

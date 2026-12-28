@@ -1,16 +1,18 @@
--- 第三版升級：固定帳號、兩關審稿、稿件編號、公告、紙條、記者會、會務。
+-- 第三版升級：固定帳號（含共同主席）、兩關審稿、稿件編號、公告、紙條、記者會、會務、文件、主持台。
 -- 先執行過 schema.sql 與 upgrade.sql，再整份貼上執行。可重複執行。
 
 create table if not exists public.seats (
   id uuid primary key default gen_random_uuid(),
   room text not null references public.rooms(code) on delete cascade,
   name text not null check (char_length(name) between 1 and 40),
-  kind text not null default 'member' check (kind in ('member','press')),
+  kind text not null default 'member',
   code text not null,
   unique (room, code)
 );
 alter table public.seats add column if not exists no int;
 alter table public.seats add column if not exists login text;
+alter table public.seats drop constraint if exists seats_kind_check;
+alter table public.seats add constraint seats_kind_check check (kind in ('member','press','chair'));
 alter table public.seats enable row level security;
 revoke all on public.seats from anon, authenticated;
 
@@ -24,6 +26,11 @@ alter table public.items add constraint items_kind_check check (kind in
 create or replace function public.my_seat(r text) returns uuid
 language sql security definer set search_path = '' stable as
 $$ select seat_id from public.members where room = r and user_id = auth.uid() $$;
+
+-- 用主席密碼登入的主席；共同主席帳號不能管理帳號與密碼
+create or replace function public.is_main(r text) returns boolean
+language sql security definer set search_path = '' stable as
+$$ select exists(select 1 from public.members where room = r and user_id = auth.uid() and is_chair and seat_id is null) $$;
 
 -- 是不是自己的東西：固定帳號看席位（換裝置仍算），否則看裝置身分
 create or replace function public.is_own(r text, o uuid, s uuid) returns boolean
@@ -45,6 +52,7 @@ begin
   end if;
   c := r.key_hash = h;
   if not c then select * into s from public.seats where room = p_code and code = upper(trim(p_key)); end if;
+  c := c or coalesce(s.kind = 'chair', false);
   p := not c and (coalesce(r.press_hash = h, false) or coalesce(s.kind = 'press', false));
   if p_key <> '' and not c and not p and s.id is null then raise exception '帳號或密碼錯誤'; end if;
   if p_key = '' and exists (select 1 from public.seats where room = p_code) then
@@ -58,7 +66,7 @@ end $$;
 create or replace function public.set_press_key(p_code text, p_key text) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
-  if not public.is_chair(p_code) then raise exception '只有主席可以設定'; end if;
+  if not public.is_main(p_code) then raise exception '只有主席可以設定'; end if;
   if char_length(p_key) < 8 then raise exception '記者團密碼至少 8 字'; end if;
   update public.rooms set press_hash = encode(sha256(convert_to(p_code || ':' || p_key, 'UTF8')), 'hex') where code = p_code;
   update public.members set is_press = false where room = p_code and seat_id is null;
@@ -68,7 +76,7 @@ create or replace function public.add_seat(p_code text, p_name text, p_kind text
 language plpgsql security definer set search_path = '' as $$
 declare n int;
 begin
-  if not public.is_chair(p_code) then raise exception '只有主席可以管理帳號'; end if;
+  if not public.is_main(p_code) then raise exception '只有主席可以管理帳號'; end if;
   perform 1 from public.rooms where code = p_code for update; -- 避免兩次新增拿到同一個流水號
   select coalesce(max(no), 0) + 1 into n from public.seats where room = p_code;
   insert into public.seats (room, name, kind, code, no, login)
@@ -81,7 +89,7 @@ end $$;
 create or replace function public.remove_seat(p_code text, p_id uuid) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
-  if not public.is_chair(p_code) then raise exception '只有主席可以管理帳號'; end if;
+  if not public.is_main(p_code) then raise exception '只有主席可以管理帳號'; end if;
   delete from public.seats where room = p_code and id = p_id;
 end $$;
 
@@ -89,7 +97,7 @@ end $$;
 drop function if exists public.list_seats(text);
 create function public.list_seats(p_code text) returns table (id uuid, name text, kind text, code text, login text)
 language sql security definer set search_path = '' stable as
-$$ select s.id, s.name, s.kind, case when public.is_chair(p_code) then s.code end, case when public.is_chair(p_code) then s.login end
+$$ select s.id, s.name, s.kind, case when public.is_main(p_code) then s.code end, case when public.is_main(p_code) then s.login end
    from public.seats s where s.room = p_code and public.is_member(p_code) order by s.kind, s.name $$;
 
 -- 帳號和密碼都對，才回傳所屬房間
@@ -208,3 +216,79 @@ drop policy if exists add_files on public.files;
 create policy add_files on public.files for insert to authenticated with check (
   public.is_member(room) and exists (select 1 from public.items i where i.id = doc and i.room = files.room and i.kind = 'doc'
     and (public.is_staff(files.room) or (public.is_own(i.room, i.owner, i.seat) and i.data->>'status' = 'submitted'))));
+
+/* ---------- 主持台（點名、動議、表決、發言名單、計時、發言紀錄） ---------- */
+-- 刪除只把 data 清成 null，其他裝置才收得到通知；rev 在同一個房間內遞增，漏接時照 rev 補讀
+create table if not exists public.floor_docs (
+  room text not null references public.rooms(code) on delete cascade,
+  path text not null check (path ~ '^(committees/main(/.+)?|templates/[^/]+|rec/main/s/[^/]+)$' and char_length(path) <= 200),
+  data jsonb check (data is null or pg_column_size(data) < 200000),
+  rev bigint not null,
+  primary key (room, path)
+);
+create index if not exists floor_docs_rev on public.floor_docs (room, rev);
+alter table public.floor_docs enable row level security;
+revoke all on public.floor_docs from anon, authenticated;
+grant select on public.floor_docs to authenticated;
+
+-- 代表與記者團看得到議事狀態；發言紀錄（含主席筆記）和名單範本只有主席看得到
+drop policy if exists read_floor on public.floor_docs;
+create policy read_floor on public.floor_docs for select to authenticated using (
+  public.is_chair(room) or (public.is_member(room) and path like 'committees/%'));
+
+-- 物件逐層合併，空物件不動，其餘直接取代（與 floordb.js 的 merge 相同）
+create or replace function public.floor_merge(a jsonb, b jsonb) returns jsonb
+language plpgsql immutable set search_path = '' as $$
+declare k text; v jsonb; r jsonb := case when jsonb_typeof(a) = 'object' then a else '{}'::jsonb end;
+begin
+  for k, v in select * from jsonb_each(b) loop
+    if jsonb_typeof(v) = 'object' then
+      if v <> '{}'::jsonb then r := r || jsonb_build_object(k, public.floor_merge(r->k, v)); end if;
+    else
+      r := r || jsonb_build_object(k, v);
+    end if;
+  end loop;
+  return r;
+end $$;
+
+-- 主席寫入：p_ops = [{t: set|up|del, p: 路徑, d: 內容}]，整批一起成功或失敗
+create or replace function public.floor_write(p_room text, p_ops jsonb)
+returns table (path text, data jsonb, rev bigint)
+language plpgsql security definer set search_path = '' as $$
+#variable_conflict use_column
+declare o jsonb; n bigint; hit text[] := '{}';
+begin
+  if not public.is_chair(p_room) then raise exception '只有主席可以操作主持台' using errcode = '42501'; end if;
+  if jsonb_typeof(p_ops) <> 'array' or jsonb_array_length(p_ops) > 500 then raise exception '一次寫入太多筆'; end if;
+  perform pg_advisory_xact_lock(hashtextextended('floor:' || p_room, 0)); -- 同房間依序寫入，rev 才不會跳號
+  select coalesce(max(f.rev), 0) into n from public.floor_docs f where f.room = p_room;
+  for o in select * from jsonb_array_elements(p_ops) loop
+    n := n + 1;
+    if o->>'t' = 'set' then
+      insert into public.floor_docs as f (room, path, data, rev) values (p_room, o->>'p', o->'d', n)
+        on conflict (room, path) do update set data = excluded.data, rev = excluded.rev;
+    elsif o->>'t' = 'up' then
+      update public.floor_docs f set data = public.floor_merge(f.data, o->'d'), rev = n
+        where f.room = p_room and f.path = o->>'p' and f.data is not null;
+    elsif o->>'t' = 'del' then
+      update public.floor_docs f set data = null, rev = n where f.room = p_room and f.path = o->>'p';
+    else
+      raise exception '不支援的動作';
+    end if;
+    hit := hit || (o->>'p');
+  end loop;
+  return query select f.path, f.data, f.rev from public.floor_docs f where f.room = p_room and f.path = any(hit);
+end $$;
+
+-- 計時用的共同時鐘（毫秒）
+create or replace function public.floor_now() returns double precision
+language sql volatile set search_path = '' as $$ select extract(epoch from clock_timestamp()) * 1000 $$;
+
+revoke execute on function public.floor_write(text, jsonb), public.floor_now() from public, anon;
+grant execute on function public.floor_write(text, jsonb), public.floor_now() to authenticated;
+
+do $$ begin
+  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'floor_docs') then
+    alter publication supabase_realtime add table public.floor_docs;
+  end if;
+end $$;

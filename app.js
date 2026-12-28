@@ -40,7 +40,7 @@ const isPublished = p => (p.data.status || 'published') === 'published';
 const locked = p => isPublished(p) || p.data.status === 'chair_review';
 const mine = i => Store.chair || (Store.staff && i.data.status !== 'chair_review') || (Store.own(i) && !(i.kind === 'post' && locked(i)));
 // 固定帳號的代表可以直接用代表團身分發言
-const stations = () => [...(Store.seat ? [{ id: 'seat', data: { name: Store.seat.name, color: '#141a2e', type: '代表團', country: Store.seat.name, stance: '以代表團身分發表', real: '' } }] : []),
+const stations = () => [...(Store.seat && !Store.chair ? [{ id: 'seat', data: { name: Store.seat.name, color: '#141a2e', type: '代表團', country: Store.seat.name, stance: '以代表團身分發表', real: '' } }] : []),
   ...by('station').filter(i => Store.own(i))];
 
 function toast(msg) {
@@ -59,9 +59,10 @@ async function refresh(force) {
 const scrolled = {};
 const go = t => {
   const navTop = () => document.querySelector('nav').offsetTop, passed = scrollY >= navTop();
+  const fromFloor = tab === 'floor'; // 主持台那頁不捲動，回來時直接還原
   scrolled[tab] = scrollY;
   tab = t; render();
-  if (passed) scrollTo(0, Math.max(navTop(), scrolled[t] || 0));
+  if (passed || fromFloor) scrollTo(0, Math.max(passed ? navTop() : 0, scrolled[t] || 0));
 };
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 // 換分頁時內容滑進來：往右邊的分頁從右滑入，往左的從左滑入
@@ -71,15 +72,17 @@ function slide() {
   if (shownTab === tab) return;
   shownTab = tab;
   if (from < 0 || calm()) return;
-  $('#view').animate([{ opacity: 0, transform: `translateX(${to > from ? 70 : -70}px)` }, { opacity: 1, transform: 'none' }],
+  $(tab === 'floor' ? '#floor' : '#view').animate([{ opacity: 0, transform: `translateX(${to > from ? 70 : -70}px)` }, { opacity: 1, transform: 'none' }],
     { duration: 480, easing: 'cubic-bezier(.22,.7,.25,1)' });
 }
 
 const TABS = [['agenda', '議場'], ['feed', '新聞牆'], ['compose', '編輯台'], ['review', '審稿'], ['crisis', '危機與局勢'], ['ai', 'AI 推演'], ['announce', '公告'], ['notes', '紙條'], ['presscon', '記者會'], ['info', '會務'], ['stations', '我的新聞台'], ['media', '全球媒體庫']];
 function render() {
   document.body.classList.toggle('inside', !Store.online || !!Store.room);
+  document.body.classList.toggle('on-floor', tab === 'floor' && (!Store.online || !!Store.room));
+  floorFollow();
   $('#session').innerHTML = !Store.online ? '單機模式' : Store.room
-    ? `房間 ${esc(Store.room)}・${{ chair: '主席', press: '記者團', member: '代表' }[Store.role]}${Store.seat ? '・' + esc(Store.seat.name) : ''}<button data-act="leave">登出</button>` : '尚未登入';
+    ? `房間 ${esc(Store.room)}・${{ chair: Store.main ? '主席' : '共同主席', press: '記者團', member: '代表' }[Store.role]}${Store.seat ? '・' + esc(Store.seat.name) : ''}<button data-act="leave">登出</button>` : '尚未登入';
   if (Store.online && !Store.room) { $('#tabs').innerHTML = ''; return viewJoin(); }
   if (!Store.staff && ['solo', 'review', 'ai'].includes(tab)) tab = 'agenda';
   VIEWS[tab]();
@@ -87,7 +90,7 @@ function render() {
   slide();
 }
 function renderTabs() {
-  $('#tabs').innerHTML = TABS.filter(([k]) => k === 'accounts' ? Store.online && Store.chair : Store.staff || !['solo', 'review', 'ai'].includes(k))
+  $('#tabs').innerHTML = TABS.filter(([k]) => k === 'accounts' ? Store.online && Store.main : Store.staff || !['solo', 'review', 'ai'].includes(k))
     .map(([k, t]) => { const n = window.badge?.(k); return `<button class="${k === tab ? 'on' : ''}" data-tab="${k}">${t}${n ? `<span class="dot">${n}</span>` : ''}</button>`; }).join('');
 }
 
@@ -109,7 +112,7 @@ function viewAgenda() {
     <a href="https://news.google.com/search?q=${encodeURIComponent(d.keywords || d.title)}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant" target="_blank" rel="noopener">看現實中的相關新聞 ↗</a></p></div>`
     : '<div class="card">主席尚未設定議案。</div>';
   const control = !Store.chair ? '' : `<div>
-    ${Store.online ? `<form class="card" data-form="press"><h2>主席：記者團密碼</h2><label>至少 8 字，交給記者團登入用。重設後記者需重新加入<input name="key" type="password" required minlength="8"></label><button>設定</button></form>` : ''}
+    ${Store.online && Store.main ? `<form class="card" data-form="press"><h2>主席：記者團密碼</h2><label>至少 8 字，交給記者團登入用。重設後記者需重新加入<input name="key" type="password" required minlength="8"></label><button>設定</button></form>` : ''}
     ${a ? `<form class="card" data-form="stage"><h2>主席：推進程序</h2><label>目前階段<select name="stage">${opts(FRAMEWORKS[d.framework] || [], d.stage)}</select></label><button>更新階段</button></form>` : ''}
     <form class="card" data-form="agenda"><h2>主席：提出新議案</h2>
     <label>討論框架<select name="framework">${opts(Object.keys(FRAMEWORKS))}</select></label>
@@ -274,7 +277,7 @@ const ACTIONS = {
 };
 const SUBMIT = {
   async join(v) { await Store.join(v.code.trim(), v.key); },
-  async agenda(v) { await Store.add('agenda', { ...v, stage: FRAMEWORKS[v.framework][0] }); toast('議案已公布'); },
+  async agenda(v) { await Store.add('agenda', { ...v, stage: FRAMEWORKS[v.framework][0] }); await floorTopic(v.title); toast('議案已公布'); },
   async stage(v) { const a = agenda(); await Store.update(a.id, { ...a.data, stage: v.stage }); toast('階段已更新'); },
   async station(v) {
     const item = await Store.add('station', { ...v, real: preset?.real || '', domain: preset?.domain || '' });
