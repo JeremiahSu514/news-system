@@ -44,6 +44,8 @@
       return changed;
     },
     subscribe(cb) { addEventListener('storage', e => { if (e.key === KEY) cb(); }); },
+    async addFile(doc, f) { try { localStorage.setItem('newsroom.file.' + doc, JSON.stringify(f)); } catch { throw new Error('這台電腦的瀏覽器空間不足'); } },
+    async getFile(doc) { return JSON.parse(localStorage.getItem('newsroom.file.' + doc) || 'null'); },
     leave() {}
   };
 
@@ -66,11 +68,13 @@
       if (saved) { try { await this.join(saved.code, saved.key); } catch { this.leave(); } }
     },
     // 房間不存在時，第一個進入且填了主席密碼的人會建立房間
-    async join(code, key) {
+    async join(user, key) {
+      // 代表填帳號；主席填房間代碼
+      const code = (await sb.rpc('account_room', { p_user: user, p_pass: key || '' })).data || user;
       this.setRole(check(await sb.rpc('join_room', { p_code: code, p_key: key || '' })));
       this.seat = (await sb.rpc('who_am_i', { p_code: code })).data || null;
       this.room = code;
-      localStorage.setItem('newsroom.room', JSON.stringify({ code, key }));
+      localStorage.setItem('newsroom.room', JSON.stringify({ code: user, key }));
     },
     setRole(r) { this.role = r; this.chair = r === 'chair'; this.staff = r !== 'member'; },
     leave() { this.room = null; this.seat = null; this.setRole('member'); localStorage.removeItem('newsroom.room'); },
@@ -97,6 +101,8 @@
     async remove(id) {
       if (!check(await sb.from('items').delete().eq('id', id).select()).length) throw new Error('沒有刪除權限');
     },
+    async addFile(doc, f) { check(await sb.from('files').insert({ room: this.room, doc, name: f.name, type: f.type, data: f.data })); },
+    async getFile(doc) { return check(await sb.from('files').select('name,type,data').eq('doc', doc).maybeSingle()); },
     subscribe(cb) {
       sb.channel('items').on('postgres_changes', { event: '*', schema: 'public', table: 'items' }, cb).subscribe();
       setInterval(cb, 15000); // 即時連線中斷時的保險

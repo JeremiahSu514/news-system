@@ -19,6 +19,7 @@ function deskPrompt() {
   const state = {
     議案: a ? { 名稱: a.title, 摘要: a.summary, 階段: a.stage, 框架: a.framework } : null,
     本輪現場狀況: desk.notes,
+    各國立場文件: by('doc').filter(x => x.data.type === '立場文件' && x.data.status === 'approved').map(x => ({ 國家: x.data.country, 摘要: clip(x.data.text || x.data.title, 600) })),
     國家清單: countryList(),
     目前各國立場: stanceItems().map(s => ({ 國家: s.data.country, 立場: s.data.stance, 底線與下一步: s.data.next })),
     進行中危機: by('crisis').filter(c => c.data.status === 'active').map(c => ({

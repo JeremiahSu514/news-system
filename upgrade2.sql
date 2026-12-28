@@ -9,6 +9,8 @@ create table if not exists public.seats (
   code text not null,
   unique (room, code)
 );
+alter table public.seats add column if not exists no int;
+alter table public.seats add column if not exists login text;
 alter table public.seats enable row level security;
 revoke all on public.seats from anon, authenticated;
 
@@ -17,7 +19,7 @@ alter table public.items add column if not exists seat uuid;
 alter table public.rooms add column if not exists post_seq int not null default 0;
 alter table public.items drop constraint if exists items_kind_check;
 alter table public.items add constraint items_kind_check check (kind in
-  ('station','post','reply','agenda','crisis','secret','response','event','announce','note','presscon','speech','info'));
+  ('station','post','reply','agenda','crisis','secret','response','event','announce','note','presscon','speech','info','floor','doc'));
 
 create or replace function public.my_seat(r text) returns uuid
 language sql security definer set search_path = '' stable as
@@ -36,15 +38,17 @@ begin
   h := encode(sha256(convert_to(p_code || ':' || p_key, 'UTF8')), 'hex');
   select * into r from public.rooms where code = p_code;
   if not found then
+    -- 打錯密碼的帳號不可以被當成新房間
+    if exists (select 1 from public.seats where login = upper(trim(p_code))) then raise exception '帳號或密碼錯誤'; end if;
     if char_length(p_key) < 8 then raise exception '房間不存在；要建立請輸入至少 8 字的主席密碼'; end if;
     insert into public.rooms (code, key_hash) values (p_code, h) returning * into r;
   end if;
   c := r.key_hash = h;
   if not c then select * into s from public.seats where room = p_code and code = upper(trim(p_key)); end if;
   p := not c and (coalesce(r.press_hash = h, false) or coalesce(s.kind = 'press', false));
-  if p_key <> '' and not c and not p and s.id is null then raise exception '密碼或代表碼錯誤'; end if;
+  if p_key <> '' and not c and not p and s.id is null then raise exception '帳號或密碼錯誤'; end if;
   if p_key = '' and exists (select 1 from public.seats where room = p_code) then
-    raise exception '本房間使用固定帳號，請輸入代表碼';
+    raise exception '本房間使用固定帳號，請輸入帳號與密碼';
   end if;
   insert into public.members (room, user_id, is_chair, is_press, seat_id) values (p_code, auth.uid(), c, p, s.id)
     on conflict (room, user_id) do update set is_chair = excluded.is_chair, is_press = excluded.is_press, seat_id = excluded.seat_id;
@@ -62,10 +66,14 @@ end $$;
 
 create or replace function public.add_seat(p_code text, p_name text, p_kind text) returns void
 language plpgsql security definer set search_path = '' as $$
+declare n int;
 begin
   if not public.is_chair(p_code) then raise exception '只有主席可以管理帳號'; end if;
-  insert into public.seats (room, name, kind, code)
-    values (p_code, trim(p_name), p_kind, upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8)));
+  perform 1 from public.rooms where code = p_code for update; -- 避免兩次新增拿到同一個流水號
+  select coalesce(max(no), 0) + 1 into n from public.seats where room = p_code;
+  insert into public.seats (room, name, kind, code, no, login)
+    values (p_code, trim(p_name), p_kind, upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8)),
+      n, upper(p_code) || '-' || case when n < 10 then '0' else '' end || n);
   -- 一旦使用固定帳號，先前免代表碼加入的人要重新登入
   delete from public.members where room = p_code and not is_chair and not is_press and seat_id is null;
 end $$;
@@ -77,11 +85,17 @@ begin
   delete from public.seats where room = p_code and id = p_id;
 end $$;
 
--- 代表碼只回給主席
-create or replace function public.list_seats(p_code text) returns table (id uuid, name text, kind text, code text)
+-- 帳號與密碼只回給主席
+drop function if exists public.list_seats(text);
+create function public.list_seats(p_code text) returns table (id uuid, name text, kind text, code text, login text)
 language sql security definer set search_path = '' stable as
-$$ select s.id, s.name, s.kind, case when public.is_chair(p_code) then s.code end
+$$ select s.id, s.name, s.kind, case when public.is_chair(p_code) then s.code end, case when public.is_chair(p_code) then s.login end
    from public.seats s where s.room = p_code and public.is_member(p_code) order by s.kind, s.name $$;
+
+-- 帳號和密碼都對，才回傳所屬房間
+create or replace function public.account_room(p_user text, p_pass text) returns text
+language sql security definer set search_path = '' stable as
+$$ select room from public.seats where login = upper(trim(p_user)) and code = upper(trim(p_pass)) $$;
 
 create or replace function public.who_am_i(p_code text) returns jsonb
 language sql security definer set search_path = '' stable as
@@ -127,7 +141,8 @@ drop policy if exists delete_items on public.items;
 create policy read_items on public.items for select to authenticated using (
   public.is_member(room) and (
     public.is_staff(room) or public.is_own(room, owner, seat)
-    or kind in ('station','reply','agenda','crisis','event','announce','presscon','speech','info')
+    or kind in ('station','reply','agenda','crisis','event','announce','presscon','speech','info','floor')
+    or (kind = 'doc' and data->>'status' = 'approved')
     or (kind = 'post' and coalesce(data->>'status', 'published') = 'published')
     or (kind = 'note' and data->>'to' = public.my_seat(room)::text)));
 
@@ -138,7 +153,8 @@ create policy add_items on public.items for insert to authenticated with check (
     or kind in ('station','reply','response')
     or (kind = 'post' and coalesce(data->>'status', '') in ('draft','submitted'))
     or (kind = 'note' and data->>'reply' is null)
-    or (kind = 'speech' and coalesce(data->>'status', '') = 'pending')));
+    or (kind = 'speech' and coalesce(data->>'status', '') = 'pending')
+    or (kind = 'doc' and coalesce(data->>'status', '') = 'submitted' and coalesce(data->>'type', '') in ('立場文件','工作文件','決議草案','修正案'))));
 
 create policy edit_items on public.items for update to authenticated
   using (
@@ -146,12 +162,15 @@ create policy edit_items on public.items for update to authenticated
     or (public.is_staff(room) and kind not in ('agenda','info')
         and not (kind = 'post' and coalesce(data->>'status', '') = 'chair_review'))
     or (public.is_own(room, owner, seat) and kind = 'post'
-        and coalesce(data->>'status', 'published') not in ('published','chair_review')))
+        and coalesce(data->>'status', 'published') not in ('published','chair_review'))
+    or (public.is_own(room, owner, seat) and kind = 'doc' and coalesce(data->>'status', '') <> 'approved'))
   with check (
     public.is_chair(room)
     or (public.is_staff(room) and kind not in ('agenda','info'))
     or (public.is_own(room, owner, seat) and kind = 'post'
-        and coalesce(data->>'status', '') in ('draft','submitted')));
+        and coalesce(data->>'status', '') in ('draft','submitted'))
+    or (public.is_own(room, owner, seat) and kind = 'doc' and coalesce(data->>'status', '') = 'submitted'
+        and coalesce(data->>'type', '') in ('立場文件','工作文件','決議草案','修正案')));
 
 create policy delete_items on public.items for delete to authenticated using (
   public.is_chair(room)
@@ -160,9 +179,32 @@ create policy delete_items on public.items for delete to authenticated using (
   or (public.is_own(room, owner, seat) and (
         kind in ('station','reply')
         or (kind = 'post' and coalesce(data->>'status', 'published') not in ('published','chair_review'))
-        or (kind = 'speech' and data->>'status' = 'pending'))));
+        or (kind = 'speech' and data->>'status' = 'pending')
+        or (kind = 'doc' and coalesce(data->>'status', '') <> 'approved'))));
 
 revoke execute on function public.join_room(text, text), public.set_press_key(text, text), public.add_seat(text, text, text),
-  public.remove_seat(text, uuid), public.list_seats(text), public.who_am_i(text) from public, anon;
+  public.remove_seat(text, uuid), public.list_seats(text), public.who_am_i(text), public.account_room(text, text) from public, anon;
 grant execute on function public.join_room(text, text), public.set_press_key(text, text), public.add_seat(text, text, text),
-  public.remove_seat(text, uuid), public.list_seats(text), public.who_am_i(text) to authenticated;
+  public.remove_seat(text, uuid), public.list_seats(text), public.who_am_i(text), public.account_room(text, text) to authenticated;
+
+-- 文件附檔另放一張表（items 每筆上限 60 KB），刪文件時一起刪
+create table if not exists public.files (
+  doc uuid primary key references public.items(id) on delete cascade,
+  room text not null references public.rooms(code) on delete cascade,
+  name text not null check (char_length(name) <= 120),
+  type text not null default '',
+  data text not null check (octet_length(data) < 2900000)
+);
+alter table public.files enable row level security;
+revoke all on public.files from anon, authenticated;
+grant select, insert on public.files to authenticated;
+
+-- 看得到文件本體才看得到附檔
+drop policy if exists read_files on public.files;
+create policy read_files on public.files for select to authenticated using (
+  public.is_member(room) and exists (select 1 from public.items i where i.id = doc and i.room = files.room));
+-- 只能替自己剛交、尚未公開的文件附檔；主席與記者團不受限
+drop policy if exists add_files on public.files;
+create policy add_files on public.files for insert to authenticated with check (
+  public.is_member(room) and exists (select 1 from public.items i where i.id = doc and i.room = files.room and i.kind = 'doc'
+    and (public.is_staff(files.room) or (public.is_own(i.room, i.owner, i.seat) and i.data->>'status' = 'submitted'))));

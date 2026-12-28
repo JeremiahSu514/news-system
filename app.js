@@ -56,7 +56,13 @@ async function refresh(force) {
       [...document.querySelectorAll('#view form [name]')].some(el => el.type === 'checkbox' ? el.checked !== el.defaultChecked : el.tagName !== 'SELECT' && el.type !== 'color' && el.value !== el.defaultValue))) return;
   render();
 }
-const go = t => { tab = t; render(); scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' }); };
+const scrolled = {};
+const go = t => {
+  const navTop = () => document.querySelector('nav').offsetTop, passed = scrollY >= navTop();
+  scrolled[tab] = scrollY;
+  tab = t; render();
+  if (passed) scrollTo(0, Math.max(navTop(), scrolled[t] || 0));
+};
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 // 換分頁時內容滑進來：往右邊的分頁從右滑入，往左的從左滑入
 let shownTab = null;
@@ -71,8 +77,9 @@ function slide() {
 
 const TABS = [['agenda', '議場'], ['feed', '新聞牆'], ['compose', '編輯台'], ['review', '審稿'], ['crisis', '危機與局勢'], ['ai', 'AI 推演'], ['announce', '公告'], ['notes', '紙條'], ['presscon', '記者會'], ['info', '會務'], ['stations', '我的新聞台'], ['media', '全球媒體庫']];
 function render() {
+  document.body.classList.toggle('inside', !Store.online || !!Store.room);
   $('#session').innerHTML = !Store.online ? '單機模式' : Store.room
-    ? `房間 ${esc(Store.room)}・${{ chair: '主席', press: '記者團', member: '代表' }[Store.role]}${Store.seat ? '・' + esc(Store.seat.name) : ''}<button data-act="leave">離開</button>` : '尚未加入房間';
+    ? `房間 ${esc(Store.room)}・${{ chair: '主席', press: '記者團', member: '代表' }[Store.role]}${Store.seat ? '・' + esc(Store.seat.name) : ''}<button data-act="leave">登出</button>` : '尚未登入';
   if (Store.online && !Store.room) { $('#tabs').innerHTML = ''; return viewJoin(); }
   if (!Store.staff && ['solo', 'review', 'ai'].includes(tab)) tab = 'agenda';
   VIEWS[tab]();
@@ -80,14 +87,14 @@ function render() {
   slide();
 }
 function renderTabs() {
-  $('#tabs').innerHTML = TABS.filter(([k]) => Store.staff || !['solo', 'review', 'ai'].includes(k))
+  $('#tabs').innerHTML = TABS.filter(([k]) => k === 'accounts' ? Store.online && Store.chair : Store.staff || !['solo', 'review', 'ai'].includes(k))
     .map(([k, t]) => { const n = window.badge?.(k); return `<button class="${k === tab ? 'on' : ''}" data-tab="${k}">${t}${n ? `<span class="dot">${n}</span>` : ''}</button>`; }).join('');
 }
 
 function viewJoin() {
-  $('#view').innerHTML = `<form class="card" data-form="join" style="max-width:420px;margin:auto"><h2>加入會議房間</h2>
-  <label>房間代碼<input name="code" required minlength="4" maxlength="40"></label>
-  <label>代碼或密碼<input name="key" type="password"></label>
+  $('#view').innerHTML = `<form class="card" data-form="join" style="max-width:420px;margin:auto"><h2>登入</h2>
+  <label>帳號<input name="code" required minlength="4" maxlength="44" autocomplete="username" autocapitalize="none"></label>
+  <label>密碼<input name="key" type="password" autocomplete="current-password"></label>
   <button class="primary">進入</button></form>`;
 }
 
