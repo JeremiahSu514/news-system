@@ -326,6 +326,11 @@ body.gated #vAtt,body.gated #vCom,body.gated #vMot,body.gated #vSpk,body.gated #
 .rcsum .ok{color:var(--ok)}.rcsum .bad{color:var(--bad)}
 .rcl{display:grid;gap:6px}
 .rcr{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);scroll-margin:120px}
+.rcg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.rcg[hidden]{display:none}
+.rcg button{min-height:52px;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;white-space:normal;background:var(--bg);color:inherit;border:1px solid var(--line);font-weight:600}
+.rcg button:hover{border-color:var(--acc)}
+.rcg small{color:var(--mut);font-weight:400;white-space:nowrap}
 .rcr .k{color:var(--mut);font-size:14px;text-align:right}
 .rcr .nm{font-size:17px;font-weight:600;overflow-wrap:anywhere}
 .rcr .nm small{font-weight:400;color:var(--mut);font-size:13px;margin-left:6px}
@@ -606,7 +611,7 @@ body.pjdoc #pjMain{flex:none}
       <div class="sh"><h2>點名</h2><span class="n" id="rcProg"></span><div class="sp"><button type="button" class="ghost" id="rcAdd">加入代表</button><button type="button" id="rcStart">開始點名</button><button type="button" class="danger" id="rcEnd" hidden>結束點名</button></div></div>
             <div class="rcsum" id="rcSum"></div>
       <div class="rcl" id="rcList"></div>
-      <div class="empty" id="rcEmpty" hidden>無代表</div>
+      <div class="rcg" id="rcEmpty" hidden></div>
     </section>
   </main>
 </div>
@@ -727,10 +732,10 @@ body.pjdoc #pjMain{flex:none}
   <button type="button" id="pClose">關閉</button>
 </div></div>
 
-<script src="config.js"></script>
-<script src="store.js"></script>
-<script src="floordb.js"></script>
-<script src="docview.js"></script>
+<script src="config.js?v=20261228-3"></script>
+<script src="store.js?v=20261228-3"></script>
+<script src="floordb.js?v=20261228-3"></script>
+<script src="docview.js?v=20261228-3"></script>
 <script>
 {
 const UN = "阿富汗,阿爾巴尼亞,阿爾及利亞,安道爾,安哥拉,安地卡及巴布達,阿根廷,亞美尼亞,澳洲,奧地利,亞塞拜然,巴哈馬,巴林,孟加拉,巴貝多,白俄羅斯,比利時,貝里斯,貝南,不丹,玻利維亞,波士尼亞與赫塞哥維納,波札那,巴西,汶萊,保加利亞,布吉納法索,蒲隆地,維德角,柬埔寨,喀麥隆,加拿大,中非共和國,查德,智利,中國,哥倫比亞,葛摩,剛果共和國,哥斯大黎加,象牙海岸,克羅埃西亞,古巴,賽普勒斯,捷克,北韓,剛果民主共和國,丹麥,吉布地,多米尼克,多明尼加,厄瓜多,埃及,薩爾瓦多,赤道幾內亞,厄利垂亞,愛沙尼亞,史瓦帝尼,衣索比亞,斐濟,芬蘭,法國,加彭,甘比亞,喬治亞,德國,迦納,希臘,格瑞那達,瓜地馬拉,幾內亞,幾內亞比索,蓋亞那,海地,宏都拉斯,匈牙利,冰島,印度,印尼,伊朗,伊拉克,愛爾蘭,以色列,義大利,牙買加,日本,約旦,哈薩克,肯亞,吉里巴斯,科威特,吉爾吉斯,寮國,拉脫維亞,黎巴嫩,賴索托,賴比瑞亞,利比亞,列支敦斯登,立陶宛,盧森堡,馬達加斯加,馬拉威,馬來西亞,馬爾地夫,馬利,馬爾他,馬紹爾群島,茅利塔尼亞,模里西斯,墨西哥,密克羅尼西亞,摩納哥,蒙古,蒙特內哥羅,摩洛哥,莫三比克,緬甸,納米比亞,諾魯,尼泊爾,荷蘭,紐西蘭,尼加拉瓜,尼日,奈及利亞,北馬其頓,挪威,阿曼,巴基斯坦,帛琉,巴拿馬,巴布亞紐幾內亞,巴拉圭,秘魯,菲律賓,波蘭,葡萄牙,卡達,南韓,摩爾多瓦,羅馬尼亞,俄羅斯,盧安達,聖克里斯多福及尼維斯,聖露西亞,聖文森及格瑞那丁,薩摩亞,聖馬利諾,聖多美普林西比,沙烏地阿拉伯,塞內加爾,塞爾維亞,塞席爾,獅子山,新加坡,斯洛伐克,斯洛維尼亞,索羅門群島,索馬利亞,南非,南蘇丹,西班牙,斯里蘭卡,蘇丹,蘇利南,瑞典,瑞士,敘利亞,塔吉克,泰國,東帝汶,多哥,東加,千里達及托巴哥,突尼西亞,土耳其,土庫曼,吐瓦魯,烏干達,烏克蘭,阿拉伯聯合大公國,英國,坦尚尼亞,美國,烏拉圭,烏茲別克,萬那杜,委內瑞拉,越南,葉門,尚比亞,辛巴威".split(",");
@@ -1074,6 +1079,8 @@ $("bAdd").onclick = ()=>{
 };
 $("tplList").addEventListener("click", e=>{ const b=e.target.closest("[data-td]"); if(b && armB(b)) W(()=>db.doc("templates/"+b.dataset.td).delete()); });
 function renderTpl(){ if(PK && PK.chips) pkBuild(); }
+const newMember = ([name,r])=>({p:`committees/${cid}/members/${rid()}`, d:{name,rank:r||"std",present:true,voting:VOTES(r),t:Date.now()}});
+const addNames = list => Wm(list.map(newMember));
 $("pkOpen").onclick = ()=>{
   if(!cid) return;
   const have = [...members.values()].map(m=>m.name), known = new Set([...UN,...EXTRA]);
@@ -1081,7 +1088,7 @@ $("pkOpen").onclick = ()=>{
     secs:[...REG.map(([t,l])=>[t,[...l]]), ["其他",[...have.filter(n=>!known.has(n)),...EXTRA]]],
     done:(sel, gone)=>{
       const now = new Set([...members.values()].map(m=>m.name)), g = new Set(gone);
-      Wm([...[...sel].filter(([n])=>!now.has(n)).map(([n,r])=>({p:`committees/${cid}/members/${rid()}`, d:{name:n,rank:r||"std",present:true,voting:VOTES(r),t:Date.now()}})),
+      Wm([...[...sel].filter(([n])=>!now.has(n)).map(newMember),
         ...[...members.values()].filter(m=>g.has(m.name)).map(m=>({p:`committees/${cid}/members/${m.id}`, del:true}))]);
     }});
 };
@@ -1949,6 +1956,7 @@ function renderAtt(){
   $("atSub").textContent = [com&&com.topic, c.T?`出席 ${c.P} / ${c.T}`:"", duWho(D_ATT)].filter(Boolean).join("　");
   $("rcStart").hidden = on || !list.length; $("rcEnd").hidden = !on; $("rcAdd").hidden = on; $("rcAdd").classList.toggle("ghost", list.length>0);
   $("rcEmpty").hidden = list.length>0;
+  if(!list.length) setHtml($("rcEmpty"), can(D_ATT) && !ro ? allTpl().map(t=>`<button type="button" data-t="${esc(t.id)}">${esc((t.name||"").replace(/（\d+）$/,""))}<small>${t.list.length}</small></button>`).join("") : "無代表");
   const marked = on ? list.filter(m=>rcOf(m)).length : 0;
   $("rcProg").textContent = on ? `已點 ${marked} / ${list.length}` : "";
   const pv = list.filter(m=>m.present&&m.pv).length;
@@ -1985,6 +1993,11 @@ $("rcList").addEventListener("click", e=>{
   const b = e.target.closest("[data-rc]"); if(!b) return;
   rcMark(b.closest(".rcr").dataset.m, b.dataset.rc);
 });
+$("rcEmpty").onclick = e=>{
+  const b = e.target.closest("[data-t]"), t = b && allTpl().find(t=>t.id===b.dataset.t); if(!t || members.size || !can(D_ATT)) return;
+  const v = new Set(t.veto||[]), o = new Set(t.obs||[]);
+  addNames(t.list.map(n=>[n, v.has(n)?"veto":o.has(n)?"obs":"std"]));
+};
 $("rcAdd").onclick = ()=>$("pkOpen").click();
 $("rcStart").onclick = ()=>{
   if(!cid || !members.size){ toast("無代表"); return }
@@ -2495,12 +2508,11 @@ async function verCheck(){
   }catch(e){}
 }
 // projector: at once; chairs: only when nothing is being typed, voted on or chosen
-function verApply(){
-  if(!verNew) return;
-  if(view==="p"){ location.reload(); return }
+function isIdle(){
   const a = document.activeElement, busy = pendingW || !$("pk").hidden || $("moBy").value || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || [...motions.values()].some(m=>m.status==="voting");
-  if(!busy && Date.now()-lastAct_ > 15000) location.reload();
+  return !busy && Date.now()-lastAct_ > 15000;
 }
+function verApply(){ if(verNew && (view==="p" || isIdle())) location.reload(); }
 setInterval(verCheck, 60000); setInterval(verApply, 3000); setTimeout(verCheck, 5000);
 document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") verCheck(); });
 }

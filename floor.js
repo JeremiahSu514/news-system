@@ -107,11 +107,13 @@ function floorFollow() {
   const room = !Store.online || Store.room ? `${Store.room}|${Store.role}|${Store.seat?.id || ''}` : null;
   if (room === floorRoom) return;
   floorRoom = room;
-  floorBox.innerHTML = room ? '<div class="floor-head"></div><iframe title="主持台" src="chair.html" allow="fullscreen; clipboard-write; window-management"></iframe>' : '';
+  floorBox.innerHTML = room ? '<div class="floor-head"></div><iframe title="主持台" src="chair.html?v=' + VERSION + '" allow="fullscreen; clipboard-write; window-management"></iframe>' : '';
 }
 // 主持台直接用這裡已經讀到的文件、危機和新聞，不必再讀一次
 window.sharedItems = () => items;
 const floorNotify = () => { try { floorBox.querySelector('iframe')?.contentWindow.onSharedItems?.(); } catch { /* 直接開檔案時框架互相讀不到，主持台會自己讀 */ } };
+
+const floorIdle = () => { try { return floorBox.querySelector('iframe').contentWindow.isIdle(); } catch { return true; } };
 
 // 給協作台和 AI 推演用的議事現況
 // 用到時才讀一次，平常的同步由主持台自己負責
@@ -129,6 +131,14 @@ async function floorState() {
     results: motions.filter(m => ['passed', 'failed'].includes(m.status)).sort((a, b) => (a.at || 0) - (b.at || 0)).slice(-10)
       .map(m => ({ 動議: MOTION_NAMES[m.type] || '自訂動議', 提案: m.by || '', 內容: m.topic || '', 結果: m.status === 'passed' ? '通過' : '未通過', 票數: m.cons ? '共識決' : m.res ? `同意 ${m.res.y || 0}、反對 ${m.res.n || 0}、棄權 ${m.res.a || 0}` : '' }))
   };
+}
+// 新發的代表帳號自動進代表名單，點名時不用再加一次
+async function floorAdd(names) {
+  await withFloor(async db => {
+    const have = new Set((await db.collection('committees/main/members').get()).docs.map(d => d.data().name));
+    const add = [...new Set(names)].filter(n => !have.has(n));
+    if (add.length) await db.multi(add.map(name => ({ p: 'committees/main/members/' + crypto.randomUUID(), d: { name, rank: 'std', present: true, voting: true, t: Date.now() } })));
+  });
 }
 // 公布議案時，主持台的議題一起更新
 async function floorTopic(topic) {

@@ -363,3 +363,18 @@ document.addEventListener('change', e => {
     }
   }
 });
+
+// 網站更新後，開著的頁面自動換成新版；正在填寫時先不動。改版時把 index.html 與 chair.html 裡的 ?v= 一起換掉
+const VERSION = new URL(document.querySelector('script[src^="app.js"]').src).searchParams.get('v') || '';
+async function checkVersion() {
+  if (!Store.online || !VERSION || document.visibilityState !== 'visible') return;
+  try {
+    const live = (await (await fetch('index.html', { cache: 'no-store' })).text()).match(/app\.js\?v=([\w-]+)/)?.[1];
+    if (!live || live === VERSION || sessionStorage.getItem('newsroom.ver') === live) return;
+    if (tab === 'floor' ? !floorIdle() : [...document.querySelectorAll('#view input,#view textarea')].some(el => el.type === 'checkbox' ? el.checked !== el.defaultChecked : el.value !== el.defaultValue)) return;
+    sessionStorage.setItem('newsroom.ver', live); // 同一版只換一次，避免一直重新整理
+    location.reload();
+  } catch { /* 斷線時下次再試 */ }
+}
+setInterval(checkVersion, 60000);
+document.addEventListener('visibilitychange', checkVersion);

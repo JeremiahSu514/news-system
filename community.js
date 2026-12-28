@@ -129,6 +129,7 @@ VIEWS.accounts = () => {
 SUBMIT.seat = async (v, form) => {
   const names = v.names.split(/[,，、\n\t]/).map(x => x.trim()).filter(Boolean);
   for (const n of names) await Store.addSeat(n.slice(0, 40), v.kind);
+  if (v.kind === 'member') await floorAdd(names.map(n => n.slice(0, 40).trim())).catch(() => {});
   seats = await Store.listSeats();
   form.reset();
   toast(`已新增 ${names.length} 個帳號`);
