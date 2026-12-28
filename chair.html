@@ -603,7 +603,7 @@ body.pjdoc #pjMain{flex:none}
   <div class="ctop slim"><div class="in"><h1 id="atTitle">點名</h1><p id="atSub"></p></div></div>
   <main>
     <section>
-      <div class="sh"><h2>點名</h2><span class="n" id="rcProg"></span><div class="sp"><button type="button" id="rcStart">開始點名</button><button type="button" class="danger" id="rcEnd" hidden>結束點名</button></div></div>
+      <div class="sh"><h2>點名</h2><span class="n" id="rcProg"></span><div class="sp"><button type="button" class="ghost" id="rcAdd">加入代表</button><button type="button" id="rcStart">開始點名</button><button type="button" class="danger" id="rcEnd" hidden>結束點名</button></div></div>
             <div class="rcsum" id="rcSum"></div>
       <div class="rcl" id="rcList"></div>
       <div class="empty" id="rcEmpty" hidden>無代表</div>
@@ -1107,7 +1107,7 @@ const [D_HOST,D_ATT,D_TIME,D_MOT,D_REC] = DUTIES;
 const free = () => isOwnerV;
 function can(...ds){ if(ro) return false; if(!cid || free()) return true; const m = mineEntry(); return !!m && (m.duties||[]).some(d=>ds.includes(d)); }
 const GATE = [ // duties, controls to hide, areas to show without editing
-  [[D_ATT], '#rcStart,#rcEnd,#pkOpen,#allIn,#allOut,#clearAll', '#rcList,#mBody'],
+  [[D_ATT], '#rcStart,#rcEnd,#rcAdd,#pkOpen,#allIn,#allOut,#clearAll', '#rcList,#mBody'],
   [[D_TIME], '#spk [data-act="go"],#spk [data-act="rs"]', ''],
   [[D_TIME,D_HOST], '#undo,#reply,#spk [data-act="next"],#spk [data-act="yld"],#spk .yld,#spk [data-act="end"],#spk [data-x="ph"],#spk [data-act="ph-qa"]', '#spk [data-x="spk"]'],
   [[D_HOST], '#spk [data-x="add"],#spk [data-x="ask"],#spk [data-x="pick"],#spk [data-x="chips"],#spk ol.q button,#spk [data-x="last"] button', '#fName,#fTopic,#fConf,#thBody'],
@@ -1947,7 +1947,7 @@ function renderAtt(){
   const list = sorted(), on = rcOn(), cur = rcCur(), c = counts(), q = quorum();
   $("atTitle").textContent = (com&&com.name) || "委員會";
   $("atSub").textContent = [com&&com.topic, c.T?`出席 ${c.P} / ${c.T}`:"", duWho(D_ATT)].filter(Boolean).join("　");
-  $("rcStart").hidden = on; $("rcEnd").hidden = !on;
+  $("rcStart").hidden = on || !list.length; $("rcEnd").hidden = !on; $("rcAdd").hidden = on; $("rcAdd").classList.toggle("ghost", list.length>0);
   $("rcEmpty").hidden = list.length>0;
   const marked = on ? list.filter(m=>rcOf(m)).length : 0;
   $("rcProg").textContent = on ? `已點 ${marked} / ${list.length}` : "";
@@ -1985,6 +1985,7 @@ $("rcList").addEventListener("click", e=>{
   const b = e.target.closest("[data-rc]"); if(!b) return;
   rcMark(b.closest(".rcr").dataset.m, b.dataset.rc);
 });
+$("rcAdd").onclick = ()=>$("pkOpen").click();
 $("rcStart").onclick = ()=>{
   if(!cid || !members.size){ toast("無代表"); return }
   const old = (com.rc && com.rc.m) || {};
