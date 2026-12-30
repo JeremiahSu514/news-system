@@ -1,6 +1,6 @@
 // 文件中心，以及放主持台（chair.html）的框架。在 community.js 之前載入。
 TABS.push(['floor', '主持台'], ['docs', '文件']);
-const ORDER = ['floor', 'docs', 'solo', 'feed', 'crisis', 'notes', 'announce', 'review', 'compose', 'presscon', 'ai', 'agenda', 'info', 'stations', 'media', 'accounts'];
+const ORDER = ['floor', 'action', 'feed', 'docs', 'ai', 'agenda', 'accounts'];
 TABS.sort((a, b) => ORDER.indexOf(a[0]) - ORDER.indexOf(b[0]));
 tab = 'floor';
 
@@ -20,7 +20,7 @@ VIEWS.docs = () => {
   const open = all.find(x => x.id === openDoc);
   const card = x => {
     const d = x.data, own = Store.own(x) && d.status !== 'approved';
-    return `<article class="card"><div class="row"><span class="tag">${esc(d.type)}</span>${d.no ? `<b>${esc(d.no)}</b>` : ''}<span class="tag">${DOC_STATUS[d.status]}</span><span class="mute">${esc(d.country)}　${esc(time(x.created_at))}</span></div>
+    return `<article class="card"><div class="row"><span class="tag">${esc(d.type)}</span>${d.no ? `<b>${esc(d.no)}</b>` : ''}<span class="tag">${DOC_STATUS[d.status]}</span><span class="mute">${esc(d.country)}　${esc(clock(x.created_at))}</span></div>
       <h3>${esc(d.title)}</h3>${d.reason && d.status === 'returned' ? `<div class="disclaimer">退回理由：${esc(d.reason)}</div>` : ''}
       <div class="row"><button class="primary" data-act="openDoc" data-id="${esc(x.id)}">${openDoc === x.id ? '收合' : '閱讀'}</button>
       ${Store.staff && d.status === 'approved' ? (showItem()?.data.show === x.id ? '<button data-act="hideDoc">收起投影</button>' : `<button data-act="showDoc" data-id="${esc(x.id)}">投影</button>`) : ''}
@@ -84,20 +84,20 @@ document.querySelector('nav').after(floorBox);
 const barHeight = new ResizeObserver(() => floorBox.style.setProperty('--top', document.querySelector('header').offsetHeight + document.querySelector('nav').offsetHeight + 'px'));
 barHeight.observe(document.querySelector('header')); barHeight.observe(document.querySelector('nav'));
 let floorRoom = null;
-// 投影中的文件：主席和記者團都能改，另外存一筆，不和議事資料混在一起
+// 投影中的文件或新聞：主席和新聞團都能改，另外存一筆，不和議事資料混在一起
 const showItem = () => by('floor').at(-1);
 async function setShow(id) {
   const old = showItem();
   if (old) await Store.update(old.id, { show: id }); else await Store.add('floor', { show: id });
 }
 ACTIONS.showDoc = async el => { await setShow(el.dataset.id); toast('已放到投影畫面'); };
-ACTIONS.hideDoc = async () => { await setShow(''); toast('已收起文件'); };
+ACTIONS.hideDoc = async () => { await setShow(''); toast('已收起投影'); };
 ACTIONS.openScreen = async () => { if (!window.open('chair.html#p-main', 'mun-proj-main', 'popup,width=1280,height=720')) throw new Error('瀏覽器擋掉了新視窗，請允許彈出視窗'); };
 
 VIEWS.floor = () => {
   $('#view').innerHTML = '';
   const shown = find(showItem()?.data.show);
-  const bar = Store.staff && shown ? `<div class="floor-bar">投影中：<b>${esc(shown.data.no)} ${esc(shown.data.title)}</b><button data-act="hideDoc">收起文件</button></div>` : '';
+  const bar = Store.staff && shown ? `<div class="floor-bar">投影中：<b>${esc(shown.data.title)}</b><button data-act="hideDoc">收起投影</button></div>` : '';
   const head = floorBox.querySelector('.floor-head');
   if (head && head.innerHTML !== bar) head.innerHTML = bar;
 };
@@ -109,13 +109,13 @@ function floorFollow() {
   floorRoom = room;
   floorBox.innerHTML = room ? '<div class="floor-head"></div><iframe title="主持台" src="chair.html?v=' + VERSION + '" allow="fullscreen; clipboard-write; window-management"></iframe>' : '';
 }
-// 主持台直接用這裡已經讀到的文件、危機和新聞，不必再讀一次
+// 主持台直接用這裡已經讀到的文件和新聞，不必再讀一次
 window.sharedItems = () => items;
 const floorNotify = () => { try { floorBox.querySelector('iframe')?.contentWindow.onSharedItems?.(); } catch { /* 直接開檔案時框架互相讀不到，主持台會自己讀 */ } };
 
 const floorIdle = () => { try { return floorBox.querySelector('iframe').contentWindow.isIdle(); } catch { return true; } };
 
-// 給協作台和 AI 推演用的議事現況
+// 給推演用的議事現況
 // 用到時才讀一次，平常的同步由主持台自己負責
 async function withFloor(fn) {
   const db = FloorDB.open({ load: n => Store.floor.load(n), write: o => Store.floor.write(o), watch: () => () => {} });
@@ -140,7 +140,7 @@ async function floorAdd(names) {
     if (add.length) await db.multi(add.map(name => ({ p: 'committees/main/members/' + crypto.randomUUID(), d: { name, rank: 'std', present: true, voting: true, t: Date.now() } })));
   });
 }
-// 公布議案時，主持台的議題一起更新
+// 開始新議程時，主持台的議題一起更新
 async function floorTopic(topic) {
   await withFloor(db => db.doc('committees/main').update({ topic })).catch(() => {});
 }

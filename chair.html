@@ -507,9 +507,9 @@ header{position:sticky;top:0;z-index:4}
 body.embed #pjX,body.ro #pjX{display:none!important}
 #vPj{display:flex;flex-direction:column}
 #pjMain{flex:1}
-#pjAlert:empty,#pjDoc:empty,#pjNews:empty,body.pjdoc #pjMain:empty{display:none}
-#pjAlert{display:grid;gap:.6vh;flex:none;font-size:clamp(15px,1.7vw,30px)}
-#pjAlert div{background:#8e2430;border-radius:10px;padding:.7vh 1.2vw}
+#pjDoc:empty,#pjNews:empty,body.pjdoc #pjMain:empty{display:none}
+#pjDoc .brk{display:inline-block;margin:0 0 .6em;padding:.15em .8em;background:#6e1f25;color:#fff;font-weight:700;letter-spacing:.06em}
+#pjDoc .brk+h2{font-size:clamp(28px,3.6vw,64px)}
 #pjNews{flex:none;border-top:1px solid rgba(255,255,255,.18);padding-top:1.2vh;font-size:clamp(14px,1.5vw,26px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#dde2e4}
 #vPj #pjNews .lab{font-size:inherit;margin-right:.5em}
 body.pjdoc #pjMain{flex:none}
@@ -622,7 +622,7 @@ main > section,#rBody > section,.layout > div > section,#vAtt section,.stats,.pa
 .pjtop > div:first-of-type{flex:1;min-width:0}
 .pjtop h1,.pvh h2,.pmsg,.prc .pcur,.pcq,.pres .pv{letter-spacing:.04em}
 .pjtop h1{background:linear-gradient(#fff 15%,#c4cbce 48%,#8f979b 54%,#eef1f2 88%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.pnum div,.pstat div,.pth div,.prg span,ol.pml li,.pnext,#pjAlert div,#pjDoc,.plst,.pyld{border-radius:3px}
+.pnum div,.pstat div,.pth div,.prg span,ol.pml li,.pnext,#pjDoc,.plst,.pyld{border-radius:3px}
 .pnum div,.pstat div,.pth div,ol.pml li,.pnext{background:linear-gradient(#ffffff24,#ffffff0d 50%,#00000026);border-left:0;border-right:0;border-bottom:0;box-shadow:inset 0 0 0 1px #ffffff1f,0 8px 20px #00000040}
 .pth div{border-top:1px solid #ffffff40}
 .pstat div,.pnum div{border-top:4px solid var(--c)}
@@ -670,7 +670,7 @@ main > section,#rBody > section,.layout > div > section,#vAtt section,.stats,.pa
             <label>姓名<input id="sName" required></label>
             <label>職位<select id="sRole">
               <option>主席</option><option>副主席</option><option>主席團成員</option><option>會議秘書</option>
-              <option>議事主持</option><option>危機總監</option><option>危機幕僚</option><option>評審</option>
+              <option>議事主持</option><option>評審</option>
               <option value="_">自訂</option></select></label>
             <label id="sCustomL" hidden>自訂職位<input id="sCustom"></label>
             <fieldset class="duties"><legend>分工</legend><div id="sDuty"></div></fieldset>
@@ -791,7 +791,6 @@ main > section,#rBody > section,.layout > div > section,#vAtt section,.stats,.pa
 </div>
 <div id="vPj" hidden>
   <div class="pjtop"><div><small id="pjConf"></small><h1 id="pjName"></h1><span class="tp" id="pjTopic"></span></div><div class="pjr"><b id="pjClock"></b><span id="pjAtt"></span></div></div>
-  <div id="pjAlert"></div>
   <div id="pjDoc"></div>
   <div id="pjMain"></div>
   <div id="pjNews"></div>
@@ -842,10 +841,10 @@ main > section,#rBody > section,.layout > div > section,#vAtt section,.stats,.pa
   <button type="button" id="pClose">關閉</button>
 </div></div>
 
-<script src="config.js?v=20261228-4"></script>
-<script src="store.js?v=20261228-4"></script>
-<script src="floordb.js?v=20261228-4"></script>
-<script src="docview.js?v=20261228-4"></script>
+<script src="config.js?v=20261230-1"></script>
+<script src="store.js?v=20261230-1"></script>
+<script src="floordb.js?v=20261230-1"></script>
+<script src="docview.js?v=20261230-1"></script>
 <script>
 {
 const UN = "阿富汗,阿爾巴尼亞,阿爾及利亞,安道爾,安哥拉,安地卡及巴布達,阿根廷,亞美尼亞,澳洲,奧地利,亞塞拜然,巴哈馬,巴林,孟加拉,巴貝多,白俄羅斯,比利時,貝里斯,貝南,不丹,玻利維亞,波士尼亞與赫塞哥維納,波札那,巴西,汶萊,保加利亞,布吉納法索,蒲隆地,維德角,柬埔寨,喀麥隆,加拿大,中非共和國,查德,智利,中國,哥倫比亞,葛摩,剛果共和國,哥斯大黎加,象牙海岸,克羅埃西亞,古巴,賽普勒斯,捷克,北韓,剛果民主共和國,丹麥,吉布地,多米尼克,多明尼加,厄瓜多,埃及,薩爾瓦多,赤道幾內亞,厄利垂亞,愛沙尼亞,史瓦帝尼,衣索比亞,斐濟,芬蘭,法國,加彭,甘比亞,喬治亞,德國,迦納,希臘,格瑞那達,瓜地馬拉,幾內亞,幾內亞比索,蓋亞那,海地,宏都拉斯,匈牙利,冰島,印度,印尼,伊朗,伊拉克,愛爾蘭,以色列,義大利,牙買加,日本,約旦,哈薩克,肯亞,吉里巴斯,科威特,吉爾吉斯,寮國,拉脫維亞,黎巴嫩,賴索托,賴比瑞亞,利比亞,列支敦斯登,立陶宛,盧森堡,馬達加斯加,馬拉威,馬來西亞,馬爾地夫,馬利,馬爾他,馬紹爾群島,茅利塔尼亞,模里西斯,墨西哥,密克羅尼西亞,摩納哥,蒙古,蒙特內哥羅,摩洛哥,莫三比克,緬甸,納米比亞,諾魯,尼泊爾,荷蘭,紐西蘭,尼加拉瓜,尼日,奈及利亞,北馬其頓,挪威,阿曼,巴基斯坦,帛琉,巴拿馬,巴布亞紐幾內亞,巴拉圭,秘魯,菲律賓,波蘭,葡萄牙,卡達,南韓,摩爾多瓦,羅馬尼亞,俄羅斯,盧安達,聖克里斯多福及尼維斯,聖露西亞,聖文森及格瑞那丁,薩摩亞,聖馬利諾,聖多美普林西比,沙烏地阿拉伯,塞內加爾,塞爾維亞,塞席爾,獅子山,新加坡,斯洛伐克,斯洛維尼亞,索羅門群島,索馬利亞,南非,南蘇丹,西班牙,斯里蘭卡,蘇丹,蘇利南,瑞典,瑞士,敘利亞,塔吉克,泰國,東帝汶,多哥,東加,千里達及托巴哥,突尼西亞,土耳其,土庫曼,吐瓦魯,烏干達,烏克蘭,阿拉伯聯合大公國,英國,坦尚尼亞,美國,烏拉圭,烏茲別克,萬那杜,委內瑞拉,越南,葉門,尚比亞,辛巴威".split(",");
@@ -1255,7 +1254,7 @@ $("fStaff").onsubmit = async e => {
   const name=$("sName").value.trim(); let role=$("sRole").value; if(role==="_") role=$("sCustom").value.trim();
   if(!name||!role){ toast("未填姓名或職位"); return }
   store.set("mun-name",name);
-  const ord = ["主席","副主席","主席團成員","會議秘書","議事主持","危機總監","危機幕僚","評審"];
+  const ord = ["主席","副主席","主席團成員","會議秘書","議事主持","評審"];
   const mine = mineEntry(), duties = duLocked(mine) ? mine.duties : [...$("sDuty").querySelectorAll("input:checked")].map(i=>i.value), id = mine ? mine.id : (myId || rid());
   if(await W(()=>db.doc(`committees/${cid}/staff/${id}`).set({name:name.slice(0,40),role:role.slice(0,30),duties,uid:myId||null,o:ord.includes(role)?ord.indexOf(role):50,t:mine?.t||Date.now()}))){
     $("sCustom").value=""; toast(mine?"已更新你的登記":`已登記：${role} ${name}`);
@@ -2360,7 +2359,6 @@ function pjTick(){
   const d = new Date(nowMs()), hm = d.toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit",hour12:false});
   if($("pjClock").textContent!==hm) $("pjClock").textContent = hm;
   const [k, m] = pjPick(); if(pjSig(k, m) !== pjKey){ renderPj(); return }
-  pjCrisisTick();
   document.querySelectorAll("#pjMain .pjc").forEach(c=>{
     const L = getL(c.dataset.l); if(!L) return;
     const t = T(L, c.dataset.f), r = left(t), tm = c.querySelector(".tm"), s = fmt(r);
@@ -2548,7 +2546,7 @@ $("rXlsx").onclick = ()=>{
 };
 $("rClear").onclick = arm($("rClear"), async ()=>{ for(const r of [...recs.values()]) if(!(await W(()=>db.doc(`rec/${cid}/s/${r.id}`).delete()))) break; });
 
-/* ---------- shared with the news system: documents, crises, headlines ---------- */
+/* ---------- shared with the news system: documents and news ---------- */
 let feed = [], seatNames = [], fromHost = false;
 const feedOf = k => feed.filter(i=>i.kind===k);
 // inside the main site its item list is reused; a separate projector window reads its own
@@ -2572,11 +2570,10 @@ $("moTopic").addEventListener("change", ()=>{
   const t = moDocType(), v = $("moTopic").value.trim(), x = t && openDocs().find(x=>x.data.type===t && (x.data.no||x.data.title)===v);
   if(x && x.data.country && !$("moBy").value) $("moBy").value = x.data.country.slice(0,80);
 });
-/* projector: crisis strip, headline strip, and a document with a slim status row */
-const pjDocItem = () => { const id = (feedOf("floor").at(-1)?.data||{}).show; return id ? openDocs().find(x=>x.id===id) || null : null; };
+/* projector: news strip, and a document or news item with a slim status row */
+const pjDocItem = () => { const id = (feedOf("floor").at(-1)?.data||{}).show; return id ? [...openDocs(), ...feedOf("post")].find(x=>x.id===id) || null : null; };
 const pjDocOn = k => ["spk","mot","att","halt"].includes(k) ? pjDocItem() : null;
 const pjSig = (k,m) => { const d = pjDocOn(k); return k + (m ? m.id : "") + (k==="mot" ? pending().length : "") + (d ? "|"+d.id : ""); };
-const crisisLeft = c => { const ms = Date.parse(c.data.deadline)-nowMs(); return ms>0 ? "剩 "+fmt(ms) : "升級中"; };
 const setHtml = (el,h) => { if(el.dataset.h!==h){ el.dataset.h = h; el.innerHTML = h; } };
 function pjMini(k){
   if(k==="halt") return `<div class="pmini"><b>暫停會議</b></div>`;
@@ -2589,15 +2586,13 @@ function pjMini(k){
   return `<div class="pmini"><span class="lab">${esc(sesTitle(L))}</span>${cur?`<b>${esc(cur)}</b>`:""}${total?clk("cT"):cur?clk("sT"):""}${nx?`<span>下一位　${esc(nx.name)}</span>`:""}</div>`;
 }
 function pjExtras(k){
-  const news = feedOf("post").filter(p=>(p.data.status||"published")==="published").sort((a,b)=>(b.data.headline?1:0)-(a.data.headline?1:0)||Date.parse(b.created_at)-Date.parse(a.created_at))[0];
-  setHtml($("pjAlert"), feedOf("crisis").filter(c=>c.data.status==="active").map(c=>`<div>危機 ${+c.data.level||1}／5　<b>${esc(c.data.title)}</b>　<span data-cr="${esc(c.id)}"></span></div>`).join(""));
-  setHtml($("pjNews"), news ? `<span class="lab">${news.data.headline?"頭條":"最新"}</span> ${news.data.station?.real?"【模擬】":""}${esc(news.data.station?.name)}　<b>${esc(news.data.title)}</b>` : "");
+  const news = feedOf("post").filter(p=>(p.data.status||"published")==="published").at(-1);
+  setHtml($("pjNews"), news ? `<span class="lab">Breaking News</span> 【模擬】<b>${esc(news.data.title)}</b>` : "");
   const d = pjDocOn(k), box = $("pjDoc");
   if(d && d.data.file && !DocView.has(d.id)) DocView.load(d.id).then(renderPj, e=>toast(e.message));
-  setHtml(box, d ? `<h2>${esc(d.data.no)} ${esc(d.data.title)}<small>${esc(d.data.country)}</small></h2>${DocView.body(d.data)}${d.data.file ? DocView.file(d.id) : ""}` : "");
+  setHtml(box, d ? `${d.kind==="post"?`<p class="brk">Breaking News【模擬】</p>`:""}<h2>${d.kind==="post"?"":esc(d.data.no)} ${esc(d.data.title)}<small>${esc(d.data.country)}</small></h2>${DocView.body(d.data)}${d.data.file ? DocView.file(d.id) : ""}` : "");
   document.body.classList.toggle("pjdoc", !!d);
 }
-function pjCrisisTick(){ document.querySelectorAll("#pjAlert [data-cr]").forEach(el=>{ const c = feed.find(i=>i.id===el.dataset.cr), t = c ? crisisLeft(c) : ""; if(el.textContent!==t) el.textContent = t; }); }
 
 /* ---------- boot ---------- */
 function gate(title, text){ document.body.classList.add("gated"); $("gate").hidden = false; $("gT").textContent = title; $("gP").textContent = text||""; $("sync").textContent = "未同步"; }

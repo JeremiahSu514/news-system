@@ -24,7 +24,7 @@ window.DocView = (() => {
     if (f.type === 'application/pdf') return `<iframe class="pdf" src="${f.url}#toolbar=0&navpanes=0&view=FitH" title="${esc(f.name)}"></iframe>${dl}`;
     return (f.type.startsWith('image/') ? `<img class="docimg" src="${f.url}" alt="${esc(f.name)}">` : '') + dl;
   }
-  const body = d => `${d.text ? `<div class="doctext">${linkify(d.text)}</div>` : ''}
+  const body = d => `${d.text || d.body ? `<div class="doctext">${linkify(d.text || d.body)}</div>` : ''}
     ${safeLink(d.link) ? `<p><a href="${esc(d.link)}" target="_blank" rel="noopener">開啟連結 ↗</a></p>` : ''}`;
   return { safeLink, linkify, load, file, body, has: id => !!cache[id] };
 })();

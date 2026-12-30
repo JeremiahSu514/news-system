@@ -1,5 +1,5 @@
 // 資料層：同一套介面，兩種後端（本機 localStorage／Supabase）。
-// 每筆資料：{id, kind, data, owner, created_at}；kind = station | post | reply | agenda
+// 每筆資料：{id, kind, data, owner, created_at}；kind = agenda | note（國家行動） | event（公開的行動） | reply | post（新聞） | doc | floor
 (function () {
   const cfg = window.CONFIG || {};
   const online = !!(cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY);
@@ -32,17 +32,7 @@
     async addSeat() { throw new Error('單機模式沒有固定帳號'); },
     async removeSeat() {},
     async remove(id) { this._save((await this.list()).filter(i => i.id !== id && i.data.postId !== id)); },
-    async setPressKey() { throw new Error('單機模式不需要記者團密碼'); },
-    async tick() {
-      let changed = false;
-      for (const c of (await this.list()).filter(i => i.kind === 'crisis' && i.data.status === 'active' && Date.parse(i.data.deadline) < Date.now())) {
-        const level = Math.min(5, c.data.level + 1);
-        await this.update(c.id, { ...c.data, level, status: level >= 5 ? 'exploded' : 'active', deadline: new Date(Date.now() + c.data.minutes * 60000).toISOString() });
-        await this.add('event', { title: (level >= 5 ? '全面爆發：' : '局勢惡化：') + c.data.title, text: `未在時限內解決，危機升至 ${level} 級。`, crisisId: c.id });
-        changed = true;
-      }
-      return changed;
-    },
+    async setPressKey() { throw new Error('單機模式不需要新聞團密碼'); },
     subscribe(cb) { addEventListener('storage', e => { if (e.key === KEY) cb(); }); },
     async addFile(doc, f) { try { localStorage.setItem('newsroom.file.' + doc, JSON.stringify(f)); } catch { throw new Error('這台電腦的瀏覽器空間不足'); } },
     async getFile(doc) { return JSON.parse(localStorage.getItem('newsroom.file.' + doc) || 'null'); },
@@ -105,7 +95,6 @@
     async addSeat(name, kind) { check(await sb.rpc('add_seat', { p_code: this.room, p_name: name, p_kind: kind })); },
     async removeSeat(id) { check(await sb.rpc('remove_seat', { p_code: this.room, p_id: id })); },
     async setPressKey(key) { check(await sb.rpc('set_press_key', { p_code: this.room, p_key: key })); },
-    async tick() { if (this.room) check(await sb.rpc('tick', { p_room: this.room })); return false; },
     async list() {
       if (!this.room) return [];
       const all = [];
