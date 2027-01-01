@@ -19,7 +19,9 @@ const GROUP = { chair: '主席團', press: '記者團', member: '代表團' };
 
 /* ---------- 共用讀法 ---------- */
 const conf = () => ({ open: true, timer: 120, title: '', deputies: [], ...CD.items('setting')[0]?.data });
-const isDir = () => Store.main || (Store.staff && conf().deputies.includes(Store.me)); // 主席團全員，見 desk.js 的 loadPeople
+let chairsManage = false; // 後台執行過 upgrade4.sql，主席團全員都能管理成員，見 desk.js 的 loadPeople
+const canManage = () => Store.main || (Store.chair && chairsManage);
+const isDir = () => canManage() || (Store.chair && conf().deputies.includes(Store.me));
 const myLand = () => Store.staff ? '' : Store.seat?.name || '';
 const today = () => Timeline.now(items); // 情境日期
 const stamp = () => new Date(Date.now() + live.skew).toISOString();
@@ -81,7 +83,7 @@ const NAV = () => [
   ['新聞', [['feed', '新聞報導'], ['orders', '投稿平台'], ['media', '當地媒體']]],
   ['議場', [['speak', '發言登記'], ['floor', Store.chair ? '主持台' : '會場'], ['docs', '文件']]],
   ['推演', [['progress', '推演進程'], Store.staff && ['sim', 'AI 推演']]],
-  Store.main && ['總監', [['people', '成員'], ['rooms', '房間列表']]]
+  canManage() && [Store.main ? '總監' : '管理', [['people', '成員'], ['rooms', '房間列表']]]
 ].filter(Boolean).map(([t, l]) => [t, l.filter(Boolean)]);
 const canSee = k => k === 'me' || (k === 'rooms' && Store.room) || NAV().some(([, l]) => l.some(([x]) => x === k));
 const navButton = ([k, t]) => { const n = window.badge?.(k); return `<button class="${k === tab ? 'on' : ''}" data-tab="${k}"${k === tab ? ' aria-current="page"' : ''}>${icon(k)}<span>${t}</span>${n ? `<b class="dot">${n > 99 ? '99+' : n}</b>` : ''}</button>`; };
@@ -195,7 +197,7 @@ function viewGate() {
       <button class="primary">進入房間</button><button type="button" class="link" data-act="openRoom">我是主辦人，開新房間</button></form>${who}`
     : `<h2 class="title">選擇國家</h2><p class="sub">房號 <b class="code">${esc(Store.waiting)}</b></p>
       <form class="card" data-form="country"><label>國家<input name="name" list="countries" required maxlength="40" placeholder="輸入或選擇國家" autocomplete="off"></label>${countryList()}
-      <button class="primary">進入會場</button><p class="note">送出後只有總監可以更改。</p></form>${who}<p><button class="link" data-act="leave">換邀請碼</button></p>`) + '</section>';
+      <button class="primary">進入會場</button><p class="note">送出後只有主席團可以更改。</p></form>${who}<p><button class="link" data-act="leave">換邀請碼</button></p>`) + '</section>';
 }
 ACTIONS.signMode = async el => { signUp = !!el.dataset.v; };
 ACTIONS.openRoom = async () => {

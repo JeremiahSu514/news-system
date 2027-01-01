@@ -20,7 +20,7 @@ window.DEMO = true;
       alter default privileges in schema public grant all on tables to anon, authenticated; alter default privileges in schema public grant execute on functions to anon, authenticated;
       create publication supabase_realtime;`);
     const q = new URL(document.querySelector('script[src*="demo.js"]')?.src || location).search;
-    for (const f of ['schema', 'upgrade', 'upgrade2', 'upgrade3', 'crisis']) await db.exec(await (await fetch(f + '.sql' + q)).text());
+    for (const f of ['schema', 'upgrade', 'upgrade2', 'upgrade3', 'crisis', 'upgrade4']) await db.exec(await (await fetch(f + '.sql' + q)).text());
     for (const r of (await db.query("select proname n, proretset s, prorettype::regtype::text t from pg_proc where pronamespace = 'public'::regnamespace")).rows) kinds[r.n] = r;
     // 即時通知：每筆變動發一次，讀得到的人才收到
     await db.exec(`create function demo_ping() returns trigger language plpgsql as $$ declare r jsonb := to_jsonb(coalesce(new, old)); begin

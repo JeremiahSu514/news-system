@@ -5,24 +5,31 @@ let seats = [];
 const setConf = p => CD.call('cd_set', { p_room: Store.room, p });
 document.addEventListener('change', e => { const k = e.target.dataset.set; if (k) run(async () => { const on = e.target.checked; try { await setConf({ [k]: on }); toast(on ? '國家行動已開放' : '國家行動已關閉'); } finally { refresh(true); } }); });
 
-/* ---------- 成員（房主） ---------- */
+/* ---------- 成員（主席團） ---------- */
 let people = [], codes = {}, known_ = null;
 const siteUrl = () => new URL('.', location.href).href;
 async function loadPeople() {
-  if (!Store.main || !Store.room) return;
-  if (known_ !== Store.room) { known_ = null; people = []; codes = await Store.codes(); }
-  const list = await Store.listPeople(), same = JSON.stringify(list) === JSON.stringify(people);
-  people = list; known_ = Store.room;
-  // 主席團全員都有總監的權限：名單一變就寫進設定（資料庫認的是 deputies 這一欄）
+  if (!Store.chair || !Store.room) return;
+  const key = [Store.room, Store.me].join('|'), first = known_ !== key, was = JSON.stringify([people, codes]);
+  if (first) { known_ = null; people = []; codes = {}; chairsManage = false; }
+  else if (!canManage()) return;
+  // 其他主席可能剛換過邀請碼，開著成員頁時一起重讀
+  if (first || tab === 'people') {
+    try { codes = await Store.codes(); }
+    catch (e) { if (Store.main || !/只有/.test(e.message)) throw e; known_ = key; return; } // 後台還沒開放
+  }
+  const list = await Store.listPeople(), same = JSON.stringify([list, codes]) === was;
+  people = list; known_ = key; chairsManage = true;
+  // 後台還沒執行 upgrade4.sql 時，總監的權限認的是 deputies 這一欄，由房主補上
   const chairs = people.filter(p => p.kind === 'chair' && !p.owner).map(p => p.id).sort();
-  if (CD.state === 'ok' && chairs.join() !== [...conf().deputies].sort().join()) await setConf({ deputies: chairs });
+  if (Store.main && CD.state === 'ok' && chairs.join() !== [...conf().deputies].sort().join()) await setConf({ deputies: chairs });
   if (!same) refresh(false);
 }
 const personRow = p => p.owner ? `<div class="card member"><b>${esc(p.name)}</b><span class="tag push">總監</span></div>`
   : `<form class="card member" data-form="place" data-id="${esc(p.id)}"><b>${esc(p.name)}</b>
-    <select name="kind" aria-label="職位" data-was="${esc(p.kind || 'member')}">${opts(Object.entries(GROUP), p.kind || 'member')}</select>
+    ${p.id === Store.me ? '<input type="hidden" name="kind" value="chair"><span class="tag">主席團</span>' : `<select name="kind" aria-label="職位" data-was="${esc(p.kind || 'member')}">${opts(Object.entries(GROUP), p.kind || 'member')}</select>`}
     <input name="name" list="countries" maxlength="40" placeholder="國家或姓名" aria-label="國家或姓名" value="${esc(p.seat || '')}" autocomplete="off"><button>儲存</button>
-    <button type="button" class="link red" data-act="dropPerson" data-id="${esc(p.id)}">移除</button></form>`;
+    ${p.id === Store.me ? '' : `<button type="button" class="link red" data-act="dropPerson" data-id="${esc(p.id)}">移除</button>`}</form>`;
 VIEWS.people = () => {
   const group = k => people.filter(p => (p.kind || '') === k).sort((a, b) => b.owner - a.owner || (a.seat || '').localeCompare(b.seat || '', 'zh-Hant'));
   $('#view').innerHTML = head('成員', `房號 <b class="code">${esc(Store.room)}</b>　共 ${people.length} 人`) + countryList()
@@ -155,7 +162,7 @@ const loadSeats = async () => { seats = await Store.listSeats(); };
 async function enter() {
   known = wasOpen = null;
   if (!Store.room) return refresh(true);
-  await Promise.all([loadSeats(), Store.list(), CD.load(), Store.main && loadPeople()]);
+  await Promise.all([loadSeats(), Store.list(), CD.load(), loadPeople()]);
   refresh(true);
   Store.subscribe(refreshSoon); CD.watch(refreshSoon);
 }
@@ -179,8 +186,8 @@ let checked = 0;
 (function follow() {
   setTimeout(async () => {
     try {
-      if (Store.main) await loadPeople();
-      else if (!window.demoBar && (Store.waiting || Date.now() - checked > 18000)) { checked = Date.now(); if (await Store.moved()) return location.reload(); }
+      await loadPeople().catch(() => {});
+      if (!Store.main && !window.demoBar && (Store.waiting || Date.now() - checked > 18000)) { checked = Date.now(); if (await Store.moved()) return location.reload(); }
     } catch { /* 斷線時下一輪再試 */ }
     follow();
   }, 3200 + Math.random() * 1600);
