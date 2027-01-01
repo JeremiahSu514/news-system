@@ -99,10 +99,12 @@
     // 代表團、記者團填帳號；主席團可以填帳號，或房間代碼加主席密碼
     async join(user, key, { group = 'member', create = false } = {}) {
       await this._session();
-      let code = check(await sb.rpc('account_room', { p_user: user, p_pass: key || '' }));
+      // 先確認房間存在，打錯帳號才不會變成開了一個新房間。看起來是房間代碼就和查帳號同時問，少等一次來回
+      const ask = () => sb.rpc('join_room', { p_code: user, p_key: '' });
+      const [found, early] = await Promise.all([sb.rpc('account_room', { p_user: user, p_pass: key || '' }), /-\d+$/.test(user) ? null : ask()]);
+      let code = check(found);
       if (!code) {
-        // 先確認房間存在，打錯帳號才不會變成開了一個新房間
-        const probe = await sb.rpc('join_room', { p_code: user, p_key: '' });
+        const probe = early || await ask();
         if (probe.error && /房間不存在/.test(probe.error.message)) {
           if (group !== 'chair') throw new Error('帳號或密碼錯誤');
           if (!create) throw Object.assign(new Error('沒有這個房間'), { noRoom: true });
@@ -110,15 +112,20 @@
         code = user;
       }
       const role = check(await sb.rpc('join_room', { p_code: code, p_key: key || '' }));
-      const seat = check(await sb.rpc('who_am_i', { p_code: code })) || null;
+      this.room = code;
+      const first = this._pages('*'); // 和查身分同時讀
+      first.catch(() => {});
+      let seat;
+      try { seat = check(await sb.rpc('who_am_i', { p_code: code })) || null; }
+      catch (e) { this.room = null; throw e; }
+      this._first = first;
       this.setRole(role);
       this.seat = seat;
       this.main = this.chair && !seat; // 用主席密碼登入的人；共同主席帳號不算
-      this.room = code;
       localStorage.setItem('newsroom.room', JSON.stringify({ code: user, key, group }));
     },
     setRole(r) { this.role = r; this.chair = r === 'chair'; this.staff = r !== 'member'; if (!this.chair) this.main = false; },
-    leave() { this.stop?.(); cache.clear(); this.room = null; this.seat = null; this.setRole('member'); localStorage.removeItem('newsroom.room'); },
+    leave() { this.stop?.(); cache.clear(); this._first = null; this.room = null; this.seat = null; this.setRole('member'); localStorage.removeItem('newsroom.room'); },
     own(i) { return i.seat ? i.seat === this.seat?.id : i.owner === this.me; },
     async listSeats() { return this.room ? (await sb.rpc('list_seats', { p_code: this.room })).data || [] : []; },
     async addSeat(name, kind) { check(await sb.rpc('add_seat', { p_code: this.room, p_name: name, p_kind: kind })); },
@@ -134,7 +141,9 @@
     },
     async list() {
       if (!this.room) return [];
-      const all = await this._pages('*');
+      const first = this._first;
+      this._first = null;
+      const all = await (first || this._pages('*'));
       cache.clear();
       for (const i of all) cache.set(i.id, norm(i));
       return this.items();
