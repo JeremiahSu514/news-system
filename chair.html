@@ -2,6 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<script>/* 網路不穩、有檔案沒載到時，幾秒後自動重新整理 */addEventListener('error',e=>{const t=e.target;if((t.tagName==='SCRIPT'||t.rel==='stylesheet')&&(t.src||t.href).startsWith(location.origin))setTimeout(()=>location.reload(),2000+Math.random()*3000)},true)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>主持台</title>
 <link rel="icon" href="mark.png">
@@ -529,12 +530,12 @@ body.pjdoc #pjMain{flex:none}
 --bg:transparent;--page:#f5f5f7;--ink:#1d1d1f;--mut:#626267;--line:#0000001a;--card:transparent;--un:#0071e3;--un2:#0000000a;--in:#ffffffb3;--acc:#0071e3;--bad:#d70015;--ok:#1d7f3c;--sh:none;
 --glass:linear-gradient(155deg,#ffffffd9,#ffffff8c 55%,#ffffffa6);--edge:#fffffff2;--hair:#0000000f;--soft:#0000000a;--press:#00000012;--tab:#fff;
 --shadow:0 1px 1px #00000008,0 4px 12px #0000000a,0 18px 40px -12px #0000001f;
---glow1:#4da3ff3d;--glow2:#b57bff33;--glow3:#ffae6133;
+--glow1:#4da3ff3d;--glow2:#b57bff33;--glow3:#ffae6133;--g1:#1d1d1f;--g2:#2f5cc8;--gs:#2a4a9a2b;
 --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;--serif:var(--font);--text:var(--font)}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;
 --page:#000;--ink:#f5f5f7;--mut:#a1a1a6;--line:#ffffff24;--un:#0a7aff;--un2:#ffffff12;--in:#ffffff14;--acc:#2997ff;--bad:#ff6961;--ok:#4cd471;
 --glass:linear-gradient(155deg,#ffffff21,#ffffff0d 55%,#ffffff14);--edge:#ffffff33;--hair:#00000080;--soft:#ffffff12;--press:#ffffff24;--tab:#636366;
---shadow:0 1px 1px #0006,0 8px 20px #0006,0 24px 48px -12px #000c;--glow1:#0a6cff4d;--glow2:#8a3ffc3d;--glow3:#ff7a1a26}}
+--shadow:0 1px 1px #0006,0 8px 20px #0006,0 24px 48px -12px #000c;--glow1:#0a6cff4d;--glow2:#8a3ffc3d;--glow3:#ff7a1a26;--g1:#fff;--g2:#c3d3ff;--gs:#4da3ff40}}
 html{background:none}
 body{background:none;color:var(--ink);font:16px/1.6 var(--font);-webkit-font-smoothing:antialiased}
 body:not(.embed){background:var(--page)}
@@ -662,12 +663,36 @@ ol.pq li.more,ol.pq li.none{font-size:clamp(14px,min(1.6vw,2.6vh),28px)}
 #pjNews{color:#f5f5f7;border-top-color:#ffffff2e}
 #vPj #pjNews .lab{color:#ff6961;font-weight:700}
 #pjX{border-radius:99px;border:1px solid #fff3}
+/* 液態玻璃字：與 style.css 相同；投影固定用亮色字 */
+#vPj{--g1:#fff;--g2:#c3d3ff;--gs:#4da3ff40}#pjDoc{--g1:#1d1d1f;--g2:#2f5cc8;--gs:#2a4a9a2b}
+.ctop.slim h1,main h2,main h3,.clk .who,.clk .tm,.pjc .tm,.big b,.pjtop h1,.pjr b,.pmini > b,.pwho,.pvh h2,.pnext b,.prc .pcur,.pcq,.pres .pv,.pth b,.pnum b,#pjDoc h2{
+  color:transparent!important;padding-inline-end:.05em;background:linear-gradient(180deg,
+  color-mix(in srgb,var(--g1) 96%,transparent) 10%,color-mix(in srgb,var(--g1) 86%,transparent) 48%,
+  color-mix(in srgb,var(--g1) 45%,color-mix(in srgb,var(--g2) 92%,transparent)) 72%,color-mix(in srgb,var(--g2) 90%,transparent) 100%) 0 0/100% 100%;background-size:100% 1lh;-webkit-background-clip:text;background-clip:text}
+.ctop.slim h1,.clk .who,.big b,.pjtop h1,.pjr b,.pmini > b,.pth b,#pjDoc h2{filter:url(#glass-s) drop-shadow(0 3px 5px var(--gs))}
+.pnext b,.pwho,.pvh h2,.prc .pcur{filter:url(#glass-m) drop-shadow(0 4px 7px var(--gs))}
+.clk .tm,.pjc .tm,.pcq,.pnum b{filter:url(#glass-l) drop-shadow(0 8px 12px var(--gs))}
+.pjc.xl .tm,.pjc.xxl .tm{filter:url(#glass-xl) drop-shadow(0 12px 22px var(--gs))}
+.pjc.sm .tm{filter:url(#glass-m)}.pres .pv{filter:url(#glass-m) drop-shadow(0 10px 20px var(--gs))}
+.pmsg:not(.idle){filter:url(#glass-l)}
+.clk.warn .tm{--g1:light-dark(#8a3d00,#ffe2a8);--g2:light-dark(#d97000,#ffab2e)}.clk.over .tm{--g1:light-dark(#8f0010,#ffc4c0);--g2:light-dark(#d81f38,#ff5a52)}
+.pjc.warn .tm{--g1:#ffe9b8;--g2:#ffb52e}.pjc.over .tm{--g1:#ffc4c0;--g2:#ff5a52}
+.pnum b{--g1:color-mix(in srgb,var(--c) 75%,#fff);--g2:var(--c)}
+.pres.ok .pv{--g1:#8df0b4;--g2:#2fc46f;--gs:#2fc46f40}.pres.bad .pv{--g1:#ff9a94;--g2:#ff453a;--gs:#ff453a40}
+@media(forced-colors:active){h1,h2,.who,.tm,.big b,.pwho,.pnext b,.pcur,.pcq,.pv,.pth b,.pnum b{color:CanvasText!important;background:none!important;filter:none!important}}
 @media(max-width:600px){main > section,#rBody > section,.layout > div > section,#vAtt section{padding:18px;border-radius:22px}.bar{padding:8px 14px}.bar nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}.bar nav a{white-space:nowrap}}
 @media(prefers-reduced-transparency:reduce){main > section,.layout > div > section,.stats,.pan,header{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--page)}}
 </style>
 <style id="dutyCss"></style>
 </head>
 <body>
+<!-- 液態玻璃字的邊緣亮光，依字級分四種 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="glass-s" x="-4%" y="-12%" width="108%" height="136%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="0.5" result="b"/><feOffset in="b" dx="0.54" dy="0.9" result="t"/><feComposite in="SourceAlpha" in2="t" operator="out" result="te"/><feFlood flood-color="#fff" flood-opacity="0.34"/><feComposite in2="te" operator="in" result="top"/><feOffset in="b" dx="-0.54" dy="-0.9" result="u"/><feComposite in="SourceAlpha" in2="u" operator="out" result="ue"/><feFlood flood-color="#8fbaff" flood-opacity="0.4"/><feComposite in2="ue" operator="in" result="low"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="low"/><feMergeNode in="top"/></feMerge></filter>
+<filter id="glass-m" x="-4%" y="-12%" width="108%" height="136%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="erode" radius="0.6" result="e"/><feGaussianBlur in="e" stdDeviation="0.7" result="b"/><feOffset in="b" dx="0.90" dy="1.5" result="t"/><feComposite in="e" in2="t" operator="out" result="te"/><feFlood flood-color="#fff" flood-opacity="0.62"/><feComposite in2="te" operator="in" result="top"/><feOffset in="b" dx="-0.90" dy="-1.5" result="u"/><feComposite in="e" in2="u" operator="out" result="ue"/><feFlood flood-color="#a9c8ff" flood-opacity="0.55"/><feComposite in2="ue" operator="in" result="low"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="low"/><feMergeNode in="top"/></feMerge></filter>
+<filter id="glass-l" x="-4%" y="-12%" width="108%" height="136%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="erode" radius="1.1" result="e"/><feGaussianBlur in="e" stdDeviation="1.5" result="b"/><feOffset in="b" dx="1.56" dy="2.6" result="t"/><feComposite in="e" in2="t" operator="out" result="te"/><feFlood flood-color="#fff" flood-opacity="0.66"/><feComposite in2="te" operator="in" result="top"/><feOffset in="b" dx="-1.56" dy="-2.6" result="u"/><feComposite in="e" in2="u" operator="out" result="ue"/><feFlood flood-color="#a9c8ff" flood-opacity="0.6"/><feComposite in2="ue" operator="in" result="low"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="low"/><feMergeNode in="top"/></feMerge></filter>
+<filter id="glass-xl" x="-4%" y="-12%" width="108%" height="136%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="erode" radius="2" result="e"/><feGaussianBlur in="e" stdDeviation="3.4" result="b"/><feOffset in="b" dx="3.90" dy="6.5" result="t"/><feComposite in="e" in2="t" operator="out" result="te"/><feFlood flood-color="#fff" flood-opacity="0.9"/><feComposite in2="te" operator="in" result="top"/><feOffset in="b" dx="-3.90" dy="-6.5" result="u"/><feComposite in="e" in2="u" operator="out" result="ue"/><feFlood flood-color="#a9c8ff" flood-opacity="0.8"/><feComposite in2="ue" operator="in" result="low"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="low"/><feMergeNode in="top"/></feMerge></filter>
+</defs></svg>
 <header>
   <div class="bar">
     <nav id="cnav" hidden>
@@ -873,10 +898,10 @@ ol.pq li.more,ol.pq li.none{font-size:clamp(14px,min(1.6vw,2.6vh),28px)}
   <button type="button" id="pClose">關閉</button>
 </div></div>
 
-<script src="config.js?v=20270101-2"></script>
-<script src="store.js?v=20270101-2"></script>
-<script src="floordb.js?v=20270101-2"></script>
-<script src="docview.js?v=20270101-2"></script>
+<script src="config.js?v=20270101-3"></script>
+<script src="store.js?v=20270101-3"></script>
+<script src="floordb.js?v=20270101-3"></script>
+<script src="docview.js?v=20270101-3"></script>
 <script>
 // 放在主網站裡時，共用主網站的登入和連線，每台電腦只開一條連線
 try{ if(parent!==window && parent.sharedFloor && parent.Store.online){ window.Store = parent.Store; window.hostFloor = parent.sharedFloor(); window.hostDesk = parent.speechDesk; } }catch(e){}

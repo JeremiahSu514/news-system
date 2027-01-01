@@ -2,13 +2,21 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<script>/* 網路不穩、有檔案沒載到時，幾秒後自動重新整理 */addEventListener('error',e=>{const t=e.target;if((t.tagName==='SCRIPT'||t.rel==='stylesheet')&&(t.src||t.href).startsWith(location.origin))setTimeout(()=>location.reload(),2000+Math.random()*3000)},true)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>議場新聞系統</title>
 <link rel="icon" href="mark.png">
-<link rel="stylesheet" href="style.css?v=20270101-2">
+<link rel="stylesheet" href="style.css?v=20270101-3">
 </head>
 <body>
+<!-- 液態玻璃字的邊緣亮光，依字級分四種 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="glass-s" x="-4%" y="-12%" width="108%" height="136%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="0.5" result="b"/><feOffset in="b" dx="0.54" dy="0.9" result="t"/><feComposite in="SourceAlpha" in2="t" operator="out" result="te"/><feFlood flood-color="#fff" flood-opacity="0.34"/><feComposite in2="te" operator="in" result="top"/><feOffset in="b" dx="-0.54" dy="-0.9" result="u"/><feComposite in="SourceAlpha" in2="u" operator="out" result="ue"/><feFlood flood-color="#8fbaff" flood-opacity="0.4"/><feComposite in2="ue" operator="in" result="low"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="low"/><feMergeNode in="top"/></feMerge></filter>
+<filter id="glass-m" x="-4%" y="-12%" width="108%" height="136%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="erode" radius="0.6" result="e"/><feGaussianBlur in="e" stdDeviation="0.7" result="b"/><feOffset in="b" dx="0.90" dy="1.5" result="t"/><feComposite in="e" in2="t" operator="out" result="te"/><feFlood flood-color="#fff" flood-opacity="0.62"/><feComposite in2="te" operator="in" result="top"/><feOffset in="b" dx="-0.90" dy="-1.5" result="u"/><feComposite in="e" in2="u" operator="out" result="ue"/><feFlood flood-color="#a9c8ff" flood-opacity="0.55"/><feComposite in2="ue" operator="in" result="low"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="low"/><feMergeNode in="top"/></feMerge></filter>
+<filter id="glass-l" x="-4%" y="-12%" width="108%" height="136%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="erode" radius="1.1" result="e"/><feGaussianBlur in="e" stdDeviation="1.5" result="b"/><feOffset in="b" dx="1.56" dy="2.6" result="t"/><feComposite in="e" in2="t" operator="out" result="te"/><feFlood flood-color="#fff" flood-opacity="0.66"/><feComposite in2="te" operator="in" result="top"/><feOffset in="b" dx="-1.56" dy="-2.6" result="u"/><feComposite in="e" in2="u" operator="out" result="ue"/><feFlood flood-color="#a9c8ff" flood-opacity="0.6"/><feComposite in2="ue" operator="in" result="low"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="low"/><feMergeNode in="top"/></feMerge></filter>
+<filter id="glass-xl" x="-4%" y="-12%" width="108%" height="136%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="erode" radius="2" result="e"/><feGaussianBlur in="e" stdDeviation="3.4" result="b"/><feOffset in="b" dx="3.90" dy="6.5" result="t"/><feComposite in="e" in2="t" operator="out" result="te"/><feFlood flood-color="#fff" flood-opacity="0.9"/><feComposite in2="te" operator="in" result="top"/><feOffset in="b" dx="-3.90" dy="-6.5" result="u"/><feComposite in="e" in2="u" operator="out" result="ue"/><feFlood flood-color="#a9c8ff" flood-opacity="0.8"/><feComposite in2="ue" operator="in" result="low"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="low"/><feMergeNode in="top"/></feMerge></filter>
+</defs></svg>
 <header>
   <div class="brand"><img src="mark.png" alt=""><h1>議場新聞系統</h1></div>
   <nav id="tabs" aria-label="主選單"></nav>
@@ -16,15 +24,15 @@
 </header>
 <main id="view"><section class="gate loading"><h2 class="title">載入中</h2></section></main>
 <div id="toast" role="status"></div>
-<script src="config.js?v=20270101-2"></script>
-<script src="store.js?v=20270101-2"></script>
-<script src="floordb.js?v=20270101-2"></script>
-<script src="docview.js?v=20270101-2"></script>
-<script src="app.js?v=20270101-2"></script>
-<script src="media.js?v=20270101-2"></script>
-<script src="progress.js?v=20270101-2"></script>
-<script src="floor.js?v=20270101-2"></script>
-<script src="speak.js?v=20270101-2"></script>
-<script src="community.js?v=20270101-2"></script>
+<script src="config.js?v=20270101-3"></script>
+<script src="store.js?v=20270101-3"></script>
+<script src="floordb.js?v=20270101-3"></script>
+<script src="docview.js?v=20270101-3"></script>
+<script src="app.js?v=20270101-3"></script>
+<script src="media.js?v=20270101-3"></script>
+<script src="progress.js?v=20270101-3"></script>
+<script src="floor.js?v=20270101-3"></script>
+<script src="speak.js?v=20270101-3"></script>
+<script src="community.js?v=20270101-3"></script>
 </body>
 </html>
