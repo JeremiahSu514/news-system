@@ -76,8 +76,8 @@ ACTIONS.backDoc = async el => {
    畫面在 chair.html，放在常駐的框架裡：換到新聞或文件再回來，捲動位置和操作狀態都還在。 */
 const floorBox = document.createElement('section');
 floorBox.id = 'floor';
-document.querySelector('header').after(floorBox);
-new ResizeObserver(() => document.documentElement.style.setProperty('--top', document.querySelector('header').offsetHeight + 'px')).observe(document.querySelector('header'));
+$('#bar').after(floorBox);
+new ResizeObserver(() => document.documentElement.style.setProperty('--top', $('#bar').offsetHeight + 'px')).observe($('#bar'));
 // 投影中的文件或新聞：主席和記者團都能改，另外存一筆，不和議事資料混在一起
 const showItem = () => by('floor').at(-1);
 async function setShow(id) {
@@ -112,7 +112,7 @@ function floorFollow() {
 window.sharedFloor = () => fdb?.lease();
 // 主持台直接用這裡已經讀到的文件和新聞，不必再讀一次
 window.sharedItems = () => items;
-const floorNotify = () => { try { floorBox.querySelector('iframe')?.contentWindow.onSharedItems?.(); } catch { /* 直接開檔案時框架互相讀不到，主持台會自己讀 */ } };
+const floorNotify = () => { for (const w of [floorBox.querySelector('iframe')?.contentWindow, ...(window.screens || [])]) try { w?.onSharedItems?.(); } catch { /* 視窗已經關掉 */ } };
 const floorIdle = () => { try { return floorBox.querySelector('iframe').contentWindow.isIdle(); } catch { return true; } };
 
 const MOTION_NAMES = { adjourn: '終止會議', suspend: '暫停會議', unmod: '自由磋商', cow: '全體諮詢', mod: '有主持核心磋商', draft: '介紹決議草案', introam: '介紹修正案', close: '結束辯論', speak: '修改常設發言時間', extend: '延長上一動議', appeal: '上訴', reorder: '重新排序決議草案', amend: '修正案表決', res: '決議草案表決' };

@@ -1,67 +1,8 @@
-// 資料層：同一套介面，兩種後端（本機 localStorage／Supabase）。
+// 資料層：帳號、房間、新聞、議程、發言登記、文件。危機功能的資料在 cdb.js。
 // 每筆資料：{id, kind, data, owner, created_at}
 // kind = agenda | note（國家行動） | event（公開的行動、局勢） | reply | post（新聞、當地報導） | speech（發言登記） | doc | floor
 (function () {
   const cfg = window.CONFIG || {};
-  const online = !!(cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY);
-  const KEY = 'newsroom.items.v1';
-  const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
-
-  const local = {
-    online: false, role: 'chair', chair: true, main: true, staff: true, me: 'local', room: '本機',
-    async init() {},
-    items() { return JSON.parse(localStorage.getItem(KEY) || '[]'); },
-    async list() { return this.items(); },
-    async pull() { return this.items(); },
-    _save(a) { localStorage.setItem(KEY, JSON.stringify(a)); },
-    async add(kind, data) {
-      const item = { id: uid(), kind, data, owner: 'local', created_at: new Date().toISOString() };
-      this._number(item);
-      this._save([...(await this.list()), item]);
-      return item;
-    },
-    async update(id, data, status) {
-      if (status && this.items().find(i => i.id === id)?.data.status !== status) throw new Error('這一筆已經有人處理過了');
-      this._save((await this.list()).map(i => i.id === id ? this._number({ ...i, data: { ...data } }) : i));
-    },
-    _number(i) {
-      if (i.kind === 'post' && i.data.status === 'published' && !i.data.no) {
-        const n = Number(localStorage.getItem('newsroom.seq') || 0) + 1, d = new Date();
-        localStorage.setItem('newsroom.seq', n);
-        i.data = { ...i.data, no: `MPC-${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${String(n).padStart(3, '0')}` };
-      }
-      return i;
-    },
-    seat: null,
-    own(i) { return i.owner === 'local'; },
-    async listSeats() { return []; },
-    async remove(id) { this._save((await this.list()).filter(i => i.id !== id && i.data.postId !== id)); },
-    subscribe(cb) { addEventListener('storage', e => { if (e.key === KEY) cb(); }); },
-    async addFile(doc, f) { try { localStorage.setItem('newsroom.file.' + doc, JSON.stringify(f)); } catch { throw new Error('這台電腦的瀏覽器空間不足'); } },
-    async getFile(doc) { return JSON.parse(localStorage.getItem('newsroom.file.' + doc) || 'null'); },
-    user: null, waiting: null,
-    // 主持台資料：{rev, rows: {路徑: {data, rev}}}
-    floor: {
-      _read() { return JSON.parse(localStorage.getItem('newsroom.floor') || '{"rev":0,"rows":{}}'); },
-      async load(since) { return Object.entries(this._read().rows).filter(([, r]) => r.rev > since).map(([path, r]) => ({ path, ...r })); },
-      async write(ops) {
-        const f = this._read(), hit = {};
-        for (const o of ops) {
-          if (o.t === 'up' && !f.rows[o.p]?.data) continue;
-          hit[o.p] = f.rows[o.p] = { data: FloorDB.applyOp(f.rows[o.p]?.data ?? null, o), rev: ++f.rev };
-        }
-        localStorage.setItem('newsroom.floor', JSON.stringify(f));
-        return Object.entries(hit).map(([path, r]) => ({ path, ...r }));
-      },
-      watch(take, sync) {
-        const on = e => { if (e.key === 'newsroom.floor') sync(); };
-        addEventListener('storage', on);
-        return () => removeEventListener('storage', on);
-      },
-      async clock() { return Date.now(); }
-    }
-  };
-
   let sb;
   const check = r => { if (r.error) throw new Error(r.error.message); return r.data; };
   const jitter = ms => ms * (.8 + Math.random() * .4); // 五十幾台電腦錯開，不要同一秒一起讀
@@ -150,6 +91,17 @@
     async listPeople() { return check(await sb.rpc('list_people', { p_code: this.room })); },
     async setPlaces(list) { check(await sb.rpc('set_places', { p_code: this.room, p_list: list })); },
     async dropPerson(id) { check(await sb.rpc('drop_person', { p_code: this.room, p_user: id })); },
+    client: () => sb,
+    async changePassword(old, next) {
+      signed(await sb.auth.signInWithPassword({ email: mail(this.user), password: old }));
+      const r = await sb.auth.updateUser({ password: next });
+      if (r.error) throw new Error(AUTH.find(([re]) => re.test(r.error.message))?.[1] || r.error.message);
+    },
+    async switchRoom(code) {
+      const p = check(await sb.rpc('my_place', { p_code: code }));
+      if (!p) throw new Error('你已經不在這個房間裡');
+      this.leave(); this._enter(p);
+    },
     setRole(r) { this.role = r; this.chair = r === 'chair'; this.staff = r !== 'member'; if (!this.chair) this.main = false; },
     leave() { this.stop?.(); cache.clear(); this._first = this._place = null; this.room = this.waiting = this.seat = null; this.setRole('member'); localStorage.removeItem('newsroom.room'); },
     own(i) { return i.seat ? i.seat === this.seat?.id : i.owner === this.me; },
@@ -265,5 +217,5 @@
     }
   };
 
-  window.Store = online ? remote : local;
+  window.Store = remote;
 })();

@@ -6,6 +6,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>主持台</title>
 <link rel="icon" href="mark.png">
+<script>/* 深淺色跟著主網站 */
+{ const dark = matchMedia("(prefers-color-scheme:dark)"), look = () => { let m = ""; try{ m = parent!==window ? parent.document.documentElement.dataset.mode : ""; }catch(e){} document.documentElement.dataset.mode = m || (dark.matches ? "dark" : "light"); };
+look(); addEventListener("storage", look); dark.addEventListener("change", look); window.relook = look; }</script>
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0c131c);--ink:light-dark(#16202b,#e4e9ef);--mut:light-dark(#5d6874,#97a3b0);
@@ -532,10 +535,10 @@ body.pjdoc #pjMain{flex:none}
 --shadow:0 1px 1px #00000008,0 4px 12px #0000000a,0 18px 40px -12px #0000001f;
 --glow1:#4da3ff3d;--glow2:#b57bff33;--glow3:#ffae6133;--g1:#1d1d1f;--g2:#2f5cc8;--gs:#2a4a9a2b;
 --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;--serif:var(--font);--text:var(--font)}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;
+:root[data-mode=dark]{color-scheme:dark;
 --page:#000;--ink:#f5f5f7;--mut:#a1a1a6;--line:#ffffff24;--un:#0a7aff;--un2:#ffffff12;--in:#ffffff14;--acc:#2997ff;--bad:#ff6961;--ok:#4cd471;
 --glass:linear-gradient(155deg,#ffffff21,#ffffff0d 55%,#ffffff14);--edge:#ffffff33;--hair:#00000080;--soft:#ffffff12;--press:#ffffff24;--tab:#636366;
---shadow:0 1px 1px #0006,0 8px 20px #0006,0 24px 48px -12px #000c;--glow1:#0a6cff4d;--glow2:#8a3ffc3d;--glow3:#ff7a1a26;--g1:#fff;--g2:#c3d3ff;--gs:#4da3ff40}}
+--shadow:0 1px 1px #0006,0 8px 20px #0006,0 24px 48px -12px #000c;--glow1:#0a6cff4d;--glow2:#8a3ffc3d;--glow3:#ff7a1a26;--g1:#fff;--g2:#c3d3ff;--gs:#4da3ff40}
 html{background:none}
 body{background:none;color:var(--ink);font:16px/1.6 var(--font);-webkit-font-smoothing:antialiased}
 body:not(.embed){background:var(--page)}
@@ -898,13 +901,18 @@ ol.pq li.more,ol.pq li.none{font-size:clamp(14px,min(1.6vw,2.6vh),28px)}
   <button type="button" id="pClose">關閉</button>
 </div></div>
 
-<script src="config.js?v=20270101-4"></script>
-<script src="store.js?v=20270101-4"></script>
-<script src="floordb.js?v=20270101-4"></script>
-<script src="docview.js?v=20270101-4"></script>
+<script src="config.js?v=20270101-5"></script>
+<script src="store.js?v=20270101-5"></script>
+<script src="floordb.js?v=20270101-5"></script>
+<script src="docview.js?v=20270101-5"></script>
 <script>
 // 放在主網站裡時，共用主網站的登入和連線，每台電腦只開一條連線
-try{ if(parent!==window && parent.sharedFloor && parent.Store.online){ window.Store = parent.Store; window.hostFloor = parent.sharedFloor(); window.hostDesk = parent.speechDesk; } }catch(e){}
+// 示範版的資料只在原本的視窗裡，另開的投影視窗也要向它借
+window.hostWin = null;
+try{ hostWin = parent!==window ? parent : opener && opener.DEMO ? opener : null;
+  if(hostWin && hostWin.sharedFloor && hostWin.Store.online){ window.Store = hostWin.Store; window.hostFloor = hostWin.sharedFloor(); window.hostDesk = hostWin.speechDesk; }
+  if(hostWin && parent===window) (hostWin.screens ||= new Set()).add(window); // 示範版另開的投影視窗，資料變動時由主畫面通知
+}catch(e){ hostWin = null; }
 </script>
 <script>
 {
@@ -2611,7 +2619,7 @@ $("rClear").onclick = arm($("rClear"), async ()=>{ for(const r of [...recs.value
 let feed = [], feedRead = false, seatNames = [], fromHost = false;
 const feedOf = k => feed.filter(i=>i.kind===k);
 // inside the main site its item list is reused; a separate projector window reads its own
-const hostItems = () => { try{ return parent!==window && parent.sharedItems ? parent.sharedItems() : null; }catch(e){ return null; } };
+const hostItems = () => { try{ return hostWin && hostWin.sharedItems ? hostWin.sharedItems() : null; }catch(e){ return null; } };
 async function feedLoad(){
   const h = hostItems(); fromHost = !!h;
   feed = h || (feedRead ? Store.items() : await Store.list()); feedRead = true;

@@ -43,7 +43,7 @@ function floorChanged() {
   const cur = listOf(live.lid).cur?.name || '';
   if (cur !== turn) { turn = cur; if (cur && cur === Store.seat?.name) toast('輪到你發言'); }
   if (tab === 'speak') refreshSoon();
-  else if (tab === 'feed') document.querySelectorAll('[data-live=speaker]').forEach(el => { el.innerHTML = speakerTile(); });
+  else if (['home', 'feed'].includes(tab)) document.querySelectorAll('[data-live=speaker]').forEach(el => { el.innerHTML = speakerTile(); });
 }
 
 const remain = t => t ? (t.run ? t.rem - (Date.now() + live.skew - t.at) : t.rem) : 0;
@@ -57,7 +57,7 @@ setInterval(() => document.querySelectorAll('[data-time]').forEach(el => {
 }), 250);
 function speakerTile() {
   const id = activeList(), cur = listOf(id).cur?.name, next = live.queue[0]?.name;
-  return `${cur ? `<h3>${esc(cur)}</h3>${timer(id)}` : '<h3>目前沒有人發言</h3>'}<p class="mute">${next ? `下一位　${esc(next)}　·　` : ''}名單 <b class="num">${live.queue.length}</b> 位</p>`;
+  return `${cur ? `<h3>${esc(cur)}</h3>${timer(id)}` : '<h3>目前沒有人發言</h3>'}<p class="mute">${next ? `下一位　${esc(next)}　` : ''}名單 <b class="num">${live.queue.length}</b> 位</p>`;
 }
 
 /* ---------- 登記 ---------- */

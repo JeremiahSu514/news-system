@@ -107,7 +107,7 @@ VIEWS.progress = () => {
     <div class="line">${list.map(stage).reverse().join('') || empty('議程尚未開始。')}</div>`);
 };
 ACTIONS.progressPage = async el => { progressPage = el.dataset.v; };
-ACTIONS.readNews = async el => { openNews = el.dataset.id; go('feed'); scrollTo(0, 0); };
+ACTIONS.readNews = async el => { closeSheet(); openNews = el.dataset.id; go('feed'); scrollTo(0, 0); };
 ACTIONS.closeAgenda = async el => {
   const a = find(el.dataset.id), closing = a.data.status !== 'closed';
   await Store.update(a.id, { ...a.data, status: closing ? 'closed' : 'open' });

@@ -6,8 +6,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>議場新聞系統</title>
+<script>/* 先決定深淺色，避免閃一下 */(()=>{let t='';try{t=localStorage.getItem('newsroom.theme')||''}catch{}const r=document.documentElement;r.dataset.theme=t;r.dataset.mode=t==='night'||matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'})()</script>
 <link rel="icon" href="mark.png">
-<link rel="stylesheet" href="style.css?v=20270101-4">
+<link rel="stylesheet" href="style.css?v=20270101-5">
 </head>
 <body>
 <!-- 液態玻璃字的邊緣亮光，依字級分四種 -->
@@ -17,22 +18,34 @@
 <filter id="glass-l" x="-4%" y="-12%" width="108%" height="136%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="erode" radius="1.1" result="e"/><feGaussianBlur in="e" stdDeviation="1.5" result="b"/><feOffset in="b" dx="1.56" dy="2.6" result="t"/><feComposite in="e" in2="t" operator="out" result="te"/><feFlood flood-color="#fff" flood-opacity="0.66"/><feComposite in2="te" operator="in" result="top"/><feOffset in="b" dx="-1.56" dy="-2.6" result="u"/><feComposite in="e" in2="u" operator="out" result="ue"/><feFlood flood-color="#a9c8ff" flood-opacity="0.6"/><feComposite in2="ue" operator="in" result="low"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="low"/><feMergeNode in="top"/></feMerge></filter>
 <filter id="glass-xl" x="-4%" y="-12%" width="108%" height="136%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="erode" radius="2" result="e"/><feGaussianBlur in="e" stdDeviation="3.4" result="b"/><feOffset in="b" dx="3.90" dy="6.5" result="t"/><feComposite in="e" in2="t" operator="out" result="te"/><feFlood flood-color="#fff" flood-opacity="0.9"/><feComposite in2="te" operator="in" result="top"/><feOffset in="b" dx="-3.90" dy="-6.5" result="u"/><feComposite in="e" in2="u" operator="out" result="ue"/><feFlood flood-color="#a9c8ff" flood-opacity="0.8"/><feComposite in2="ue" operator="in" result="low"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="low"/><feMergeNode in="top"/></feMerge></filter>
 </defs></svg>
-<header>
+<div id="demo" hidden></div>
+<header id="bar">
   <div class="brand"><img src="mark.png" alt=""><h1>議場新聞系統</h1></div>
   <nav id="tabs" aria-label="主選單"></nav>
   <div id="session"></div>
+  <nav id="sub" aria-label="危機" hidden></nav>
 </header>
 <main id="view"><section class="gate loading"><h2 class="title">載入中</h2></section></main>
-<div id="toast" role="status"></div>
-<script src="config.js?v=20270101-4"></script>
-<script src="store.js?v=20270101-4"></script>
-<script src="floordb.js?v=20270101-4"></script>
-<script src="docview.js?v=20270101-4"></script>
-<script src="app.js?v=20270101-4"></script>
-<script src="media.js?v=20270101-4"></script>
-<script src="progress.js?v=20270101-4"></script>
-<script src="floor.js?v=20270101-4"></script>
-<script src="speak.js?v=20270101-4"></script>
-<script src="community.js?v=20270101-4"></script>
+<dialog id="sheet"></dialog>
+<div id="toast" role="status" popover="manual"></div>
+<div id="tip" hidden></div>
+<script src="config.js?v=20270101-5"></script>
+<script>/* 網址加 ?demo 時用瀏覽器裡的示範資料庫，不連正式後台 */if(new URLSearchParams(location.search).has('demo'))document.write('<script src="demo.js?v=20270101-5"><\/script>')</script>
+<script src="store.js?v=20270101-5"></script>
+<script src="cdb.js?v=20270101-5"></script>
+<script src="floordb.js?v=20270101-5"></script>
+<script src="docview.js?v=20270101-5"></script>
+<script src="map.js?v=20270101-5"></script>
+<script src="app.js?v=20270101-5"></script>
+<script src="media.js?v=20270101-5"></script>
+<script src="progress.js?v=20270101-5"></script>
+<script src="speak.js?v=20270101-5"></script>
+<script src="floor.js?v=20270101-5"></script>
+<script src="orders.js?v=20270101-5"></script>
+<script src="talks.js?v=20270101-5"></script>
+<script src="battles.js?v=20270101-5"></script>
+<script src="cast.js?v=20270101-5"></script>
+<script src="home.js?v=20270101-5"></script>
+<script src="desk.js?v=20270101-5"></script>
 </body>
 </html>
