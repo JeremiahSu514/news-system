@@ -121,10 +121,18 @@ window.FloorDB = (() => {
     });
 
     const stop = link.watch(take, () => sync().catch(() => {}));
+    const multi = ops => write(ops.map(o => o.del ? { t: 'del', p: o.p } : { t: 'set', p: o.p, d: o.d }));
     return {
-      doc, collection, sync,
-      multi: ops => write(ops.map(o => o.del ? { t: 'del', p: o.p } : { t: 'set', p: o.p, d: o.d })),
-      close() { closed = true; stop?.(); }
+      doc, collection, sync, multi,
+      close() { closed = true; stop?.(); },
+      // 借給主持台的框架用：共用同一條連線，框架關掉時只退掉它自己的訂閱
+      lease() {
+        const subs = new Set();
+        const track = ref => ({ ...ref, onSnapshot: (next, error) => { const un = ref.onSnapshot(next, error); subs.add(un); return () => { subs.delete(un); un(); }; } });
+        const col = p => ({ ...track(collection(p)), doc: id => one(p + '/' + id) });
+        const one = p => ({ ...track(doc(p)), collection: c => col(p + '/' + c) });
+        return { doc: one, collection: col, sync, multi, close() { subs.forEach(un => un()); subs.clear(); } };
+      }
     };
   }
   return { open, merge, applyOp };
