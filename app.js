@@ -257,20 +257,20 @@ SHEETS.news = id => { const p = find(id); return p && { title: esc(p.data.title)
 
 // 寫新聞、審稿、修改已刊出的，都用同一張表單
 ACTIONS.writeNews = async el => openSheet('write', el.dataset.id || '', { from: el.dataset.from || '' });
-function newsForm(id = '', from = '') {
+function newsForm(id = '', from = '', quick = false) {
   const p = find(id), src = CD.find(from), s = src?.data || {}, staff = Store.staff, review = staff && p && !isPublished(p);
-  return `<form data-form="news" data-id="${esc(id)}" data-from="${esc(from)}">${src && !s.open ? `<p class="note gapb">這是不公開的行動，改寫成外界看得到的結果，不要照抄，也不要寫出是${esc(src.who.join('、'))}做的。</p>` : ''}
+  return `<form data-form="news" data-id="${esc(id)}" data-from="${esc(from)}"${quick ? ' data-quick' : ''}>${quick ? warForm(p) : ''}${src && !s.open ? `<p class="note gapb">這是不公開的行動，改寫成外界看得到的結果，不要照抄，也不要寫出是${esc(src.who.join('、'))}做的。</p>` : ''}
     <label>標題<input name="title" required maxlength="120" value="${esc(p ? p.data.title : s.title || '')}"></label>
     <label>內文<textarea name="body" required maxlength="8000" class="tall">${esc(p ? p.data.body : s.text || '')}</textarea></label>
     ${staff ? `<label>新聞日期<input name="date" type="date" required value="${esc(p?.data.date || today())}"></label>
-    <label>圖片<small>會自動縮小</small><input name="pic" type="file" accept="image/*"></label>${p && picOf(id) ? '<label class="check"><input type="checkbox" name="nopic"><b>移除現在的圖片</b></label>' : ''}${warForm(p)}` : ''}
+    <label>圖片<small>會自動縮小</small><input name="pic" type="file" accept="image/*"></label>${p && picOf(id) ? '<label class="check"><input type="checkbox" name="nopic"><b>移除現在的圖片</b></label>' : ''}${quick ? '' : warForm(p)}` : ''}
     <div class="row"><button class="primary">${!staff ? (p ? '重新送審' : '送審') : review ? '通過並發布' : p ? '儲存' : '發布'}</button>${!staff && p ? `<button type="button" class="link red" data-act="del" data-id="${esc(id)}">撤回</button>` : ''}</div></form>`;
 }
 SHEETS.write = (id, o) => {
   const p = find(id);
   if (id && !p) return null;
   const review = Store.staff && p && !isPublished(p), why = p?.data.status === 'returned' ? `<p class="note gapb">${esc(p.data.by || '記者團')}退回：${esc(p.data.reason)}</p>` : '';
-  return { title: review ? `審稿　${esc(credit(p))}` : p ? '修改新聞' : '寫新聞', body: why + newsForm(id, o.from)
+  return { title: review ? `審稿　${esc(credit(p))}` : p ? '修改新聞' : o.quick ? '標戰況' : '寫新聞', body: why + newsForm(id, o.from, o.quick)
     + (review ? `${p.data.status === 'submitted' ? `<form class="say" data-form="backNews" data-id="${esc(id)}"><input name="reason" required maxlength="300" placeholder="退回理由" aria-label="退回理由"><button>退回修改</button></form>` : ''}<p class="gap"><button class="link red" data-act="del" data-id="${esc(id)}">刪除稿件</button></p>` : '') };
 };
 SUBMIT.news = async (v, form) => {
@@ -332,6 +332,7 @@ async function checkVersion() {
   try {
     const live = (await (await fetch('index.html', { cache: 'no-store' })).text()).match(/app\.js\?v=([\w-]+)/)?.[1];
     if (!live || live === VERSION || sessionStorage.getItem('newsroom.ver') === live) return;
+    if (job) return; // 推演跑到一半不換
     if (tab === 'floor' ? !floorIdle() : typing('#view') || typing('#sheet')) return;
     sessionStorage.setItem('newsroom.ver', live); // 同一版只換一次，避免一直重新整理
     location.reload();

@@ -1,5 +1,5 @@
 // 總覽：左邊是情境日期和正在發言，右邊是地圖；下面是現在要處理的事。
-const mapHtml = () => '<div class="mapwrap" id="warmap"></div><ul class="legend" id="warlegend"></ul>'; // 內容由 warDraw 畫
+const mapHtml = () => '<div class="mapwrap" id="warmap"></div><ul class="legend" id="warlegend"></ul>' + (Store.staff ? '<div class="row mapdo"><button data-act="warNew">標戰況</button></div>' : ''); // 內容由 warDraw 畫
 
 /* ---------- 地圖上的戰況 ---------- */
 // 戰況存在新聞裡（data.wars）。地圖照刊出的順序累積，新聞刪掉或改掉，地圖就跟著還原。
@@ -54,7 +54,10 @@ function warRow(e, i, S) {
 }
 const warInput = el => el.closest('form').elements.wars, warList = el => JSON.parse(warInput(el).value || '[]');
 const warRows = (l, id) => { const S = warState(warNews().filter(p => p.id !== id)); return l.map((e, i) => warRow(e, i, S)).join(''); };
-const warSet = (el, l) => { const f = el.closest('form'); f.elements.wars.value = l.length ? JSON.stringify(l) : ''; f.querySelector('[data-rows]').innerHTML = warRows(l, f.dataset.id); };
+// 從地圖按「標戰況」進來時，標題和內文跟著戰況自動寫好，改過就不再動
+const warWords = (f, l) => { if (f.dataset.quick === undefined) return; const t = l.map(WarMap.say).join('；'); for (const [k, v] of [['title', t.slice(0, 120)], ['body', t && t + '。']]) if (!f.elements[k].value || f.elements[k].value === f.elements[k].dataset.auto) f.elements[k].value = f.elements[k].dataset.auto = v; };
+ACTIONS.warNew = async () => { openSheet('write', '', { quick: true }); return ACTIONS.warAdd($('#sheet [data-act=warAdd]')); };
+const warSet = (el, l) => { const f = el.closest('form'); warWords(f, l); f.elements.wars.value = l.length ? JSON.stringify(l) : ''; f.querySelector('[data-rows]').innerHTML = warRows(l, f.dataset.id); };
 const warForm = p => { const l = p ? warsOf(p) : []; return `<label>地圖戰況<small>會改變總覽地圖並播放動畫</small></label><div class="warset"><input type="text" name="wars" hidden value="${l.length ? esc(JSON.stringify(l)) : ''}"><div data-rows style="display:contents">${warRows(l, p?.id)}</div><div class="row"><button type="button" data-act="warAdd">加一場戰況</button><span class="mute" data-hint></span></div></div>`; };
 ACTIONS.warAdd = async el => {
   const f = el.closest('form'), t = `${f.elements.title.value} ${f.elements.body.value}`, l = warList(el), S = warState(warNews().filter(p => p.id !== f.dataset.id)), on = n => !S.gone.has(n), all = Object.keys(WarMap.LAND).filter(on), here = lands().filter(n => all.includes(n)), said = warNames(t).filter(on), kind = warGuess(t) || 'duel';
@@ -75,19 +78,26 @@ document.addEventListener('change', ev => {
 document.addEventListener('input', ev => { const f = ev.target.closest?.('form[data-form=news]'), h = f?.querySelector('[data-hint]'); if (h) h.textContent = !f.elements.wars.value && warGuess(`${f.elements.title.value} ${f.elements.body.value}`) ? '內文寫到戰事，要標到地圖上就按這裡' : ''; });
 // 發布前檢查填得對不對
 function warCheck(form) {
-  const raw = JSON.parse(form.elements.wars?.value || '[]'), l = cleanWars(raw), S = warState(warNews().filter(p => p.id !== form.dataset.id)), { short, LAND, KIND } = WarMap;
+  const l = cleanWars(JSON.parse(form.elements.wars?.value || '[]')), bad = warBad(l, warState(warNews().filter(p => p.id !== form.dataset.id)));
+  if (bad) throw new Error(bad);
+  return l;
+}
+// 和地圖對不上就回一句原因，沒問題回空字串
+function warBad(l, S) {
+  const { short, LAND, KIND } = WarMap;
   for (const e of l) {
     const bad = [['civil', 'fix'].includes(e.kind) ? e.b : e.a, e.b, e.kind === 'carve' ? e.c : e.b].find(n => S.gone.has(n)), both = (S.occ[e.b] || []).some(o => o.by === e.a), also = l.some(x => x !== e && x.b === e.b);
-    if (bad) throw new Error(`${short(bad)}已經從地圖上消失`);
-    if (e.a === e.b && !['civil', 'fix'].includes(e.kind)) throw new Error('交戰的兩國不能相同');
-    if (!LAND[e.a] && ['swap', 'fall2'].includes(e.kind)) throw new Error(`${e.a}不在地圖上，不能選「${KIND[e.kind][0]}」`);
+    if (bad) return `${short(bad)}已經從地圖上消失`;
+    if (e.a === e.b && !['civil', 'fix'].includes(e.kind)) return '交戰的兩國不能相同';
+    if (!LAND[e.a] && ['swap', 'fall2'].includes(e.kind)) return `${e.a}不在地圖上，不能選「${KIND[e.kind][0]}」`;
+    if (e.kind === 'carve' && (!e.c || e.c === e.a || e.c === e.b)) return '兩國瓜分要選兩個不同的佔領國';
     if (also) continue;
-    if (e.kind === 'retake' && !S.occ[e.b]) throw new Error(`${short(e.b)}目前沒有被佔領`);
-    if (e.kind === 'leave' && !both && S.block[e.b] !== e.a) throw new Error(`${short(e.a)}目前沒有佔領或封鎖${short(e.b)}`);
-    if (e.kind === 'fix' && !S.hurt[e.b]) throw new Error(`${short(e.b)}目前沒有受損`);
-    if (e.kind === 'truce' && !both && !(S.occ[e.a] || []).some(o => o.by === e.b) && !S.war.some(w => w.includes(e.a) && w.includes(e.b))) throw new Error(`${short(e.a)}和${short(e.b)}目前沒有交戰`);
+    if (e.kind === 'retake' && !S.occ[e.b]) return `${short(e.b)}目前沒有被佔領`;
+    if (e.kind === 'leave' && !both && S.block[e.b] !== e.a) return `${short(e.a)}目前沒有佔領或封鎖${short(e.b)}`;
+    if (e.kind === 'fix' && !S.hurt[e.b]) return `${short(e.b)}目前沒有受損`;
+    if (e.kind === 'truce' && !both && !(S.occ[e.a] || []).some(o => o.by === e.b) && !S.war.some(w => w.includes(e.a) && w.includes(e.b))) return `${short(e.a)}和${short(e.b)}目前沒有交戰`;
   }
-  return l;
+  return '';
 }
 ACTIONS.landOrders = async el => { filter = { q: el.dataset.n, own: false }; orderPage = 'list'; tab = 'orders'; scrollTo(0, 0); };
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.land')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
