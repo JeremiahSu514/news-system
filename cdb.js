@@ -1,4 +1,4 @@
-// 危機資料層：指令、傳信、人物、戰役等都在 cd_items 這張表。讀取看資料庫權限，寫入一律呼叫資料庫函式。
+// 國家行動和房間設定的資料層，都在 cd_items 這張表。讀取看資料庫權限，寫入一律呼叫資料庫函式。
 window.CD = (() => {
   const map = new Map(), files = {};
   let ready = '', stop = null, since = '', cb = () => {}, again;
@@ -50,7 +50,7 @@ window.CD = (() => {
     },
     async file(id) { return files[id] ||= check(await Store.client().from('cd_files').select('name,type,data').eq('item', id).maybeSingle()); },
     async upload(id, f) { delete files[id]; await api.call('cd_file', { p_item: id, p_name: f.name, p_type: f.type, p_data: f.data }); },
-    // 看得到的範圍變了（總監改設定、換陣營、換人物）：整份重讀。五十幾台電腦錯開，不要同一秒一起讀
+    // 看得到的範圍變了（改設定、換國家）：整份重讀。五十幾台電腦錯開，不要同一秒一起讀
     reload() { clearTimeout(again); again = setTimeout(async () => { try { await api.load(); cb(); } catch { /* 定時核對會再補 */ } }, 200 + Math.random() * 2500); },
     async verify() {
       if (!Store.room || ready !== 'ok') return;

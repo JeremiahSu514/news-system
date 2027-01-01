@@ -17,23 +17,18 @@ const pad2 = n => String(n).padStart(2, '0');
 const { linkify } = DocView;
 const GROUP = { chair: '主席團', press: '記者團', member: '代表團' };
 
-/* ---------- 危機資料的共用讀法 ---------- */
-const conf = () => ({ open: true, timer: 120, credits: 20, visible: 'names', clock: '', approval: true, autoclose: false, title: '', deputies: [], ...CD.items('setting')[0]?.data });
-const isDir = () => Store.main || (Store.staff && conf().deputies.includes(Store.me));
+/* ---------- 共用讀法 ---------- */
+const conf = () => ({ open: true, timer: 120, title: '', deputies: [], ...CD.items('setting')[0]?.data });
+const isDir = () => Store.main || (Store.staff && conf().deputies.includes(Store.me)); // 主席團全員，見 desk.js 的 loadPeople
 const myLand = () => Store.staff ? '' : Store.seat?.name || '';
-const casts = () => CD.items('cast');
-const castOf = n => casts().filter(c => c.data.country === n && !c.data.out).at(-1);
-const partOf = (kind, c) => c && CD.items(kind).find(x => x.data.ref === c.id);
-const cabinets = () => CD.items('cabinet');
-const cabName = id => CD.find(id)?.data.name || '';
-const cabOf = n => castOf(n)?.cabinet || null;
+const today = () => Timeline.now(items); // 情境日期
+const stamp = () => new Date(Date.now() + live.skew).toISOString();
 const COUNTRIES = '約旦、阿拉伯聯合大公國、巴林、突尼西亞、阿爾及利亞、吉布地、沙烏地阿拉伯、蘇丹、敘利亞、索馬利亞、伊拉克、阿曼、巴勒斯坦、卡達、葛摩、科威特、黎巴嫩、利比亞、埃及、摩洛哥、茅利塔尼亞、葉門'.split('、');
 const countryList = () => `<datalist id="countries">${COUNTRIES.map(n => `<option value="${n}">`).join('')}</datalist>`;
-// 會場裡的國家：已經選了國家的代表，加上有人物卡的國家
-const lands = () => [...new Set([...seats.filter(s => s.kind === 'member').map(s => s.name), ...casts().filter(c => !c.data.out).map(c => c.data.country)])].filter(Boolean)
+// 會場裡的國家：已經選了國家的代表
+const lands = () => [...new Set(seats.filter(s => s.kind === 'member').map(s => s.name))].filter(Boolean)
   .sort((a, b) => (COUNTRIES.indexOf(a) + 1 || 99) - (COUNTRIES.indexOf(b) + 1 || 99) || a.localeCompare(b, 'zh-Hant'));
 const landPick = (name, { skip = [], on = [], type = 'checkbox' } = {}) => `<div class="landpick">${lands().filter(n => !skip.includes(n)).map(n => `<label><input type="${type}" name="${name}" value="${esc(n)}"${on.includes(n) ? ' checked' : ''}><span>${esc(n)}</span></label>`).join('') || '<p class="mute">還沒有國家進場。</p>'}</div>`;
-const face = (c, size = '') => { const p = partOf('profile', c)?.data.pic; return `<span class="face ${size}"${p ? ` style="background-image:url(${esc(p)})"` : ''}>${p ? '' : esc((c?.data.country || c?.data.name || '？').slice(0, 1))}</span>`; };
 
 /* ---------- 訊息 ---------- */
 function toast(msg) {
@@ -42,7 +37,7 @@ function toast(msg) {
   requestAnimationFrame(() => t.classList.add('on'));
   clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 3800);
 }
-async function run(fn) { try { await fn(); } catch (e) { toast(/schema cache|does not exist/.test(e.message) ? '後台還沒有安裝危機功能，請總監先執行 crisis.sql' : '失敗：' + e.message); } }
+async function run(fn) { try { await fn(); } catch (e) { toast(/schema cache|does not exist/.test(e.message) ? '後台還沒有安裝國家行動的資料表，請總監先執行 crisis.sql' : '失敗：' + e.message); } }
 
 /* ---------- 更新畫面 ---------- */
 // 使用者正在填寫的區塊先不重畫，填完再補上
@@ -74,35 +69,31 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ICON = {
   home: 'M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z', feed: 'M5 5h11v14H7a2 2 0 0 1-2-2zM16 9h3v8a2 2 0 0 1-2 2M8 9h5M8 12.5h5M8 16h3', media: 'M12 13a1.6 1.6 0 1 0 0-3.2 1.6 1.6 0 0 0 0 3.2zM12 13v7M8 15.5a5.7 5.7 0 0 1 0-8M16 15.5a5.7 5.7 0 0 0 0-8M5.3 18a9.3 9.3 0 0 1 0-13.2M18.700 18a9.300 9.300 0 0 0 0-13.200',
   progress: 'M6 5v14M6 7h11l-2.500 3L17 13H6', speak: 'M12 4a3 3 0 0 1 3 3v4a3 3 0 0 1-6 0V7a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v3M9 20h6', floor: 'M4 5h16v10H4zM12 15v4M8 19h8', docs: 'M7 4h7l4 4v12H7zM14 4v4h4M10 12h5M10 15.500h5',
-  orders: 'M6 4h12v16l-3-2-3 2-3-2-3 2zM9 9h6M9 12.500h6', talks: 'M4 6h16v10H10l-4 3.500V16H4z', battles: 'M12 4l7 3v5c0 4-3 6.500-7 8-4-1.500-7-4-7-8V7z', announce: 'M5 10v4h3l7 4V6l-7 4zM18 9.500a4 4 0 0 1 0 5', cast: 'M12 12a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM5 20c.600-4 3.400-6 7-6s6.400 2 7 6', gone: 'M7 20V10a5 5 0 0 1 10 0v10M5 20h14M10 11h4M12 9v5',
-  reading: 'M12 7c-2-1.600-4.500-2-8-2v12c3.500 0 6 .400 8 2 2-1.600 4.500-2 8-2V5c-3.500 0-6 .400-8 2zM12 7v12', notes: 'M5 19l1-4L16 5l3 3L9 18zM14 7l3 3', stats: 'M5 20V11M10 20V5M15 20v-7M20 20V8', setup: 'M5 7h8M17 7h2M5 12h2M11 12h8M5 17h6M15 17h4M15 5v4M9 10v4M13 15v4', cabinets: 'M4 20V9l8-5 8 5v11M4 20h16M9 20v-7M15 20v-7', people: 'M9 11.500a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3.500 19c.400-3.400 2.500-5 5.500-5s5.100 1.600 5.500 5M16 6a3 3 0 0 1 0 5.500M17.500 14.200c1.800.700 2.800 2.300 3 4.800',
+  orders: 'M6 4h12v16l-3-2-3 2-3-2-3 2zM9 9h6M9 12.500h6',
+  people: 'M9 11.500a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3.500 19c.400-3.400 2.500-5 5.500-5s5.100 1.600 5.500 5M16 6a3 3 0 0 1 0 5.500M17.500 14.200c1.800.700 2.800 2.300 3 4.800',
+  sim: 'M12 4l1.800 4.700L18.500 10.500l-4.700 1.800L12 17l-1.800-4.700L5.500 10.500l4.700-1.800zM18 15.500l.800 1.900 1.900.800-1.900.800-.800 1.900-.800-1.900-1.900-.800 1.900-.800z', screen: 'M3.500 5h17v11h-17zM8 20h8M12 16v4M10.500 8.500v4l3.500-2z',
   rooms: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', me: 'M12 9.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5zM12 4v2.500M12 17.500V20M4 12h2.500M17.500 12H20M6.300 6.300l1.800 1.800M15.900 15.900l1.800 1.800M17.700 6.300l-1.800 1.800M8.100 15.900l-1.800 1.800', bell: 'M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 20.500h4', help: 'M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.700.300-1 .800-1 1.700M12 16.500v.100', menu: 'M4 7h16M4 12h16M4 17h16', close: 'M6 6l12 12M18 6L6 18', out: 'M14 5H6v14h8M11 12h9M17 9l3 3-3 3'
 };
 const icon = k => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg>`;
 // 側邊選單；手機收在「更多」裡
-const NAV = () => {
-  const s = Store.staff, war = s || CD.items('battle').length;
-  return [
-    ['', [['home', '總覽']]],
-    ['新聞', [['feed', '新聞報導'], ['orders', '投稿平台'], ['media', '當地媒體'], ['progress', '推演進程']]],
-    ['議場', [['speak', '發言登記'], ['floor', Store.chair ? '主持台' : '會場'], ['docs', '文件']]],
-    ['危機', [['talks', '傳信'], war && ['battles', '戰役'], ['announce', '公告'], ['cast', s ? '人物' : '我的人物'], ['gone', '退場名冊']]],
-    s && ['後台', [['reading', '閱讀清單'], ['notes', '代表評註'], ['stats', '統計']]],
-    isDir() && ['總監', [['setup', '危機設定'], ['cabinets', '陣營'], Store.main && ['people', '成員'], ['rooms', '房間列表']]]
-  ].filter(Boolean).map(([t, l]) => [t, l.filter(Boolean)]);
-};
-const CRISIS = ['orders', 'talks', 'battles', 'announce', 'cast', 'gone', 'reading', 'notes', 'stats', 'setup', 'cabinets'];
+const NAV = () => [
+  ['', [['home', '總覽']]],
+  ['新聞', [['feed', '新聞報導'], ['orders', '投稿平台'], ['media', '當地媒體']]],
+  ['議場', [['speak', '發言登記'], ['floor', Store.chair ? '主持台' : '會場'], ['docs', '文件']]],
+  ['推演', [['progress', '推演進程'], Store.staff && ['sim', 'AI 推演']]],
+  Store.main && ['總監', [['people', '成員'], ['rooms', '房間列表']]]
+].filter(Boolean).map(([t, l]) => [t, l.filter(Boolean)]);
 const canSee = k => k === 'me' || (k === 'rooms' && Store.room) || NAV().some(([, l]) => l.some(([x]) => x === k));
 const navButton = ([k, t]) => { const n = window.badge?.(k); return `<button class="${k === tab ? 'on' : ''}" data-tab="${k}"${k === tab ? ' aria-current="page"' : ''}>${icon(k)}<span>${t}</span>${n ? `<b class="dot">${n > 99 ? '99+' : n}</b>` : ''}</button>`; };
 const put = (el, html) => { if (el && el._html !== html) { el.innerHTML = html; el._html = html; } }; // 沒變就不動，避免閃動
 function renderNav() {
-  put($('#side'), `<div class="brand"><img src="mark.png" alt=""><div><h1>議場新聞系統</h1><small>${esc(conf().title || '房號 ' + Store.room)}</small></div></div>
+  put($('#sideIn'), `<div class="brand"><img src="mark.png" alt=""><div><h1>議場新聞系統</h1><small>${esc(conf().title || '房號 ' + Store.room)}</small></div></div>
     <nav aria-label="主選單">${NAV().map(([t, l]) => `${t ? `<h2>${t}</h2>` : ''}${l.map(navButton).join('')}`).join('')}</nav>
-    <div class="who">${navButton(['me', esc(Store.seat?.name || Store.user)])}<span class="tag">${Store.main ? '總監' : isDir() ? '副總監' : GROUP[Store.role]}</span></div>`);
-  put($('#dock'), [['home', '總覽'], ['feed', '新聞'], ['orders', '投稿'], ['talks', '傳信']].map(navButton).join('') + `<button data-act="menu">${icon('menu')}<span>更多</span></button>`);
+    <div class="who">${navButton(['me', esc(Store.seat?.name || Store.user)])}<span class="tag">${Store.main ? '總監' : GROUP[Store.role]}</span></div>`);
+  put($('#dock'), [['home', '總覽'], ['feed', '新聞'], ['orders', '投稿'], ['docs', '文件']].map(navButton).join('') + `<button data-act="menu">${icon('menu')}<span>更多</span></button>`);
   const n = window.unread?.() || 0;
   put($('#top'), `<button class="tick" data-act="ticker">${tickerHtml()}</button>
-    <div class="crisisclock"><small>危機時鐘</small><b>${esc(conf().clock || '未設定')}</b></div>
+    <div class="crisisclock"><small>情境日期</small><b>${Timeline.full(today())}</b></div>
     <button class="round" data-act="help" aria-label="使用說明">${icon('help')}</button>
     <button class="round" data-act="bell" aria-label="通知${n ? `，${n} 則未讀` : ''}">${icon('bell')}${n ? `<b class="dot">${n > 99 ? '99+' : n}</b>` : ''}</button>`);
 }
@@ -121,16 +112,16 @@ function render(view = true, panel = true) {
   document.body.classList.toggle('inside', inside);
   if (!inside) { tab = 'home'; closeSheet(); }
   else if (!canSee(tab)) tab = 'home';
-  document.body.classList.toggle('at-home', tab === 'home'); // 總覽已經有大字時鐘
+  document.body.classList.toggle('at-home', tab === 'home'); // 總覽已經有大字日期
   document.body.classList.toggle('on-floor', inside && tab === 'floor');
   floorFollow();
   if (!inside) return viewGate();
-  renderNav();
-  if (view) CRISIS.includes(tab) && CD.state === 'missing' ? viewMissing() : VIEWS[tab]();
+  renderNav(); monitor();
+  if (view) tab === 'orders' && CD.state === 'missing' ? viewMissing() : VIEWS[tab]();
   if (panel) renderSheet();
   paint();
 }
-const viewMissing = () => { $('#view').innerHTML = head('尚未安裝') + `<div class="card"><h3>後台還缺危機功能的資料表</h3><p class="body">總監到 Supabase 的 SQL Editor，把 <b class="code">crisis.sql</b> 整份貼上執行一次，再重新整理這個頁面。新聞、發言、主持台和文件不受影響。</p></div>`; };
+const viewMissing = () => { $('#view').innerHTML = head('尚未安裝') + `<div class="card"><h3>後台還缺國家行動的資料表</h3><p class="body">總監到 Supabase 的 SQL Editor，把 <b class="code">crisis.sql</b> 整份貼上執行一次，再重新整理這個頁面。新聞、發言、主持台和文件不受影響。</p></div>`; };
 
 /* ---------- 右側面板 ---------- */
 const box = () => $('#sheet');
@@ -220,15 +211,21 @@ SUBMIT.join = async v => { await Store.useCode(v.code); localStorage.removeItem(
 SUBMIT.country = async v => { await Store.pickCountry(v.name); await enter(); };
 
 /* ---------- 新聞報導 ---------- */
-const DESK = { name: '記者團', real: '' };
-const newsPost = (title, body, a = agenda()) => ({ form: 'Breaking News', title, body, status: 'published', station: DESK, agendaTitle: a?.data.title || '', agendaId: a?.id || '' });
+// 一則新聞的進程：submitted 待審 → published 已刊出，或 returned 退回修改。
+// 代表只能送審（資料庫也會擋）；記者團和主席團可以直接發布，也可以審稿
+const DESK = { name: '記者團', real: '' }, GUEST = '代表供稿';
+const DRAFT = { submitted: ['待審', 'orange'], returned: ['退回', 'red'], published: ['已刊出', 'green'] };
+const newsPost = (title, body, a = agenda(), date = today()) => ({ form: 'Breaking News', title, body, status: 'published', station: DESK, agendaTitle: a?.data.title || '', agendaId: a?.id || '', date, at: stamp() });
 const isLocal = p => p.data.form === '當地報導';
-const news = () => by('post').filter(p => isPublished(p) && !isLocal(p));
-const newsNo = p => news().indexOf(p) + 1;
+const pubAt = p => p.data.at || p.created_at; // 代表的稿子以通過的時間為準，不是送出的時間
+const news = () => by('post').filter(p => isPublished(p) && !isLocal(p)).sort((a, b) => Date.parse(pubAt(a)) - Date.parse(pubAt(b)));
+const drafts = () => by('post').filter(p => ['submitted', 'returned'].includes(p.data.status));
+const credit = p => p.data.form === GUEST ? seats.find(s => s.id === p.seat)?.name || p.data.from : '';
+const dayOf = p => p.data.date ? Timeline.full(p.data.date) : clock(pubAt(p));
 const picOf = id => CD.items('pic').filter(x => x.data.post === id && x.data.file).at(-1);
 const picture = id => { const p = picOf(id); return p ? `<img class="newspic" data-pic="${esc(p.id)}" data-at="${esc(p.updated_at)}" alt="">` : ''; };
 let openNews = '';
-const showTools = p => Store.staff ? `<div class="row noprint"><button data-act="writeNews" data-id="${esc(p.id)}">修改</button>${by('floor').at(-1)?.data.show === p.id ? '<button data-act="hideDoc">收起投影</button>' : `<button data-act="showDoc" data-id="${esc(p.id)}">投影</button>`}<button class="link red" data-act="del" data-id="${esc(p.id)}">刪除</button></div>` : '';
+const showTools = p => Store.staff ? `<div class="row noprint"><button data-act="writeNews" data-id="${esc(p.id)}">修改</button>${showItem()?.data.show === p.id ? '<button data-act="hideDoc">收起投影</button>' : `<button data-act="showDoc" data-id="${esc(p.id)}">投影</button>`}<button class="link red" data-act="del" data-id="${esc(p.id)}">刪除</button></div>` : '';
 const repliesOf = id => by('reply').filter(r => r.data.postId === id);
 const speaker = r => seats.find(s => s.id === r.seat)?.name || r.data.from || r.data.station;
 const myName = () => Store.seat?.name || (Store.chair ? '主席團' : Store.staff ? '記者團' : '');
@@ -237,48 +234,67 @@ function replies(id) {
   return fold('r' + id, `回應${list.length ? `<b class="num">${list.length}</b>` : ''}`, list.map(r => `<div class="reply"><b>${esc(speaker(r))}</b><span>${esc(r.data.text)}</span>${mine(r) ? `<button class="link red" data-act="del" data-id="${esc(r.id)}">刪除</button>` : ''}</div>`).join('')
     + `<form class="say" data-form="reply" data-id="${esc(id)}"><input name="text" required maxlength="1000" placeholder="回應" aria-label="回應"><button>送出</button></form>`, 'replies noprint');
 }
+const byline = p => credit(p) ? `<span class="tag blue">${esc(credit(p))}供稿</span>` : '';
 VIEWS.feed = () => {
-  const list = news().reverse(), lead = list.find(p => p.id === openNews) || list[0], a = agenda();
+  const list = news().reverse(), lead = list.find(p => p.id === openNews) || list[0], a = agenda(), wait = Store.staff ? drafts().filter(p => p.data.status === 'submitted') : [];
   const places = situation().slice(0, 4), local = by('post').filter(p => isPublished(p) && isLocal(p)).slice(-3).reverse();
-  $('#view').innerHTML = head('新聞報導', '', Store.staff ? '<button class="primary noprint" data-act="writeNews">寫新聞</button><button data-act="print" class="noprint">列印</button>' : '')
+  $('#view').innerHTML = head('新聞報導', '', `<button class="primary noprint" data-act="writeNews">寫新聞</button>${Store.staff ? '<button data-act="print" class="noprint">列印</button>' : ''}`)
+    + (wait.length ? `<section class="card noprint"><div class="row"><h3>待審稿件</h3><b class="num push">${wait.length}</b></div>${draftRows(wait)}</section>` : '')
     + `<div class="bento">
-    <article class="card hero">${lead ? `<div class="row"><span class="breaking">Breaking News</span><span class="tag">模擬</span><span class="mute">${esc(lead.data.agendaTitle)}　${esc(clock(lead.created_at))}</span></div>
+    <article class="card hero">${lead ? `<div class="row"><span class="breaking">Breaking News</span><span class="tag">模擬</span>${byline(lead)}<span class="mute">${esc(dayOf(lead))}　${esc(lead.data.agendaTitle)}</span></div>
       <h3>${esc(lead.data.title)}</h3>${picture(lead.id)}${lead.data.lead ? `<p class="body">${linkify(lead.data.lead)}</p>` : ''}<div class="body">${linkify(lead.data.body)}</div>${showTools(lead)}${replies(lead.id)}` : '<h3>還沒有新聞</h3>'}</article>
     <section class="card tile noprint"><div class="row"><small>目前議程</small>${more('progress')}</div><b class="figure">${a ? agendaNo(a) : '—'}</b><h3>${a ? esc(a.data.title) : '尚未開始'}</h3>${a ? `<span class="tag ${a === current() ? 'green' : ''}">${a === current() ? '進行中' : '已結束'}</span>` : ''}</section>
     <section class="card tile noprint"><div class="row"><small>正在發言</small>${more('speak', Store.staff ? '查看' : '登記')}</div><div data-live="speaker">${speakerTile()}</div></section>
     <section class="card tile half noprint"><div class="row"><small>目前局勢</small>${more('progress')}</div>${places.length ? stateRows(places) : '<p class="mute">第一個議程結束後更新。</p>'}</section>
     <section class="card tile half noprint"><div class="row"><small>當地媒體</small>${more('media')}</div>${local.map(p => `<button class="headline" data-tab="media"><small style="--c:${outletColor(p)}">${esc(p.data.station.name)}</small>${esc(p.data.title)}</button>`).join('') || '<p class="mute">還沒有報導。</p>'}</section>
     </div>
-    ${list.length > 1 ? `<h3 class="sec noprint">所有新聞</h3><div class="grid noprint">${list.map(p => `<button class="card story${p === lead ? ' on' : ''}" data-act="openNews" data-id="${esc(p.id)}"><small>${esc(clock(p.created_at))}</small><b>${esc(p.data.title)}</b><span>${esc(String(p.data.lead || p.data.body || '').slice(0, 90))}</span></button>`).join('')}</div>` : ''}`;
+    ${list.length > 1 ? `<h3 class="sec noprint">所有新聞</h3><div class="grid noprint">${list.map(p => `<button class="card story${p === lead ? ' on' : ''}" data-act="openNews" data-id="${esc(p.id)}"><small>${esc(dayOf(p))}${credit(p) ? `　${esc(credit(p))}供稿` : ''}</small><b>${esc(p.data.title)}</b><span>${esc(String(p.data.lead || p.data.body || '').slice(0, 90))}</span></button>`).join('')}</div>` : ''}`;
 };
 ACTIONS.openNews = async el => { openNews = el.dataset.id; scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' }); };
-SHEETS.news = id => { const p = find(id); return p && { title: esc(p.data.title), body: `<p class="row"><span class="breaking">快訊</span><span class="tag">模擬</span><span class="mute">${esc(clock(p.created_at))}</span></p>${picture(id)}<div class="body read">${linkify(p.data.body)}</div><div class="row gap"><button data-act="readNews" data-id="${esc(id)}">到新聞報導</button></div>` }; };
-// 寫新聞：可以從指令或戰役帶入，也可以改已發布的
+SHEETS.news = id => { const p = find(id); return p && { title: esc(p.data.title), body: `<p class="row"><span class="breaking">快訊</span><span class="tag">模擬</span>${byline(p)}<span class="mute">${esc(dayOf(p))}</span></p>${picture(id)}<div class="body read">${linkify(p.data.body)}</div><div class="row gap"><button data-act="readNews" data-id="${esc(id)}">到新聞報導</button></div>` }; };
+
+// 寫新聞、審稿、修改已刊出的，都用同一張表單
 ACTIONS.writeNews = async el => openSheet('write', el.dataset.id || '', { from: el.dataset.from || '' });
-SHEETS.write = (id, o) => {
-  const p = find(id), src = CD.find(o.from), s = src?.data || {};
-  if (id && !p) return null;
-  const text = p ? p.data.body : src?.kind === 'directive' ? s.text : src ? CD.items('plan').filter(x => x.data.ref === src.id).sort((a, b) => a.data.side - b.data.side).map(x => `${s.sides[x.data.side].lead}：${x.data.text}`).join('\n\n') : '';
-  const names = src ? (src.kind === 'directive' ? (s.open ? [] : src.who) : s.sides.flatMap(x => [x.lead, ...x.with])) : [];
-  return { title: p ? '修改新聞' : '寫新聞', body: `<form data-form="news" data-id="${esc(id)}">${names.length ? `<p class="note">${src.kind === 'directive' ? '這是不公開的指令' : '作戰計畫雙方互相看不到'}，改寫成外界看得到的結果，不要照抄，也不要寫出是${esc(names.join('、'))}做的。</p>` : ''}
+function newsForm(id = '', from = '') {
+  const p = find(id), src = CD.find(from), s = src?.data || {}, staff = Store.staff, review = staff && p && !isPublished(p);
+  return `<form data-form="news" data-id="${esc(id)}" data-from="${esc(from)}">${src && !s.open ? `<p class="note gapb">這是不公開的行動，改寫成外界看得到的結果，不要照抄，也不要寫出是${esc(src.who.join('、'))}做的。</p>` : ''}
     <label>標題<input name="title" required maxlength="120" value="${esc(p ? p.data.title : s.title || '')}"></label>
-    <label>內文<textarea name="body" required maxlength="8000" class="tall">${esc(text)}</textarea></label>
-    <label>圖片<small>會自動縮小</small><input name="pic" type="file" accept="image/*"></label>${p && picOf(id) ? '<label class="check"><input type="checkbox" name="nopic"><b>移除現在的圖片</b></label>' : ''}
-    <button class="primary">${p ? '儲存' : '發布'}</button></form>` };
+    <label>內文<textarea name="body" required maxlength="8000" class="tall">${esc(p ? p.data.body : s.text || '')}</textarea></label>
+    ${staff ? `<label>新聞日期<input name="date" type="date" required value="${esc(p?.data.date || today())}"></label>
+    <label>圖片<small>會自動縮小</small><input name="pic" type="file" accept="image/*"></label>${p && picOf(id) ? '<label class="check"><input type="checkbox" name="nopic"><b>移除現在的圖片</b></label>' : ''}` : ''}
+    <div class="row"><button class="primary">${!staff ? (p ? '重新送審' : '送審') : review ? '通過並發布' : p ? '儲存' : '發布'}</button>${!staff && p ? `<button type="button" class="link red" data-act="del" data-id="${esc(id)}">撤回</button>` : ''}</div></form>`;
+}
+SHEETS.write = (id, o) => {
+  const p = find(id);
+  if (id && !p) return null;
+  const review = Store.staff && p && !isPublished(p), why = p?.data.status === 'returned' ? `<p class="note gapb">${esc(p.data.by || '記者團')}退回：${esc(p.data.reason)}</p>` : '';
+  return { title: review ? `審稿　${esc(credit(p))}` : p ? '修改新聞' : '寫新聞', body: why + newsForm(id, o.from)
+    + (review ? `${p.data.status === 'submitted' ? `<form class="say" data-form="backNews" data-id="${esc(id)}"><input name="reason" required maxlength="300" placeholder="退回理由" aria-label="退回理由"><button>退回修改</button></form>` : ''}<p class="gap"><button class="link red" data-act="del" data-id="${esc(id)}">刪除稿件</button></p>` : '') };
 };
 SUBMIT.news = async (v, form) => {
-  const id = form.dataset.id, file = form.elements.pic.files[0], src = sheet?.from;
-  const pic = file && await shrink(file, 1280), old = id && picOf(id);
+  const id = form.dataset.id, old = id && find(id), a = agenda();
+  if (!Store.staff) {
+    const data = { form: GUEST, station: { name: myLand(), real: '' }, from: myLand(), agendaTitle: a?.data.title || '', agendaId: a?.id || '', date: today(), ...old?.data, title: v.title, body: v.body, status: 'submitted', reason: '' };
+    if (old) await Store.update(id, data, old.data.status); else await Store.add('post', data);
+    closeSheet(); toast('已送出，等記者團審核'); return;
+  }
+  const file = form.elements.pic.files[0], src = form.dataset.from, review = old && !isPublished(old);
+  const pic = file && await shrink(file, 1280), oldPic = old && picOf(id), text = { title: v.title, body: v.body, date: v.date };
   let post = id;
-  if (id) await Store.update(id, { ...find(id).data, title: v.title, body: v.body });
-  else post = (await Store.add('post', newsPost(v.title, v.body))).id;
-  if (old && (pic || v.nopic)) await CD.drop(old.id);
+  // 審稿時只有目前還是同一個狀態才改得動，兩個人同時按只有一個會成功
+  if (review) await Store.update(id, { ...old.data, ...text, status: 'published', reason: '', by: myName(), at: stamp() }, old.data.status);
+  else if (old) await Store.update(id, { ...old.data, ...text });
+  else post = (await Store.add('post', newsPost(v.title, v.body, a, v.date))).id;
+  if (oldPic && (pic || v.nopic)) await CD.drop(oldPic.id);
   if (pic) await CD.upload(await CD.call('cd_put', { p_room: Store.room, p_kind: 'pic', p_id: null, p: { post } }), { name: 'news.jpg', type: 'image/jpeg', data: pic });
-  const s = src && CD.find(src);
-  if (s?.kind === 'directive') await CD.call('cd_act', { p_id: src, p_act: 'news', p: { post } });
-  if (s?.kind === 'battle') await CD.call('cd_put', { p_room: Store.room, p_kind: 'battle', p_id: src, p: { ...s.data, done: true, news: post } });
+  if (src && CD.find(src)) await CD.call('cd_act', { p_id: src, p_act: 'news', p: { post } });
   closeSheet(); openNews = '';
-  toast(id ? '已儲存' : '新聞已發布');
+  toast(old && !review ? '已儲存' : '新聞已發布');
+};
+SUBMIT.backNews = async (v, form) => {
+  const p = find(form.dataset.id);
+  await Store.update(p.id, { ...p.data, status: 'returned', reason: v.reason, by: myName() }, 'submitted');
+  closeSheet(); toast('已退回');
 };
 SUBMIT.reply = async (v, form) => { await Store.add('reply', { postId: form.dataset.id, from: myName(), text: v.text }); };
 

@@ -1,4 +1,4 @@
-// 資料層：帳號、房間、新聞、議程、發言登記、文件。危機功能的資料在 cdb.js。
+// 資料層：帳號、房間、新聞、議程、發言登記、文件。國家行動的資料在 cdb.js。
 // 每筆資料：{id, kind, data, owner, created_at}
 // kind = agenda | note（國家行動） | event（公開的行動、局勢） | reply | post（新聞、當地報導） | speech（發言登記） | doc | floor
 (function () {
@@ -133,10 +133,10 @@
     async reconcile() {
       if (!this.room) return false;
       const room = this.room, before = [...cache.keys()], seen = new Set(), want = [];
-      for (const r of await this._pages('id,st:data->>status,sh:data->>show')) {
+      for (const r of await this._pages('id,st:data->>status,sh:data->>show,at:data->>at')) {
         seen.add(r.id);
         const c = cache.get(r.id)?.data;
-        if (!c || (c.status ?? null) !== r.st || (c.show ?? null) !== r.sh) want.push(r.id);
+        if (!c || (c.status ?? null) !== r.st || (c.show ?? null) !== r.sh || (c.at == null ? null : String(c.at)) !== (r.at ?? null)) want.push(r.id);
       }
       if (room !== this.room) return false;
       const gone = before.filter(id => !seen.has(id));

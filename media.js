@@ -17,7 +17,7 @@ const OUTLETS = [
 ];
 const outlet = name => OUTLETS.find(o => o.name === name) || { name, city: '', c: '#6e6e73', links: [] };
 const outletColor = p => outlet(p.data.station?.name).c;
-const localPost = (name, title, body, a = agenda()) => ({ form: '當地報導', title, body, status: 'published', station: { name, city: outlet(name).city }, agendaTitle: a?.data.title || '', agendaId: a?.id || '' });
+const localPost = (name, title, body, a = agenda(), date = today()) => ({ form: '當地報導', title, body, status: 'published', station: { name, city: outlet(name).city }, agendaTitle: a?.data.title || '', agendaId: a?.id || '', date, at: stamp() });
 const localPosts = () => by('post').filter(p => isPublished(p) && isLocal(p));
 let mediaPick = '';
 VIEWS.media = () => {
@@ -29,7 +29,7 @@ VIEWS.media = () => {
       <label>標題<input name="title" required maxlength="120"></label><label>內文<textarea name="body" required maxlength="8000"></textarea></label><button class="primary">發布</button></form>`, 'card compose') : '')
     + (have.length > 1 ? `<div class="chips">${[['', '全部'], ...have.map(o => [o.name, o.name])].map(([v, t]) => `<button data-act="mediaPick" data-v="${esc(v)}" class="${v === mediaPick ? 'on' : ''}">${esc(t)}</button>`).join('')}</div>` : '')
     + `<div class="grid wide">${list.map(p => `<article class="card lift outlet" style="--c:${outletColor(p)}"><div class="row"><b class="source">${esc(p.data.station.name)}</b><small>${esc(p.data.station.city || outlet(p.data.station.name).city)}</small><span class="tag push">模擬</span></div>
-      <h3>${esc(p.data.title)}</h3><div class="body">${linkify(p.data.body)}</div><small>${esc(p.data.agendaTitle)}　${esc(clock(p.created_at))}</small>${showTools(p)}${replies(p.id)}</article>`).join('') || empty('還沒有當地報導。')}</div>
+      <h3>${esc(p.data.title)}</h3><div class="body">${linkify(p.data.body)}</div><small>${esc(p.data.agendaTitle)}　${esc(dayOf(p))}</small>${showTools(p)}${replies(p.id)}</article>`).join('') || empty('還沒有當地報導。')}</div>
     <h3 class="sec">現實中的媒體</h3><div class="card flat links">${OUTLETS.map(o => `<div><b>${esc(o.name.replace('媒體', ''))}</b>${o.links.map(([n, u]) => `<a href="https://${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join('')}</div>`).join('')}</div>`;
 };
 ACTIONS.mediaPick = async el => { mediaPick = el.dataset.v; };

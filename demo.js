@@ -49,59 +49,61 @@ window.DEMO = true;
     const who = { egypt: '埃及', jordan: '約旦', saudi: '沙烏地阿拉伯', palestine: '巴勒斯坦', lebanon: '黎巴嫩', yemen: '葉門', qatar: '卡達', iraq: '伊拉克', syria: '敘利亞', algeria: '阿爾及利亞' };
     for (const [n, c] of Object.entries(who)) { await rpc(n, 'use_code', codes.member); await rpc(n, 'pick_country', room, c); }
     await rpc('director', 'set_places', room, [{ id: person('press_wu').sub, kind: 'press', name: '吳編輯' }, { id: person('press_chen').sub, kind: 'press', name: '陳編輯' }, { id: person('chair_lin').sub, kind: 'chair', name: '林主席' }]);
-    await rpc('director', 'cd_set', room, { title: '阿拉伯國家聯盟首腦理事會', clock: '1974 年 10 月 27 日', timer: 30, credits: 20 });
-    const cab = {};
-    for (const n of ['前線國家', '海灣國家', '北非與紅海']) cab[n] = await rpc('director', 'cd_put', room, 'cabinet', null, { name: n });
-    for (const n of ['步兵營', '運輸機', '醫療隊']) await rpc('press_wu', 'cd_put', room, 'unit', null, { name: n });
-    const cards = [['埃及', '埃及總統', '北非與紅海', '主導停火談判，也要顧及國內對巴勒斯坦的支持。', '開羅', '蘇伊士運河管理權、外交斡旋管道', [['步兵營', 6], ['運輸機', 4]]], ['約旦', '約旦國王', '前線國家', '境內有大量巴勒斯坦難民，最在意難民身分與邊界。', '安曼', '難民營行政、約旦河西岸聯絡人', [['步兵營', 4], ['醫療隊', 3]]],
-      ['沙烏地阿拉伯', '沙烏地國王', '海灣國家', '以資金和石油影響各國立場。', '利雅德', '石油基金、兩聖地的宗教地位', [['運輸機', 8]]], ['巴勒斯坦', '巴解組織主席', '前線國家', '爭取唯一合法代表地位與難民回歸權。', '貝魯特', '各國難民營的組織網絡', []],
-      ['黎巴嫩', '黎巴嫩總統', '前線國家', '國內教派平衡脆弱，擔心戰事外溢。', '貝魯特', '', []], ['葉門', '葉門主席', '北非與紅海', '控制曼德海峽出口。', '沙那', '紅海沿岸哨站', [['步兵營', 2]]], ['卡達', '卡達埃米爾', '海灣國家', '願意出資，也願意當中間人。', '杜哈', '', []],
-      ['伊拉克', '伊拉克總統', '前線國家', '反對任何讓步。', '巴格達', '', [['步兵營', 7]]], ['敘利亞', '敘利亞總統', '前線國家', '戈蘭高地是底線。', '大馬士革', '', [['步兵營', 8]]], ['阿爾及利亞', '阿爾及利亞主席', '北非與紅海', '以反殖民經驗支持解放運動。', '阿爾及爾', '', []]];
-    const ids = {};
-    for (const [country, name, c, about, place, assets, units] of cards) ids[country] = await rpc('press_wu', 'cd_put', room, 'cast', null, { country, name, cabinet: cab[c], about, place, assets, units: units.map(([name, n]) => ({ name, n })) });
-    const gone = await rpc('press_wu', 'cd_put', room, 'cast', null, { country: '', name: '黎巴嫩前總理', cabinet: cab['前線國家'], about: '主張中立，任內無法壓住各派民兵。' });
-    await rpc('press_wu', 'cd_cast', room, [gone], 'out', '內閣總辭');
+    await rpc('director', 'cd_set', room, { title: '阿拉伯國家聯盟首腦理事會', timer: 30, deputies: [person('chair_lin').sub] });
     const add = async (n, kind, data) => (await sql(person(n), 'insert into public.items (room, kind, data) values ($1, $2, $3) returning id', [room, kind, JSON.stringify(data)]))[0].id;
-    const title1 = '難民身分由誰認定', title2 = '誰能代表巴勒斯坦', desk = { name: '記者團', real: '' };
-    const a1 = await add('chair_lin', 'agenda', { title: title1, summary: '各國登記標準不同，同一個家庭在不同國家有不同身分。', status: 'closed' });
-    await add('press_wu', 'post', { form: 'Breaking News', title: '約旦宣布重新登記境內難民，邊境出現排隊人潮', body: '約旦內政部門今天開始重新登記境內巴勒斯坦難民。安曼方面說，這是為了統一糧食配給；部分難民擔心登記後會失去回歸資格，連夜前往登記站詢問。\n\n黎巴嫩與敘利亞要求約旦說明新證件是否影響跨境通行。', status: 'published', station: desk, agendaTitle: title1, agendaId: a1 });
-    await add('press_wu', 'event', { type: 'state', agendaId: a1, agendaTitle: title1, rows: [{ place: '約旦河谷', now: '登記站外排隊人數增加，秩序大致平穩。', trend: '升溫' }, { place: '貝魯特南郊', now: '難民營自行設置檢查點。', trend: '升溫' }, { place: '西奈半島', now: '停火線沒有新的交火。', trend: '降溫' }] });
-    const a2 = await add('chair_lin', 'agenda', { title: title2, summary: '理事會是否承認單一代表，以及由誰在國際場合發言。', status: 'open' });
-    await add('press_chen', 'post', { form: '當地報導', title: '代表權之爭牽動難民營', body: '貝魯特的難民營今天張貼出兩份互相矛盾的公告，各自宣稱代表居民。多名居民說，他們只想知道孩子能不能上學。', status: 'published', station: { name: '黎巴嫩媒體', city: '貝魯特' }, agendaTitle: title2, agendaId: a2 });
-    await add('press_chen', 'post', { form: '當地報導', title: '安曼：承認代表不等於放棄西岸', body: '官員說，約旦可以支持巴勒斯坦人在國際場合發言，但約旦河西岸的行政安排要另外談。', status: 'published', station: { name: '約旦媒體', city: '安曼' }, agendaTitle: title2, agendaId: a2 });
-    await add('press_wu', 'post', { form: 'Breaking News', title: '多國代表團在會前密集接觸，代表權議題升溫', body: '理事會開議前一晚，至少四國代表團在飯店內往返。埃及提議先處理難民救助再談代表權；伊拉克與敘利亞表示不接受任何附帶條件的承認。\n\n巴勒斯坦代表團說，代表權沒有解決，難民回歸就沒有人能簽字。', status: 'published', station: desk, agendaTitle: title2, agendaId: a2 });
-    const send = (n, title, text, cat, open, more = {}) => rpc(n, 'cd_send', room, { title, text, cat, open, ...more });
+    // 每一筆往前挪幾分鐘，通知和投影才分得出先後
+    const back = (id, mins) => db.query('update public.items set created_at = now() - make_interval(mins => $2) where id = $1', [id, mins]);
+    const ago = mins => new Date(Date.now() - mins * 60000).toISOString(), desk = { name: '記者團', real: '' };
+    const t1 = '難民身分與救濟經費', t2 = '加薩的過渡安排';
+
+    // 第一個議程：2027 年上半年，已經推演完
+    const a1 = await add('chair_lin', 'agenda', { title: t1, summary: '各國登記標準不同，救濟經費每年都要重新募集。', status: 'closed', from: '2027-01-01', to: '2027-06-30', at: ago(80) });
+    await back(a1, 170);
+    const S = async (who, text, k) => back(await add('chair_lin', 'note', { type: 'log', agendaId: a1, who, text, t: k }), 150);
+    await S('約旦', '我國境內登記的難民最多，願意重新登記，但登記不能影響回歸資格。', 1); await S('沙烏地阿拉伯', '我國可以先出資，帳目要由秘書處管理。', 2); await S('黎巴嫩', '款項必須由我國社會事務部發放。', 3);
+    const news = async (title, body, date, a, t, mins, by = 'press_wu') => back(await add(by, 'post', { form: 'Breaking News', title, body, status: 'published', station: desk, agendaTitle: t, agendaId: a, date, at: ago(mins) }), mins);
+    await news('約旦宣布重新登記境內難民，邊境出現排隊人潮', '約旦內政部門宣布，三月中起重新登記境內巴勒斯坦難民，登記不影響回歸資格。安曼方面說，這是為了統一救濟配給；部分難民仍擔心新證件的用途，提前到登記站詢問。\n\n黎巴嫩要求約旦說明，新證件是否影響跨境通行。', '2027-03-15', a1, t1, 78);
+    const st = await add('press_wu', 'event', { type: 'state', agendaId: a1, agendaTitle: t1, at: ago(79),
+      timeline: [['2027-01-18', '安曼', '約旦邀集各國官員開會，提出統一登記表格，並保證登記不影響回歸資格。黎巴嫩沒有派人出席。', ['約旦發言']], ['2027-02-22', '利雅德', '沙烏地阿拉伯公布第一筆救濟款的撥付條件，要求每月把帳目送交阿盟秘書處。', ['沙烏地阿拉伯行動']], ['2027-03-15', '安曼', '五個登記站同日開放，第一天登記約九千人。巴卡營有人質疑新證件的用途，要求書面保證。', ['約旦行動']], ['2027-04-12', '貝魯特', '黎巴嫩內閣同意接受救濟款，條件是由社會事務部發放，秘書處只派人查帳。', ['黎巴嫩發言', '承接 2027/2/22']], ['2027-05-20', '開羅', '秘書處公布第一份帳目，指出三成款項還沒有撥到難民營，要求黎巴嫩在一個月內說明。', ['承接 2027/4/12']], ['2027-06-24', '安曼', '約旦完成第一輪登記。沒有登記的家庭仍領得到配給，但跨境時要另外出示舊證件。', ['承接 2027/3/15']]].map(([date, place, event, by]) => ({ date, place, event, by })),
+      rows: [{ place: '約旦河谷', now: '登記大致完成，跨境時仍要出示舊證件。', trend: '降溫' }, { place: '貝魯特南郊', now: '救濟款延遲，難民營自行設置檢查點。', trend: '升溫' }, { place: '拉法', now: '物資車隊每天限量通行。', trend: '持平' }] });
+    await back(st, 79);
+
+    // 第二個議程：2027 年下半年，正在進行
+    const a2 = await add('chair_lin', 'agenda', { title: t2, summary: '國際穩定部隊的授權到年底，之後由誰接手。', status: 'open', from: '2027-07-01', to: '2027-12-31' });
+    await back(a2, 60);
+    const local = async (name, city, title, body, mins) => back(await add('press_chen', 'post', { form: '當地報導', title, body, status: 'published', station: { name, city }, agendaTitle: t2, agendaId: a2, date: '2027-07-01', at: ago(mins) }), mins);
+    await local('黎巴嫩媒體', '貝魯特', '款項卡在帳目，學校先停課', '南郊難民營的一所學校今天停課。校方說，救濟款還沒撥下來，教師已經兩個月沒有領到薪水。', 50);
+    await local('約旦媒體', '安曼', '安曼：登記不等於放棄西岸', '官員說，登記是為了發放配給，約旦河西岸的問題要另外談。', 48);
+    await back(await add('egypt', 'post', { form: '代表供稿', title: '埃及提出過渡安排草案，主張授權到期前完成交接', body: '埃及外交部門今天把過渡安排的草案送交阿盟各國，主張在年底授權到期前，把加薩的民政工作分批交給巴勒斯坦人組成的委員會。\n\n草案沒有寫明安全由誰負責。', status: 'submitted', station: { name: '埃及', real: '' }, from: '埃及', agendaTitle: t2, agendaId: a2, date: '2027-07-01' }), 9);
+    await back(await add('jordan', 'post', { form: '代表供稿', title: '約旦願意協助訓練警察', body: '約旦表示，願意在境內訓練加薩的民事警察。', status: 'submitted', station: { name: '約旦', real: '' }, from: '約旦', agendaTitle: t2, agendaId: a2, date: '2027-07-01' }), 6);
+    const back1 = (await db.query("select id, data from public.items where room = $1 and kind = 'post' and data->>'title' = '約旦願意協助訓練警察'", [room])).rows[0];
+    await sql(person('press_wu'), 'update public.items set data = $2 where id = $1', [back1.id, JSON.stringify({ ...back1.data, status: 'returned', reason: '請寫明人數和經費由誰負擔。', by: '吳編輯' })]);
+    const say = async (who, text, k) => back(await add('press_wu', 'note', { type: 'log', agendaId: a2, who, text, t: k }), 30);
+    await say('埃及', '年底授權到期之前，民政工作要分批交給巴勒斯坦人組成的委員會。我國願意在開羅召集籌備會議。', 11);
+    await say('卡達', '我國可以負擔公務員六個月的薪水，但要先看到委員會的名單。', 12);
+    await say('伊拉克', '任何外國部隊留在加薩都不能接受，授權不應該再延長。', 13);
+
+    const send = (n, title, text, open, more = {}) => rpc(n, 'cd_send', room, { title, text, open, ...more });
     const act = (n, id, a, p = {}) => rpc(n, 'cd_act', id, a, p);
     const free = () => db.query("update public.cd_items set created_at = created_at - interval '1 hour' where kind = 'directive' and room = $1 and created_at > now() - interval '40 seconds'", [room]);
-    const d1 = await send('jordan', '開放五個登記站', '我國在安曼、札爾卡、伊爾比德、巴卡與傑拉什設登記站，登記不影響回歸資格，並邀請阿盟派員觀察。', '外交', true);
-    await act('press_wu', d1, 'claim'); await act('press_wu', d1, 'reply', { text: '五站都已開放，第一天登記約九千人。巴卡營有人質疑新證件的用途，要求書面保證。', verdict: 'ok' }); await act('press_wu', d1, 'close');
-    const d2 = await send('saudi', '成立難民救助基金', '我國先出資一億美元，由阿盟秘書處管理，優先用於黎巴嫩與約旦的難民營。', '經濟', true);
-    await act('press_chen', d2, 'claim'); await act('press_chen', d2, 'reply', { text: '秘書處接受第一筆款項，但黎巴嫩要求自行分配。你要接受嗎？', verdict: 'part' });
-    await sql(person('saudi'), 'select public.cd_say($1, $2)', [d2, '可以由黎巴嫩執行，但帳目每月送秘書處。']);
-    const d3 = await send('iraq', '派聯絡官到貝魯特', '派三名聯絡官以商務身分入境，了解各派對代表權的態度，回報後再決定支持對象。', '情報', false);
-    await act('press_wu', d3, 'claim');
-    await act('press_wu', d3, 'reply', { text: '兩人順利入境，一人在機場被要求說明行程。', verdict: 'part' });
+    const d1 = await send('qatar', '墊付公務員薪水', '從七月起墊付加薩公務員六個月的薪水，由聯合國機構直接匯給個人。', true);
+    await act('press_wu', d1, 'claim'); await act('press_wu', d1, 'reply', { text: '第一個月的薪水已經匯出，約兩成的人因為名冊不符沒有領到。', verdict: 'ok' }); await act('press_wu', d1, 'close');
+    const d2 = await send('saudi', '救濟款改成按季撥付', '第二期救濟款改成按季撥付，帳目沒有送交的國家暫停下一季。', true);
+    await act('press_chen', d2, 'claim'); await act('press_chen', d2, 'reply', { text: '秘書處同意，但黎巴嫩要求給三個月的緩衝。你要接受嗎？', verdict: 'part' });
+    await sql(person('saudi'), 'select public.cd_say($1, $2)', [d2, '可以給三個月，之後照規定辦理。']);
+    const d3 = await send('iraq', '派人接觸加薩各派', '派三名聯絡人以商務身分入境，了解各派對委員會的態度，回報後再決定支持誰。', false);
+    await act('press_wu', d3, 'claim'); await act('press_wu', d3, 'reply', { text: '兩人順利入境，一人在關口被要求說明行程。', verdict: 'part' });
     await free();
-    const d4 = await send('egypt', '在開羅召開四方會談', '邀請約旦、敘利亞與巴勒斯坦在會外先談代表權文字，會談結果帶回理事會表決。', '外交', true);
-    const d5 = await send('yemen', '曼德海峽臨時檢查', '對經過曼德海峽的商船實施臨時檢查，為期三天，不扣留貨物。', '軍事', true);
-    await send('syria', '加強戈蘭停火線巡邏', '在停火線我方一側增加兩個巡邏班次，不越線。', '軍事', false);
-    await act('press_chen', d5, 'claim');
-    await send('palestine', '前線國家共同聲明', '前線國家共同聲明：巴勒斯坦解放組織是巴勒斯坦人民唯一合法代表。', '新聞稿', true, { mode: 'cabinet' });
-    await rpc('press_wu', 'cd_put', room, 'reading', null, { ref: d4, text: '四方會談會影響下一則新聞，要不要讓它成局？' });
-    await rpc('egypt', 'cd_msg', room, ['約旦', '敘利亞'], '今晚八點在開羅會館，先談代表權的用字，可以嗎？');
-    await rpc('lebanon', 'cd_msg', room, ['沙烏地阿拉伯'], '基金的款項請撥到我國社會事務部，我們負責發放。');
-    for (const r of (await db.query("select id from public.cd_items where room = $1 and kind = 'msg' and data->>'to' = '約旦'", [room])).rows) await rpc('press_wu', 'cd_pass', r.id, true);
-    await rpc('jordan', 'cd_msg', room, ['埃及'], '我國會出席，但希望議程只談代表權，不談西岸行政。');
-    const b = await rpc('press_wu', 'cd_put', room, 'battle', null, { title: '紅海護航', sides: [{ lead: '埃及', with: ['沙烏地阿拉伯'] }, { lead: '葉門', with: [] }] });
-    await sql(person('yemen'), 'select public.cd_plan($1, $2)', [b, '兩艘巡邏艇在海峽最窄處待命，只用無線電要求停船。對方軍艦靠近到三海里就後撤，避免先開火。']);
-    await rpc('press_wu', 'cd_put', room, 'announce', null, { title: '前線國家請於本議程結束前提出共同立場', text: '共同聲明需經主席核可，請推一國代表送出陣營指令。', cabinet: cab['前線國家'] });
-    await rpc('chair_lin', 'cd_put', room, 'note', null, { country: '約旦', text: '發言緊扣難民登記，能回應別國質疑。' });
-    await rpc('chair_lin', 'cd_put', room, 'note', null, { country: '埃及', text: '主動促成會外會談，帶動議程。' });
-    await rpc('qatar', 'cd_tell', room, '希望每個議程開始前先公布討論時間。', true);
+    await send('egypt', '在開羅召開籌備會議', '邀請約旦、卡達與巴勒斯坦在開羅討論委員會的名單，會談結果帶回理事會表決。', true, { mode: 'group', with: ['約旦'] });
+    await send('jordan', '訓練民事警察', '在安曼近郊訓練五百名民事警察，為期四個月，經費由我國先負擔。', true);
+
     await add('qatar', 'speech', { type: 'register', status: 'pending', from: '卡達' });
-    await add('chair_lin', 'doc', { type: '背景文件', title: '託管遺緒：會議背景摘要', country: '主席團', text: '（示範）這裡放會議的背景文件。', link: '', status: 'approved', no: '', file: null });
-    // 把時間往前攤開，統計圖才有東西看
-    await db.query("update public.cd_items set created_at = now() - make_interval(mins => (26 - no * 3) * 5) where kind = 'directive' and room = $1", [room]);
+    const doc = async (n, type, title, country, text, status, no, mins) => back(await add(n, 'doc', { type, title, country, text, link: '', status, no, file: null }), mins);
+    await doc('chair_lin', '背景文件', '會議背景摘要', '主席團', '（示範）這裡放會議的背景文件。', 'approved', '', 200);
+    await doc('chair_lin', '議事規則', '議事規則重點', '主席團', '（示範）這裡放議事規則。', 'approved', '', 199);
+    await doc('chair_lin', '決議草案', '關於加薩過渡安排的決議草案', '埃及、約旦', '一、請會員國在授權到期前支持民政工作的交接。\n二、請秘書處每季提出報告。', 'approved', 'DR 1', 20);
+    await doc('jordan', '立場文件', '約旦立場文件', '約旦', '我國主張登記不影響回歸資格。', 'submitted', '', 5);
+    await db.query("update public.cd_items set created_at = now() - make_interval(mins => (8 - no) * 5) where kind = 'directive' and room = $1", [room]);
     await db.query("update public.cd_items t set created_at = d.created_at + interval '4 minutes' + make_interval(secs => 60 * (t.data->>'staff' = 'false')::int) from public.cd_items d where t.kind = 'talk' and t.room = $1 and d.id::text = t.data->>'ref'", [room]);
   }
 

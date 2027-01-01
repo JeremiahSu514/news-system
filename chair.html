@@ -522,6 +522,22 @@ body.pjdoc #pjMain{flex:none}
 #pjDoc .doctext{white-space:pre-wrap;overflow-wrap:anywhere}
 #pjDoc .pdf{flex:1;min-height:55vh;width:100%;border:0}
 #pjDoc .docimg{max-width:100%;margin:auto}
+/* 議程、新聞、推演：字級依內容自動放到最大 */
+.pfit{min-height:0;height:100%;overflow:hidden;font-size:3vw;line-height:1.5}
+#vPj .pfit .lab,.pfit .phd .sub{font-size:.62em}
+.pag{display:flex;flex-direction:column;justify-content:center;gap:.5em}
+.pag h2{margin:0;font-size:2em;line-height:1.2;text-wrap:balance}.pag p{margin:0}
+.pag .pdate{font-size:1.1em;font-weight:600;font-variant-numeric:tabular-nums}.pag .psum{font-size:.72em;color:#d5cdc0;white-space:pre-wrap}
+.pag ul{list-style:none;margin:.4em 0 0;padding:.7em 0 0;border-top:1px solid #ffffff2e;font-size:.62em;display:grid;gap:.35em}
+.pag li{display:flex;gap:1.2em}.pag time{flex:none;min-width:9em;color:#e8b877;font-variant-numeric:tabular-nums}
+.pnw{display:flex;flex-direction:column;justify-content:center;gap:.45em}.pnw h2{margin:0;font-size:1.6em;line-height:1.25;text-wrap:balance}.pnw p{margin:0}
+.pnw .brk{align-self:flex-start;padding:.15em .9em;border-radius:99px;background:linear-gradient(100deg,#d70015,#b3123f);color:#fff;font-size:.6em;font-weight:700}
+.pnw .pbody{font-size:.8em;line-height:1.65;white-space:pre-wrap;color:#efe9e0}
+.psim .phd{margin-bottom:.8em}.pev,.prow{list-style:none;margin:0;padding:0;display:grid;gap:.9em}
+.pev li{display:grid;grid-template-columns:8.4em minmax(0,1fr);gap:1em;padding-top:.8em;border-top:1px solid #ffffff2e}.pev li:first-child,.prow li:first-child{border:0;padding-top:0}
+.pev time{color:#e8b877;font-weight:600;font-size:.8em;padding-top:.15em;font-variant-numeric:tabular-nums}.pev p{margin:.1em 0 0;font-size:.86em}
+.prow li{display:flex;gap:1em;align-items:baseline;padding-top:.7em;border-top:1px solid #ffffff2e}.prow b{display:block}.prow span{font-size:.84em;color:#d5cdc0}
+.prow i{flex:none;font-style:normal;font-size:.6em;font-weight:700;padding:.2em .9em;border-radius:99px;background:#ffffff22}.prow .th{background:#b3123f}.prow .tc{background:#1f6b46}
 #pjDoc .pdf~p,#pjDoc .docimg~p{display:none}
 .pmini{display:flex;flex-wrap:wrap;align-items:baseline;gap:.4vh 2vw;font-size:clamp(16px,2vw,36px)}
 .pmini > b{font-size:1.5em}
@@ -902,10 +918,11 @@ ol.pq li.more,ol.pq li.none{font-size:clamp(14px,min(1.6vw,2.6vh),28px)}
   <button type="button" id="pClose">關閉</button>
 </div></div>
 
-<script src="config.js?v=20270101-7"></script>
-<script src="store.js?v=20270101-7"></script>
-<script src="floordb.js?v=20270101-7"></script>
-<script src="docview.js?v=20270101-7"></script>
+<script src="config.js?v=20270101-8"></script>
+<script src="store.js?v=20270101-8"></script>
+<script src="floordb.js?v=20270101-8"></script>
+<script src="docview.js?v=20270101-8"></script>
+<script src="timeline.js?v=20270101-8"></script>
 <script>
 // 放在主網站裡時，共用主網站的登入和連線，每台電腦只開一條連線
 // 示範版的資料只在原本的視窗裡，另開的投影視窗也要向它借
@@ -971,7 +988,7 @@ const store = { get(k){try{return localStorage.getItem(k)}catch(e){return null}}
 let tt;
 const toast = m => { const t=$("toast"); t.textContent=m; t.classList.add("on"); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove("on"),2600); };
 
-let db = null, ro = false, isAdmin = false, isOwnerV = false, gAdmin = false, gOwner = false, myId = null, myName = "", pendingW = 0, stale = false, broken = false;
+let db = null, ro = false, isAdmin = false, gAdmin = false, myId = null, myName = "", pendingW = 0, stale = false, broken = false;
 let templates = new Map();
 let cid = null, com = null, members = new Map(), staff = new Map();
 let unsubC = [], motions = new Map();
@@ -1026,7 +1043,7 @@ function route(ev){
   if(id!==cid){ leave(); if(id) enter(id); setRole(); }
   $("vCom").hidden = view!=="c"; $("vAtt").hidden = view!=="a"; $("vMot").hidden = view!=="m"; $("vSpk").hidden = view!=="s"; $("vRec").hidden = view!=="r"; $("cnav").hidden = !id; pjEnter(view==="p"); renderPjCtl(); renderUndo();
   if(id){ $("navSetup").href="#c-"+id; $("navMot").href="#m-"+id; $("navSetup").classList.toggle("on",view==="c"); $("navAtt").href="#a-"+id; $("navAtt").classList.toggle("on",view==="a"); $("navMot").classList.toggle("on",view==="m"); $("navSpk").href="#s-"+id; $("navSpk").classList.toggle("on",view==="s"); $("navRec").href="#r-"+id; $("navRec").classList.toggle("on",view==="r"); }
-  if(id && nav && ["a","m","s"].includes(view) && can("計時與投影")) pjLive(view);
+  if(id && nav && ["a","m","s"].includes(view) && onDuty(D_TIME)) pjLive(view);
   if(id){ renderMotions(); renderSpk(); renderRec(); renderAtt(); }
   window.scrollTo(0, scrolls[view]||0);
 }
@@ -1036,7 +1053,7 @@ window.addEventListener("hashchange", e=>{ if(db) route(e); });
 let staleT, recs = new Map(); const recRows = new Map();
 let recUnsub = null;
 function setRole(){
-  isAdmin = gAdmin; isOwnerV = gOwner; ro = !gAdmin;
+  isAdmin = gAdmin; ro = !gAdmin;
   if(cid && isAdmin && !recUnsub && db){
     const id = cid;
     recUnsub = db.collection(`rec/${id}/s`).onSnapshot(s=>{ if(cid!==id) return; recs = new Map(s.docs.map(d=>[d.id,{id:d.id,...d.data()}])); renderRec(); }, lfail);
@@ -1057,7 +1074,7 @@ function enter(id){
     syncCM();
     if(cid===id) setRole();
     const act = (com && com.active) || null;
-    if(seenAct !== undefined && act && act !== seenAct && cid === id && view !== "s" && view !== "p" && can(D_TIME,D_HOST)) location.hash = "s-"+id;
+    if(seenAct !== undefined && act && act !== seenAct && cid === id && view !== "s" && view !== "p" && onDuty(D_TIME,D_HOST)) location.hash = "s-"+id;
     if(!s.metadata.fromCache || seenAct !== undefined) seenAct = act;
     renderCom();
   }, lfail));
@@ -1292,8 +1309,9 @@ $("clearAll").onclick = arm($("clearAll"), ()=>bulk(m=>W(()=>db.doc(`committees/
 $("sRole").onchange = ()=>{ $("sCustomL").hidden = $("sRole").value!=="_"; };
 const DUTIES = ["主持議事","點名","計時與投影","動議與表決","發言紀錄"];
 const [D_HOST,D_ATT,D_TIME,D_MOT,D_REC] = DUTIES;
-// whoever holds the chair password is never limited; everyone else gets the controls of their own duties
-const free = () => isOwnerV;
+// every chair can do everything; duties only say who moves the projector and whose screen jumps to the timer
+const free = () => isAdmin;
+const onDuty = (...ds) => can(...ds) && (d => !d.length || d.some(x=>ds.includes(x)))((mineEntry()||{}).duties||[]);
 function can(...ds){ if(ro) return false; if(!cid || free()) return true; const m = mineEntry(); return !!m && (m.duties||[]).some(d=>ds.includes(d)); }
 const GATE = [ // duties, controls to hide, areas to show without editing
   [[D_ATT], '#rcStart,#rcEnd,#rcAdd,#pkOpen,#allIn,#allOut,#clearAll', '#rcList,#mBody'],
@@ -2245,25 +2263,33 @@ function pjRc(){
 
 /* ---------- projection screen (#p-<id>): read-only, follows synced state ---------- */
 const pjState = () => ({pg:"", ...((com&&com.pj)||{})});
-// the projector follows the operator: page changes and live actions both move it
+// the projector follows the operator: page changes and live actions both move it,
+// and the first action after a screen was chosen by hand, or after an agenda or simulation came up, takes it back
 function pjLive(pg){
   if(!cid || !db || ro || !com) return;
-  if(pjState().pg!==pg) W(()=>db.doc("committees/"+cid).update({pj:{pg}}));
+  if(pjState().pg!==pg || Math.max(pjShow().at, lastEvent().t)>(pjState().at||0)) W(()=>db.doc("committees/"+cid).update({pj:{pg, at:nowMs()}}));
 }
 // every action on 點名／動議／發言 moves the projector there
 for(const ev of ["click","submit","change"]) document.addEventListener(ev, e=>{
   if(!cid || !e.target.closest || !e.target.closest(ev==="click" ? "button,label,a" : "form,input,select")) return;
   const v = e.target.closest("#vAtt") ? "a" : e.target.closest("#vMot") ? "m" : e.target.closest("#vSpk") ? "s" : "";
-  if(v && v===view && (can(D_TIME) || (v==="m" && can(D_MOT)))) pjLive(v);
+  if(v && v===view && (onDuty(D_TIME) || (v==="a" && onDuty(D_ATT)) || (v==="m" && onDuty(D_MOT)))) pjLive(v);
 }, true);
 const ticking = () => { const L = getL(activeId()||"gsl"); return !!L && ["sT","cT"].some(f=>L[f] && L[f].run); };
 const lastDone = () => [...motions.values()].filter(m=>(m.status==="passed"||m.status==="failed")&&(m.res||m.cons)).sort((a,b)=>(b.at||0)-(a.at||0))[0];
+/* 投影自己換畫面的順序：點名 → 表決 → 結果（6 秒）→ 剛發布的新聞和推演 → 指定的畫面 → 剛開始或結束的議程、剛發布的推演 → 暫停 → 計時 → 主持台所在的頁面 */
 function pjPick(){
   const s = pjState(), voting = [...motions.values()].find(m=>m.status==="voting");
   if(rcOn() && (!s.pg || s.pg==="a")) return ["rc"];
   if(voting && !(s.pg==="s" && ticking())) return ["vote", voting];
   const d = lastDone(), h = haltNow(), age = d ? nowMs()-(d.at||0) : 1e9, pl = pending();
   if(age < 6000) return ["res", d];
+  const pop = pjPop(); if(pop) return pop;
+  const man = pjManual(), pick = {agenda:agendaNow(), news:pubNews().at(-1), sim:lastState()};
+  if(pick[man]) return [man, pick[man]];
+  if(["spk","mot","att"].includes(man)) return [man];
+  const ev = lastEvent();
+  if(ev.t > liveAt() && !ticking() && !pjPinned()) return [ev.k, ev.m];
   if(h) return ["halt", h];
   if(ticking()) return ["spk"];
   if(s.pg==="a") return ["att"];
@@ -2273,6 +2299,69 @@ function pjPick(){
   }
   if(!s.pg && pl.length) return ["mot"];
   return ["spk"];
+}
+/* 主網站發生的事：議程、新聞、推演 */
+const tms = v => Date.parse(v||"")||0;
+const pubNews = () => feedOf("post").filter(p=>(p.data.status||"published")==="published" && p.data.form!=="當地報導").sort((a,b)=>tms(a.data.at||a.created_at)-tms(b.data.at||b.created_at));
+const stateAt = e => tms(e.data.at||e.created_at);
+const lastState = () => feedOf("event").filter(e=>e.data.type==="state" && ((e.data.timeline||[]).length || (e.data.rows||[]).length)).sort((a,b)=>stateAt(a)-stateAt(b)).at(-1);
+const agendaNow = () => feedOf("agenda").at(-1);
+function lastEvent(){
+  const a = agendaNow(), e = lastState(), ta = a ? Math.max(tms(a.created_at), tms(a.data.at)) : 0, te = e ? stateAt(e) : 0;
+  return te > ta ? {k:"sim", t:te, m:e} : {k:"agenda", t:ta, m:a};
+}
+const liveAt = () => Math.max(lastAct(), pjState().at||0); // 主持台最後一個動作
+const pjShow = () => { const d = feedOf("floor").at(-1)?.data||{}; return {show:String(d.show||""), at:+d.at||0}; };
+const pjManual = () => { const s = pjShow(); return s.show[0]==="@" && s.at >= Math.max(liveAt(), lastEvent().t) ? s.show.slice(1) : ""; };
+// 發言到一半暫停也算還在講，一分鐘後才讓新聞進來
+const speaking = () => {
+  const L = getL(activeId()||"gsl"), t = L && L.sT; if(!t) return false;
+  const r = left(t); return t.run || !!(L.cur && L.cur.name && r>0 && r<t.dur && nowMs()-(L.ta||0) < 60000);
+};
+// 新聞和推演一發布就跳出來，看得完的時間過後自己收掉；有人在發言就等講完，主持台一有動作就讓開
+const popSeen = new Set(); let popNow = null, popReady = false;
+const readMs = (n, lo, hi) => Math.max(lo, Math.min(hi, n/6*1000));
+function pjPop(){
+  if(!feedRead) return null;
+  const e = lastState(), all = pubNews().map(m=>({id:m.id, k:"news", m, t:tms(m.data.at||m.created_at), ms:readMs(String(m.data.body||"").length, 20000, 80000)}));
+  if(e) all.push({id:e.id+e.data.at, k:"sim", m:e, t:stateAt(e), ms:simPages(e).reduce((n,p)=>n+p.ms, 0)});
+  if(!popReady){ popReady = true; for(const x of all) if(nowMs()-x.t > 45000) popSeen.add(x.id); } // 剛打開投影時，舊的不再跳
+  let q = all.filter(x=>!popSeen.has(x.id));
+  if(popNow && lastAct() > popNow.at){ for(const x of q) popSeen.add(x.id); popNow = null; q = []; }
+  if(popNow && q[0] && q[0].id===popNow.id && nowMs()-popNow.at > q[0].ms){ popSeen.add(q.shift().id); popNow = null; }
+  const x = q[0]; if(!x){ popNow = null; return null }
+  if(!popNow || popNow.id!==x.id){ if(speaking()) return null; popNow = {id:x.id, at:nowMs()}; }
+  return [x.k, x.m];
+}
+const dayOf = (d, t) => d ? Timeline.full(d) : hm(Date.parse(t));
+function pjAgenda(a){
+  const sp = Timeline.list(feed).find(x=>x.id===a.id), done = lastState()?.data.agendaId===a.id, st = !sp.closed ? "進行中" : done ? "已結束" : "推演中", fix = Timeline.fixed(sp.from, sp.to);
+  return `<div class="pag pfit"><p class="lab">議程 ${String(sp.no).padStart(2,"0")}・${st}</p><h2>${esc(a.data.title)}</h2><p class="pdate">${Timeline.full(sp.from)} 到 ${Timeline.full(sp.to)}</p>${a.data.summary?`<p class="psum">${esc(a.data.summary)}</p>`:""}
+    ${fix.length?`<ul>${fix.map(x=>`<li><time>${Timeline.full(x.d)}</time><span>${esc(x.t)}</span></li>`).join("")}</ul>`:""}</div>`;
+}
+function pjNewsCard(p){
+  return `<article class="pnw pfit"><p class="brk">Breaking News【模擬】</p><h2>${esc(p.data.title)}</h2><p class="lab">${dayOf(p.data.date, p.data.at||p.created_at)}${p.data.form==="代表供稿"?`　${esc(p.data.from)}供稿`:""}</p><div class="pbody">${esc([p.data.lead, p.data.body].filter(Boolean).join("\n"))}</div></article>`;
+}
+// 推演結果一頁三件事，最後一頁是各地局勢，輪流翻
+let simAt = 0;
+function simPages(e){
+  const l = e.data.timeline||[], rows = e.data.rows||[], out = [];
+  for(let i=0; i<l.length; i+=3) out.push({l:l.slice(i,i+3)});
+  if(rows.length) out.push({rows});
+  for(const p of out) p.ms = readMs((p.l||p.rows).reduce((n,x)=>n+String(x.event||x.now||"").length+String(x.place||"").length, 0), 14000, 45000);
+  return out;
+}
+function simPage(e){
+  const l = simPages(e), sum = l.reduce((n,p)=>n+p.ms, 0);
+  let t = Math.max(0, nowMs()-simAt) % (sum||1), i = 0;
+  while(i<l.length-1 && t>=l[i].ms){ t -= l[i].ms; i++; }
+  return i;
+}
+function pjSim(e){
+  const l = simPages(e), i = simPage(e), p = l[i], sp = Timeline.list(feed).find(x=>x.id===e.data.agendaId);
+  return `<div class="psim pfit"><div class="phd"><span class="lab">${p.rows?"各地局勢":"局勢推演"}【模擬】</span><span class="sub">${sp?(p.rows?Timeline.full(sp.to):Timeline.range(sp.from, sp.to)):""}</span>${l.length>1?`<span class="sub">${i+1} / ${l.length}</span>`:""}</div>
+    ${p.rows ? `<ul class="prow">${p.rows.map(r=>`<li><i class="t${({升溫:"h",降溫:"c"})[r.trend]||"f"}">${esc(r.trend)}</i><div><b>${esc(r.place)}</b><span>${esc(r.now)}</span></div></li>`).join("")}</ul>`
+    : `<ol class="pev">${p.l.map(x=>`<li><time>${Timeline.full(x.date)}</time><div><b>${esc(x.place)}</b><p>${esc(x.event)}</p></div></li>`).join("")}</ol>`}</div>`;
 }
 function lastAct(skip){
   let t = (com&&com.rc&&com.rc.at)||0;
@@ -2392,9 +2481,10 @@ function renderPj(){
   const cn = counts();
   $("pjConf").textContent = (com&&com.conf) || "";
   $("pjName").textContent = (com&&com.name) || "委員會";
-  $("pjTopic").textContent = com&&com.topic ? "議題："+com.topic : "";
+  $("pjTopic").textContent = [com&&com.topic ? "議題："+com.topic : "", agendaNow() ? Timeline.full(Timeline.now(feed)) : ""].filter(Boolean).join("　");
   $("pjAtt").textContent = cn.T ? `出席 ${cn.P} / ${cn.T}` : "";
   const [k, m] = pjPick();
+  pjKey = pjSig(k, m);
   let h;
   if(pjDocOn(k)) h = pjMini(k);
   else if(k==="spk") h = pjSpk();
@@ -2403,8 +2493,11 @@ function renderPj(){
   else if(k==="att") h = pjAtt();
   else if(k==="rc") h = pjRc();
   else if(k==="halt") h = pjHalt(m);
+  else if(k==="agenda") h = pjAgenda(m);
+  else if(k==="news") h = pjNewsCard(m);
+  else if(k==="sim") h = pjSim(m);
   else h = pjMot();
-  pjKey = pjSig(k, m); pjExtras(k);
+  pjExtras(k); pjTell(k, m);
   const main = $("pjMain");
   if(main.innerHTML!==h){
     const g0 = main.querySelector(".prg"), top = g0 ? g0.scrollTop : 0, c0 = g0 && g0.querySelector(".cur b");
@@ -2417,11 +2510,10 @@ function renderPj(){
   pjTick();
 }
 function pjFit(){
+  const big = (el, lo, hi, n) => { for(let k=0; k<n; k++){ const m = (lo+hi)/2; el.style.fontSize = m+"px"; if(el.scrollHeight > el.clientHeight+1) hi = m; else lo = m; } el.style.fontSize = lo+"px"; };
+  const f = $("pjMain").querySelector(".pfit"); if(f) big(f, 12, Math.max(20, innerWidth*.03), 9);
   const g = $("pjMain").querySelector(".prg.fit"); if(!g) return;
-  const W = g.clientWidth || 1;
-  let lo = 10, hi = Math.min(34, Math.max(12, W/18));
-  for(let k=0; k<8; k++){ const m = (lo+hi)/2; g.style.fontSize = m+"px"; if(g.scrollHeight > g.clientHeight+1) hi = m; else lo = m; }
-  g.style.fontSize = lo+"px";
+  big(g, 10, Math.min(34, Math.max(12, (g.clientWidth||1)/18)), 8);
 }
 addEventListener("resize", ()=>{ if(view==="p") pjFit(); });
 function pjTick(){
@@ -2449,7 +2541,7 @@ document.addEventListener("visibilitychange", ()=>{ if(view==="p" && document.vi
 function pjEnter(on){
   const was = document.body.classList.contains("pjv");
   document.body.classList.toggle("pjv", on); $("vPj").hidden = !on;
-  if(on && !was){ pjKey = ""; pjWake(true); }
+  if(on && !was){ pjKey = ""; if(!MON) pjWake(true); }
   if(!on && was){ pjWake(false); try{ document.fullscreenElement && document.exitFullscreen().catch(()=>{}) }catch(e){} }
 }
 function pjFull(){
@@ -2487,6 +2579,7 @@ function renderPjCtl(){
 // separate clean window; with an extended display it opens there by itself (Chrome / Edge)
 $("pjOpen").onclick = async ()=>{
   if(!cid) return;
+  if(parent!==window && parent.openScreen) return parent.openScreen().catch(e=>toast(e.message));
   const id = cid, url = location.pathname + location.search + "#p-" + id;
   let o = null;
   if(window.getScreenDetails){ try{ const d = await getScreenDetails(); o = d.screens.find(x=>x!==d.currentScreen) || null; }catch(e){} }
@@ -2647,9 +2740,30 @@ $("moTopic").addEventListener("change", ()=>{
   if(x && x.data.country && !$("moBy").value) $("moBy").value = x.data.country.slice(0,80);
 });
 /* projector: news strip, and a document or news item with a slim status row */
-const pjDocItem = () => { const id = (feedOf("floor").at(-1)?.data||{}).show; return id ? [...openDocs(), ...feedOf("post")].find(x=>x.id===id) || null : null; };
-const pjDocOn = k => ["spk","mot","att","halt"].includes(k) ? pjDocItem() : null;
-const pjSig = (k,m) => { const d = pjDocOn(k); return k + (m ? m.id : "") + (k==="mot" ? pending().length : "") + (d ? "|"+d.id : ""); };
+// 指定的文件；開始新議程或發布推演後自動收起。介紹決議草案、修正案時自動放那一份
+function pjPinned(){
+  const s = pjShow();
+  return s.show && s.show[0]!=="@" && (!s.at || s.at > lastEvent().t) && [...openDocs(), ...feedOf("post")].find(x=>x.id===s.show) || null;
+}
+function pjDocItem(){
+  const s = pjShow(), pin = pjPinned(); if(pin) return pin;
+  const id = activeId(), L = id && getL(id), type = L && ({draft:"決議草案", introam:"修正案"})[L.type];
+  if(!type || !L.topic || (s.show==="@spk" && s.at > (motions.get(id)?.at||0))) return null;
+  return openDocs().find(x=>x.data.type===type && (x.data.no||x.data.title)===L.topic) || null;
+}
+const pjDocOn = k => ["spk","mot","att","halt"].includes(k) && pjManual()!==k ? pjDocItem() : null;
+const pjSig = (k,m) => {
+  if(k==="sim" && !pjKey.startsWith("sim"+m.id)) simAt = nowMs();
+  const d = pjDocOn(k); return k + (m ? m.id : "") + (k==="mot" ? pending().length : "") + (k==="sim" ? "/"+simPage(m) : "") + (d ? "|"+d.id : "") + (MON ? pjManual() : "");
+};
+// 主網站側欄的小畫面：告訴主網站現在投影的是什麼
+const MON = window.frameElement?.id==="monframe";
+function pjTell(k, m){
+  if(!MON) return;
+  const d = pjDocOn(k), man = pjManual(), L = getL(activeId()||"gsl")||{kind:"gsl"};
+  const name = d ? `${d.data.no?d.data.no+" ":""}${d.data.title}` : ({rc:"點名", vote:"表決", res:"表決結果", halt:"暫停會議", att:"出席", mot:"動議", agenda:"議程", news:"新聞", sim:"推演結果"})[k] || sesTitle(L);
+  try{ parent.onScreen?.({name, manual: man ? "@"+man : d && pjShow().show===d.id ? d.id : ""}); }catch(e){}
+}
 const setHtml = (el,h) => { if(el.dataset.h!==h){ el.dataset.h = h; el.innerHTML = h; } };
 function pjMini(k){
   if(k==="halt") return `<div class="pmini"><b>暫停會議</b></div>`;
@@ -2662,8 +2776,8 @@ function pjMini(k){
   return `<div class="pmini"><span class="lab">${esc(sesTitle(L))}</span>${cur?`<b>${esc(cur)}</b>`:""}${total?clk("cT"):cur?clk("sT"):""}${nx?`<span>下一位　${esc(nx.name)}</span>`:""}</div>`;
 }
 function pjExtras(k){
-  const news = feedOf("post").filter(p=>(p.data.status||"published")==="published" && p.data.form!=="當地報導").at(-1);
-  setHtml($("pjNews"), news ? `<span class="lab">Breaking News</span> 【模擬】<b>${esc(news.data.title)}</b>` : "");
+  const news = pubNews().at(-1);
+  setHtml($("pjNews"), news && k!=="news" ? `<span class="lab">Breaking News</span> 【模擬】<b>${esc(news.data.title)}</b>` : "");
   const d = pjDocOn(k), box = $("pjDoc");
   if(d && d.data.file && !DocView.has(d.id)) DocView.load(d.id).then(renderPj, e=>toast(e.message));
   setHtml(box, d ? `${d.kind==="post"?`<p class="brk">${d.data.form==="當地報導"?esc(d.data.station.name):"Breaking News"}【模擬】</p>`:""}<h2>${d.kind==="post"?"":esc(d.data.no)} ${esc(d.data.title)}<small>${esc(d.data.country)}</small></h2>${DocView.body(d.data)}${d.data.file ? DocView.file(d.id) : ""}` : "");
@@ -2680,7 +2794,7 @@ renderTpl();
   try{ await Store.init(); }
   catch(e){ gate("連線失敗","重新連線中"); setTimeout(()=>location.reload(), 5000); return }
   if(Store.online && !Store.room){ gate("請先登入新聞系統"); return }
-  gAdmin = Store.chair; gOwner = Store.main; myId = Store.seat ? Store.seat.id : "main"; myName = Store.seat ? Store.seat.name : "";
+  gAdmin = Store.chair; myId = Store.seat ? Store.seat.id : "main"; myName = Store.seat ? Store.seat.name : "";
   await syncClock(); setInterval(syncClock, 300000);
   const d = window.hostFloor || FloorDB.open(Store.floor);
   if(window.hostFloor) addEventListener("pagehide", ()=>d.close());
