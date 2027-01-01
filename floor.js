@@ -126,13 +126,6 @@ async function floorState() {
       .map(m => ({ 動議: MOTION_NAMES[m.type] || '自訂動議', 提案: m.by || '', 內容: m.topic || '', 結果: m.status === 'passed' ? '通過' : '未通過', 票數: m.cons ? '共識決' : m.res ? `同意 ${m.res.y || 0}、反對 ${m.res.n || 0}、棄權 ${m.res.a || 0}` : '' }))
   };
 }
-// 新發的代表帳號自動進代表名單，點名時不用再加一次
-async function floorAdd(names) {
-  await fdb.sync();
-  const have = new Set((await fdb.collection('committees/main/members').get()).docs.map(d => d.data().name));
-  const add = [...new Set(names)].filter(n => !have.has(n));
-  if (add.length) await fdb.multi(add.map(name => ({ p: 'committees/main/members/' + crypto.randomUUID(), d: { name, rank: 'std', present: true, voting: true, t: Date.now() } })));
-}
 // 開始新議程時，主持台的議題一起更新；主持台還沒開過就先建立
 async function floorTopic(topic) {
   try {

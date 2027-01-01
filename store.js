@@ -35,13 +35,11 @@
     seat: null,
     own(i) { return i.owner === 'local'; },
     async listSeats() { return []; },
-    async addSeat() { throw new Error('單機模式沒有固定帳號'); },
-    async removeSeat() {},
     async remove(id) { this._save((await this.list()).filter(i => i.id !== id && i.data.postId !== id)); },
     subscribe(cb) { addEventListener('storage', e => { if (e.key === KEY) cb(); }); },
     async addFile(doc, f) { try { localStorage.setItem('newsroom.file.' + doc, JSON.stringify(f)); } catch { throw new Error('這台電腦的瀏覽器空間不足'); } },
     async getFile(doc) { return JSON.parse(localStorage.getItem('newsroom.file.' + doc) || 'null'); },
-    leave() {},
+    user: null, waiting: null,
     // 主持台資料：{rev, rows: {路徑: {data, rev}}}
     floor: {
       _read() { return JSON.parse(localStorage.getItem('newsroom.floor') || '{"rev":0,"rows":{}}'); },
@@ -70,8 +68,21 @@
   const norm = i => ({ ...i, created_at: String(i.created_at).replace(' ', 'T').replace(/([+-]\d\d)$/, '$1:00') });
   // 每台電腦只在登入時完整讀一次，之後靠即時通知逐筆更新
   const cache = new Map();
+  // 帳號只用英文和數字；Supabase 需要 Email 格式，所以在後面補上網站的網域，不會真的寄信
+  const mail = name => {
+    const n = name.trim().toLowerCase();
+    if (!/^[a-z0-9_]{3,30}$/.test(n)) throw new Error('帳號請用 3 到 30 個英文字母、數字或底線');
+    return n + '@jeremiahsu514.github.io';
+  };
+  const AUTH = [[/already registered|already exists/i, '這個帳號已經有人用了'], [/invalid login/i, '帳號或密碼錯誤'], [/not confirmed/i, '後台還沒關閉 Confirm email，請通知主席'], [/weak|at least|should contain/i, '密碼太簡單，請換一個']];
+  const signed = r => {
+    if (!r.error) return r.data.session;
+    throw new Error(r.error.status === 429 ? '這個網路同時登入的人太多，請過一分鐘再試' : AUTH.find(([re]) => re.test(r.error.message))?.[1] || r.error.message);
+  };
+  // user = 登入的帳號；room = 已有職位的房間；waiting = 已進入、還沒選國家的房間；main = 房主
   const remote = {
     online: true, role: 'member', chair: false, main: false, staff: false, me: null, room: null, seat: null,
+    user: null, waiting: null,
     init() { return this._init ||= this._start().catch(e => { this._init = null; throw e; }); },
     async _start() {
       if (!window.supabase) await new Promise((ok, no) => {
@@ -81,60 +92,73 @@
         document.head.append(s);
       });
       sb ||= window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
-      const saved = JSON.parse(localStorage.getItem('newsroom.room') || 'null');
-      if (!saved) return;
-      try { await this.join(saved.code, saved.key, { group: saved.group || 'chair' }); }
-      catch (e) { if (/錯誤|不存在|沒有這個房間|固定帳號/.test(e.message)) this.leave(); else throw e; } // 只是斷線就不要登出
+      this._who(check(await sb.auth.getSession()).session);
+      if (!this.user) return;
+      await this.restore();
     },
-    // 真的要登入時才建立裝置身分：同一個網路每小時能建立的數量有上限
-    async _session() {
-      let { session } = check(await sb.auth.getSession());
-      if (!session) {
-        const r = await sb.auth.signInAnonymously();
-        if (r.error) throw new Error(r.error.status === 429 ? '這個網路一小時內登入的電腦太多，請通知主席團調高上限' : r.error.message);
-        session = r.data.session;
-      }
-      this.me = session.user.id;
+    // 回到上次的房間；這台電腦沒有紀錄時問資料庫，換電腦不必再輸入邀請碼
+    async restore() {
+      const code = JSON.parse(localStorage.getItem('newsroom.room') || 'null')?.code || null;
+      if (!code && localStorage.getItem('newsroom.want')) return; // 剛點了邀請連結，先讓他用新的邀請碼
+      const first = code && this._pages('*', code); // 和查權限同時讀，少等一次來回
+      if (first) first.catch(() => {});
+      const place = check(await sb.rpc('my_place', { p_code: code }));
+      if (!place) return this.leave();
+      this._enter(place);
+      if (this.room && first) this._first = first;
     },
-    // 代表團、記者團填帳號；主席團可以填帳號，或房間代碼加主席密碼
-    async join(user, key, { group = 'member', create = false } = {}) {
-      await this._session();
-      // 先確認房間存在，打錯帳號才不會變成開了一個新房間。看起來是房間代碼就和查帳號同時問，少等一次來回
-      const ask = () => sb.rpc('join_room', { p_code: user, p_key: '' });
-      const [found, early] = await Promise.all([sb.rpc('account_room', { p_user: user, p_pass: key || '' }), /-\d+$/.test(user) ? null : ask()]);
-      let code = check(found);
-      if (!code) {
-        const probe = early || await ask();
-        if (probe.error && /房間不存在/.test(probe.error.message)) {
-          if (group !== 'chair') throw new Error('帳號或密碼錯誤');
-          if (!create) throw Object.assign(new Error('沒有這個房間'), { noRoom: true });
-        }
-        code = user;
-      }
-      const role = check(await sb.rpc('join_room', { p_code: code, p_key: key || '' }));
-      this.room = code;
-      const first = this._pages('*'); // 和查身分同時讀
-      first.catch(() => {});
-      let seat;
-      try { seat = check(await sb.rpc('who_am_i', { p_code: code })) || null; }
-      catch (e) { this.room = null; throw e; }
-      this._first = first;
-      this.setRole(role);
-      this.seat = seat;
-      this.main = this.chair && !seat; // 用主席密碼登入的人；共同主席帳號不算
-      localStorage.setItem('newsroom.room', JSON.stringify({ code: user, key, group }));
+    _who(session) {
+      const u = session?.user;
+      if (!u || u.is_anonymous) return; // 舊版留下的匿名身分不算登入
+      this.user = u.email.split('@')[0];
+      this.me = u.id;
     },
+    async login(name, password) { this._who(signed(await sb.auth.signInWithPassword({ email: mail(name), password }))); },
+    async register(name, password) {
+      const session = signed(await sb.auth.signUp({ email: mail(name), password }));
+      if (!session) throw new Error('後台還沒關閉 Confirm email，請通知主席');
+      this._who(session);
+    },
+    async logout() {
+      check(await sb.auth.signOut({ scope: 'local' })); // 只登出這台電腦
+      this.leave();
+      this.user = this.me = null;
+    },
+    _enter(p) { localStorage.setItem('newsroom.room', JSON.stringify({ code: p.room })); this._take(p.room, p); },
+    async openRoom() { this._enter(check(await sb.rpc('open_room'))); },
+    async useCode(code) { this._enter(check(await sb.rpc('use_code', { p_code: code }))); },
+    async pickCountry(name) { this._enter(check(await sb.rpc('pick_country', { p_code: this.waiting, p_name: name }))); },
+    async codes(renew = null) { return check(await sb.rpc('room_codes', { p_code: this.room, p_renew: renew })); },
+    _take(code, p) {
+      this._place = this._key(p);
+      this.room = p.role ? code : null;
+      this.waiting = p.role ? null : code;
+      this.seat = p.seat;
+      this.setRole(p.role || 'member');
+      this.main = p.owner;
+    },
+    _key: p => p && [p.role, p.seat?.id, p.seat?.name].join('|'),
+    // 房主剛改過我的權限，或把我移出房間了嗎？
+    async moved() {
+      const code = this.room || this.waiting;
+      if (!code) return false;
+      const p = check(await sb.rpc('my_place', { p_code: code }));
+      if (code !== (this.room || this.waiting) || this._key(p) === this._place) return false;
+      if (!p) this.leave();
+      return true;
+    },
+    async listPeople() { return check(await sb.rpc('list_people', { p_code: this.room })); },
+    async setPlaces(list) { check(await sb.rpc('set_places', { p_code: this.room, p_list: list })); },
+    async dropPerson(id) { check(await sb.rpc('drop_person', { p_code: this.room, p_user: id })); },
     setRole(r) { this.role = r; this.chair = r === 'chair'; this.staff = r !== 'member'; if (!this.chair) this.main = false; },
-    leave() { this.stop?.(); cache.clear(); this._first = null; this.room = null; this.seat = null; this.setRole('member'); localStorage.removeItem('newsroom.room'); },
+    leave() { this.stop?.(); cache.clear(); this._first = this._place = null; this.room = this.waiting = this.seat = null; this.setRole('member'); localStorage.removeItem('newsroom.room'); },
     own(i) { return i.seat ? i.seat === this.seat?.id : i.owner === this.me; },
     async listSeats() { return this.room ? (await sb.rpc('list_seats', { p_code: this.room })).data || [] : []; },
-    async addSeat(name, kind) { check(await sb.rpc('add_seat', { p_code: this.room, p_name: name, p_kind: kind })); },
-    async removeSeat(id) { check(await sb.rpc('remove_seat', { p_code: this.room, p_id: id })); },
     items() { return [...cache.values()].sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at) || (a.id < b.id ? -1 : 1)); },
-    async _pages(cols) {
+    async _pages(cols, room = this.room) {
       const all = [];
       for (let from = 0; ; from += 1000) {
-        const page = check(await sb.from('items').select(cols).eq('room', this.room).order('created_at').order('id').range(from, from + 999));
+        const page = check(await sb.from('items').select(cols).eq('room', room).order('created_at').order('id').range(from, from + 999));
         all.push(...page);
         if (page.length < 1000) return all;
       }

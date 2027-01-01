@@ -898,10 +898,10 @@ ol.pq li.more,ol.pq li.none{font-size:clamp(14px,min(1.6vw,2.6vh),28px)}
   <button type="button" id="pClose">關閉</button>
 </div></div>
 
-<script src="config.js?v=20270101-3"></script>
-<script src="store.js?v=20270101-3"></script>
-<script src="floordb.js?v=20270101-3"></script>
-<script src="docview.js?v=20270101-3"></script>
+<script src="config.js?v=20270101-4"></script>
+<script src="store.js?v=20270101-4"></script>
+<script src="floordb.js?v=20270101-4"></script>
+<script src="docview.js?v=20270101-4"></script>
 <script>
 // 放在主網站裡時，共用主網站的登入和連線，每台電腦只開一條連線
 try{ if(parent!==window && parent.sharedFloor && parent.Store.online){ window.Store = parent.Store; window.hostFloor = parent.sharedFloor(); window.hostDesk = parent.speechDesk; } }catch(e){}
@@ -1164,7 +1164,7 @@ const REG = (()=>{
   const af = pick(by("b-au")), am = pick([...by("b-oas"),"尼加拉瓜","委內瑞拉"]), oc = pick(by("b-pif")), eu = pick(EUR);
   return [["亞洲",UN.filter(n=>!used.has(n))],["歐洲",eu],["非洲",af],["美洲",am],["大洋洲",oc]].map(([t,l])=>[t,[...l].sort(coll.compare)]);
 })();
-const allTpl = () => [...(seatNames.length ? [{id:"seats", name:"已發帳號", list:seatNames}] : []), ...BUILTIN, ...[...templates.values()].sort((a,b)=>coll.compare(a.name||"",b.name||"")).map(t=>({...t,custom:true}))];
+const allTpl = () => [...(seatNames.length ? [{id:"seats", name:"已加入的國家", list:seatNames}] : []), ...BUILTIN, ...[...templates.values()].sort((a,b)=>coll.compare(a.name||"",b.name||"")).map(t=>({...t,custom:true}))];
 let PK = null;
 function openPick(o){
   PK = {sel:new Map(), base:new Set(), secs:[], chips:false, ordered:false, single:false, time:false, tab:"c", ...o};
@@ -2630,7 +2630,7 @@ function moDocs(){
   const t = moDocType();
   $("dlDoc").innerHTML = t ? openDocs().filter(x=>x.data.type===t).map(x=>`<option value="${esc(x.data.no||x.data.title)}">${esc(x.data.title)}</option>`).join("") : "";
 }
-// the picker offers the issued accounts as a group; read again on every opening
+// the picker offers the joined countries as a group; read again on every opening
 $("pkOpen").addEventListener("click", async ()=>{ if(!Store.online) return; seatNames = (await Store.listSeats().catch(()=>[])).filter(s=>s.kind==="member").map(s=>s.name); renderTpl(); });
 $("moType").addEventListener("change", moDocs);
 $("moTopic").addEventListener("change", ()=>{

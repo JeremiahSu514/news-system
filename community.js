@@ -1,55 +1,56 @@
-// 帳號與邀請碼、通知、啟動。必須最後載入。
+// 成員與權限、通知、啟動。必須最後載入。
 let seats = [];
 
-/* ---------- 帳號（主席） ---------- */
-const SEAT_ORDER = ['chair', 'press', 'member'];
-const ARAB_LEAGUE = '約旦、阿拉伯聯合大公國、巴林、突尼西亞、阿爾及利亞、吉布地、沙烏地阿拉伯、蘇丹、敘利亞、索馬利亞、伊拉克、阿曼、巴勒斯坦、卡達、葛摩、科威特、黎巴嫩、利比亞、埃及、摩洛哥、茅利塔尼亞、葉門'.split('、');
-const siteUrl = () => location.origin + location.pathname;
-const invite = s => `${s.name}（${GROUP[s.kind]}）您好\n網址：${siteUrl()}\n帳號：${s.login}\n密碼：${s.code}\n邀請碼：${inviteOf(s)}（帳號密碼和邀請碼擇一使用）\n請勿轉傳給他人。`;
-VIEWS.accounts = () => {
-  const groups = SEAT_ORDER.map(k => [k, seats.filter(s => s.kind === k)]);
-  $('#view').innerHTML = head('帳號', `共 <b class="num">${seats.length}</b> 組`, seats.length ? '<button data-act="seatCsv">下載清單</button><button data-act="seatCopy">複製全部通知</button><button data-act="print">列印帳號條</button>' : '')
-    + `<div class="cols"><form class="card noprint" data-form="seat"><h3>新增帳號</h3>
-      <div class="picks three">${SEAT_ORDER.map(k => `<label class="pick"><input type="radio" name="kind" value="${k}" required${k === 'member' ? ' checked' : ''}><span><b>${GROUP[k]}</b></span></label>`).join('')}</div>
-      <label>國家或姓名，一行一個<textarea name="names" required maxlength="4000" class="tall"></textarea></label>
-      <div class="row"><button class="primary">產生帳號</button><button type="button" data-act="fillArab">帶入阿盟 22 國</button></div></form>
-    <div>${groups.map(([k, list]) => list.length ? `<h3 class="sec">${GROUP[k]}<b class="num">${list.length}</b></h3><div class="slips">${list.map(s => `<div class="card slip"><div class="row"><h3>${esc(s.name)}</h3><span class="tag push">${GROUP[s.kind]}</span></div>
-      <dl><dt>帳號</dt><dd class="code">${esc(s.login)}</dd><dt>密碼</dt><dd class="code">${esc(s.code)}</dd><dt>邀請碼</dt><dd class="code">${esc(inviteOf(s))}</dd></dl><p class="onlyprint">${esc(siteUrl())}</p>
-      <div class="row noprint"><button data-act="seatInvite" data-id="${esc(s.id)}">複製通知</button><button class="link red" data-act="delSeat" data-id="${esc(s.id)}">刪除</button></div></div>`).join('')}</div>` : '').join('') || empty('還沒有帳號。')}</div></div>`;
+/* ---------- 成員（房主） ---------- */
+let people = [], codes = {}, known_ = null;
+const siteUrl = () => new URL('.', location.href).href;
+async function loadPeople() {
+  if (!Store.main || !Store.room) return;
+  if (known_ !== Store.room) known_ = null;
+  if (!known_) codes = await Store.codes();
+  const list = await Store.listPeople(), same = JSON.stringify(list) === JSON.stringify(people);
+  people = list;
+  known_ = Store.room;
+  if (!same) refresh(false);
+}
+const personRow = p => p.owner ? `<div class="card person"><div><h3>${esc(p.name)}</h3></div><span class="tag push">房主</span></div>`
+  : `<form class="card person" data-form="place" data-id="${esc(p.id)}"><div><h3>${esc(p.name)}</h3></div>
+    <select name="kind" aria-label="職位" data-was="${esc(p.kind || 'member')}">${opts(Object.entries(GROUP), p.kind || 'member')}</select>
+    <input name="name" list="countries" maxlength="40" placeholder="國家或姓名" aria-label="國家或姓名" value="${esc(p.seat || '')}" autocomplete="off">
+    <button>儲存</button><button type="button" class="link red" data-act="dropPerson" data-id="${esc(p.id)}">移除</button></form>`;
+VIEWS.people = () => {
+  const group = k => people.filter(p => (p.kind || '') === k).sort((a, b) => b.owner - a.owner || (a.seat || '').localeCompare(b.seat || '', 'zh-Hant'));
+  $('#view').innerHTML = head('成員', `房號 <b class="code">${esc(Store.room)}</b>`) + countryList
+    + `<div class="invites">${Object.entries(GROUP).map(([k, t]) => `<section class="card"><small>${t}邀請碼</small><p class="code">${esc(codes[k])}</p>
+      <div class="row"><button class="primary" data-act="copyInvite" data-v="${k}">複製邀請訊息</button><button class="link" data-act="renewCode" data-v="${k}">換一組</button></div></section>`).join('')}</div>`
+    + [...Object.entries(GROUP), ['', '還沒選國家']].map(([k, t]) => [t, group(k)]).map(([t, list]) => list.length ? `<h3 class="sec">${t}<b class="num">${list.length}</b></h3>${list.map(personRow).join('')}` : '').join('');
 };
-// 只填進文字框，按下產生帳號才會真的建立
-document.addEventListener('click', e => {
-  if (!e.target.closest('[data-act=fillArab]')) return;
-  const form = document.querySelector('[data-form=seat]'), have = new Set(seats.map(s => s.name));
-  form.elements.names.value = ARAB_LEAGUE.filter(n => !have.has(n)).join('\n');
-  form.elements.kind.value = 'member';
-});
-SUBMIT.seat = async v => {
-  const names = [...new Set(v.names.split(/[,，、\n\t]/).map(x => x.trim().slice(0, 40)).filter(Boolean))];
-  const fresh = names.filter(n => !seats.some(s => s.name === n && s.kind === v.kind));
-  if (!fresh.length) throw new Error('這些帳號都已經有了');
-  try { for (const n of fresh) await Store.addSeat(n, v.kind); }
-  finally { seats = await Store.listSeats(); }
-  if (v.kind === 'member') await floorAdd(fresh).catch(() => toast('帳號已產生，但代表名單沒有更新，請到主持台加入'));
-  toast(`已新增 ${fresh.length} 組帳號`);
+async function place(list) {
+  await Store.setPlaces(list);
+  await Promise.all([loadPeople(), loadSeats()]);
+}
+SUBMIT.place = async (v, form) => {
+  const p = people.find(x => x.id === form.dataset.id), name = v.name.trim() || (v.kind === 'member' ? '' : p.name);
+  if (!name) throw new Error('請填國家');
+  await place([{ id: p.id, kind: v.kind, name }]);
+  toast(`${p.name}：${GROUP[v.kind]}　${name}`);
 };
-ACTIONS.delSeat = async el => {
-  if (!confirm('刪除這個帳號？持有這組帳密的人會立刻無法存取。')) return;
-  await Store.removeSeat(el.dataset.id);
-  seats = await Store.listSeats();
+ACTIONS.dropPerson = async el => {
+  const p = people.find(x => x.id === el.dataset.id);
+  if (!confirm(`把 ${p.name} 移出房間？發過的東西會保留。要避免對方再進來，請把邀請碼也換一組。`)) return;
+  await Store.dropPerson(p.id);
+  await loadPeople();
 };
-const copy = async (text, done) => { await navigator.clipboard.writeText(text); toast(done); };
-ACTIONS.seatInvite = async el => copy(invite(seats.find(s => s.id === el.dataset.id)), '已複製通知');
-ACTIONS.seatCopy = async () => copy(seats.map(invite).join('\n\n———\n\n'), '已複製全部通知');
-ACTIONS.seatCsv = async () => {
-  // 開頭是公式符號的儲存格前面加引號，避免試算表當成公式執行
-  const cell = v => `"${String(v ?? '').replace(/^(?=[=+\-@])/, "'").replace(/"/g, '""')}"`;
-  const rows = [['團別', '國家或姓名', '帳號', '密碼', '邀請碼', '網址'], ...SEAT_ORDER.flatMap(k => seats.filter(s => s.kind === k)).map(s => [GROUP[s.kind], s.name, s.login, s.code, inviteOf(s), siteUrl()])];
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' }));
-  a.download = '帳號清單.csv';
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+ACTIONS.copyInvite = async el => {
+  const k = el.dataset.v;
+  await navigator.clipboard.writeText(`阿拉伯國家聯盟首腦理事會（${GROUP[k]}）\n網址：${siteUrl()}#code=${codes[k]}\n邀請碼：${codes[k]}\n先註冊帳號，再輸入邀請碼${k === 'member' ? '，然後選你的國家' : ''}。`);
+  toast(`已複製${GROUP[k]}邀請訊息`);
+};
+ACTIONS.renewCode = async el => {
+  const k = el.dataset.v;
+  if (!confirm(`換一組新的${GROUP[k]}邀請碼？舊的會立刻失效，已經進房的人不受影響。`)) return;
+  codes = await Store.codes(k);
+  toast('已換新的邀請碼');
 };
 
 /* ---------- 通知 ---------- */
@@ -90,17 +91,26 @@ const loadSeats = async () => { seats = await Store.listSeats(); };
 async function enter() {
   if (Store.online && !Store.room) return refresh(true);
   known = null;
-  await Promise.all([loadSeats(), Store.list()]);
+  await Promise.all([loadSeats(), Store.list(), Store.main && loadPeople()]);
   refresh(true);
   Store.subscribe(refreshSoon);
 }
-const join = SUBMIT.join;
-SUBMIT.join = async v => { await join(v); await enter(); };
 (async function start() {
   try { await Store.init(); await enter(); }
   catch (e) {
     $('#view').innerHTML = `<section class="gate"><h2 class="title">連線中</h2><p class="sub">${esc(e.message)}</p></section>`;
     setTimeout(start, 4000 + Math.random() * 4000);
   }
+})();
+// 還沒選國家時約每 4 秒看一次，進房後約每 20 秒；權限有變就重新載入
+let checked = 0;
+(function follow() {
+  setTimeout(async () => {
+    try {
+      if (Store.main) await loadPeople();
+      else if (Store.waiting || Date.now() - checked > 18000) { checked = Date.now(); if (Store.online && await Store.moved()) return location.reload(); }
+    } catch { /* 斷線時下一輪再試 */ }
+    follow();
+  }, 3200 + Math.random() * 1600);
 })();
 setInterval(() => { if (Store.online && Store.room) loadSeats().catch(() => {}); }, 240000 + Math.random() * 120000);

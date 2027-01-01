@@ -25,7 +25,7 @@ async function run(fn) { try { await fn(); } catch (e) { toast('失敗：' + e.m
 /* ---------- 更新畫面 ---------- */
 // 使用者正在填寫時先不重畫，填完再補上
 const typing = () => document.activeElement?.matches('#view input,#view textarea,#view select') ||
-  [...document.querySelectorAll('#view form [name]')].some(el => ['checkbox', 'radio'].includes(el.type) ? el.checked !== el.defaultChecked : el.tagName !== 'SELECT' && el.value !== el.defaultValue);
+  [...document.querySelectorAll('#view form [name]')].some(el => ['checkbox', 'radio'].includes(el.type) ? el.checked !== el.defaultChecked : el.tagName === 'SELECT' ? el.dataset.was !== undefined && el.value !== el.dataset.was : el.value !== el.defaultValue);
 let waiting = false, soon;
 function refresh(force) {
   items = Store.items();
@@ -52,8 +52,8 @@ function appear() {
   if (!first && !calm()) $(tab === 'floor' ? '#floor' : '#view').animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.22,.7,.25,1)' });
 }
 
-const TABS = [['feed', '新聞報導'], ['action', '投稿平台'], ['progress', '推演進程'], ['media', '當地媒體'], ['speak', '發言登記'], ['floor', '主持台'], ['docs', '文件'], ['accounts', '帳號']];
-const canSee = k => k !== 'accounts' || (Store.online && Store.main);
+const TABS = [['feed', '新聞報導'], ['action', '投稿平台'], ['progress', '推演進程'], ['media', '當地媒體'], ['speak', '發言登記'], ['floor', '主持台'], ['docs', '文件'], ['people', '成員']];
+const canSee = k => k !== 'people' || (Store.online && Store.main);
 function render() {
   const inside = !Store.online || !!Store.room;
   document.body.classList.toggle('inside', inside);
@@ -62,8 +62,8 @@ function render() {
   document.body.classList.toggle('on-floor', inside && tab === 'floor');
   floorFollow();
   $('#session').innerHTML = !inside ? '' : !Store.online ? '<span class="who">單機模式</span>'
-    : `<span class="who"><small>${GROUP[Store.role]}</small>${esc(Store.seat?.name || (Store.main ? '主席' : Store.room))}</span><button data-act="leave">登出</button>`;
-  if (!inside) { $('#tabs').innerHTML = ''; return viewJoin(); }
+    : `<span class="who"><small>${GROUP[Store.role]}</small>${esc(Store.seat?.name || (Store.main ? '主席' : Store.room))}</span><button data-act="logout">登出</button>`;
+  if (!inside) { $('#tabs').innerHTML = ''; return viewGate(); }
   VIEWS[tab]();
   renderTabs();
   appear();
@@ -89,24 +89,28 @@ const opened = new Set();
 const fold = (key, label, body, cls = '') => `<details class="${cls}" data-k="${esc(key)}"${opened.has(key) ? ' open' : ''}><summary>${label}</summary>${body}</details>`;
 document.addEventListener('toggle', e => { const k = e.target.dataset?.k; if (k) opened[e.target.open ? 'add' : 'delete'](k); }, true);
 
-/* ---------- 登入 ---------- */
-let joinAs = 'member', joinBy = 'pass';
-function viewJoin() {
-  const pass = joinBy === 'pass', chair = joinAs === 'chair';
-  $('#view').innerHTML = `<section class="gate"><img src="emblem.png" alt="" width="150">
-    <h2 class="title">議場新聞系統</h2><p class="sub">阿拉伯國家聯盟首腦理事會</p>
-    <form class="card" data-form="join">
-      <div class="seg wide" role="group" aria-label="身分">${['chair', 'press', 'member'].map(k => `<button type="button" data-act="joinAs" data-v="${k}" class="${k === joinAs ? 'on' : ''}" aria-pressed="${k === joinAs}">${GROUP[k]}</button>`).join('')}</div>
-      ${pass ? `<label>${chair ? '帳號或房間代碼' : '帳號'}<input name="code" required minlength="4" maxlength="44" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
-      <label>密碼<input name="key" type="password" ${chair ? 'required ' : ''}autocomplete="current-password"></label>`
-      : `<label>邀請碼<input name="invite" class="code" required maxlength="60" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>`}
-      <button class="primary">登入</button>
-      <button type="button" class="link" data-act="joinBy">${pass ? '改用邀請碼' : '改用帳號和密碼'}</button>
-    </form></section>`;
+/* ---------- 登入：帳號密碼 → 邀請碼 → 代表選國家 ---------- */
+const COUNTRIES = '約旦、阿拉伯聯合大公國、巴林、突尼西亞、阿爾及利亞、吉布地、沙烏地阿拉伯、蘇丹、敘利亞、索馬利亞、伊拉克、阿曼、巴勒斯坦、卡達、葛摩、科威特、黎巴嫩、利比亞、埃及、摩洛哥、茅利塔尼亞、葉門'.split('、');
+const countryList = `<datalist id="countries">${COUNTRIES.map(n => `<option value="${n}">`).join('')}</datalist>`;
+// 邀請連結帶著邀請碼；放在 # 後面，不會傳到網站伺服器
+const invited = location.hash.match(/^#code=([\w-]{1,60})$/)?.[1];
+if (invited) { localStorage.setItem('newsroom.want', invited); history.replaceState(null, '', location.pathname); }
+let signUp = !!invited;
+function viewGate() {
+  const who = Store.user && `<p class="mute">帳號 ${esc(Store.user)}<button type="button" class="link" data-act="logout">登出</button></p>`;
+  $('#view').innerHTML = `<section class="gate"><img src="emblem.png" alt="" width="150">` + (
+    !Store.user ? `<h2 class="title">議場新聞系統</h2><p class="sub">阿拉伯國家聯盟首腦理事會</p>
+      <form class="card" data-form="sign"><div class="seg wide">${[[false, '登入'], [true, '註冊']].map(([v, t]) => `<button type="button" data-act="signMode" data-v="${v ? 1 : ''}" class="${v === signUp ? 'on' : ''}" aria-pressed="${v === signUp}">${t}</button>`).join('')}</div>
+      <label>帳號${signUp ? '<small>英文或數字，至少 3 個字</small>' : ''}<input name="user" required minlength="3" maxlength="30" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+      <label>密碼${signUp ? '<small>至少 8 個字</small>' : ''}<input name="pass" type="password" required minlength="${signUp ? 8 : 1}" maxlength="72" autocomplete="${signUp ? 'new' : 'current'}-password"></label>
+      <button class="primary">${signUp ? '註冊並登入' : '登入'}</button></form>`
+    : !Store.waiting ? `<h2 class="title">輸入邀請碼</h2>
+      <form class="card" data-form="join"><label>邀請碼<input name="code" class="code" required maxlength="40" value="${esc(localStorage.getItem('newsroom.want') || '')}" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+      <button class="primary">進入房間</button><button type="button" class="link" data-act="openRoom">我是主辦人，開新房間</button></form>${who}`
+    : `<h2 class="title">選擇國家</h2><p class="sub">房號 <b class="code">${esc(Store.waiting)}</b></p>
+      <form class="card" data-form="country"><label>國家<input name="name" list="countries" required maxlength="40" placeholder="輸入或選擇國家" autocomplete="off"></label>${countryList}
+      <button class="primary">進入會場</button><p class="note">送出後只有房主可以更改。</p></form>${who}<p><button class="link" data-act="leave">換邀請碼</button></p>`) + '</section>';
 }
-// 邀請碼就是「帳號-密碼」合成一串，輸入一次即可登入
-const INVITE = /^(.{4,44})-([0-9A-F]{8})$/;
-const inviteOf = s => `${s.login}-${s.code}`;
 
 /* ---------- 國家行動 ----------
    代表送出的內容存成 note，資料庫只讓本人和記者團、主席團讀得到。
@@ -181,24 +185,19 @@ VIEWS.feed = () => {
 };
 
 /* ---------- 事件 ---------- */
-ACTIONS.joinAs = async el => { joinAs = el.dataset.v; };
-ACTIONS.joinBy = async () => { joinBy = joinBy === 'pass' ? 'invite' : 'pass'; };
-ACTIONS.openNews = async el => { openNews = el.dataset.id; scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' }); };
-SUBMIT.join = async v => {
-  let user = (v.code || '').trim(), key = v.key || '', group = joinAs;
-  if (v.invite) {
-    const m = v.invite.trim().toUpperCase().match(INVITE);
-    if (!m) throw new Error('邀請碼格式不對，請整串貼上');
-    [, user, key] = m;
-    group = 'member'; // 邀請碼只對應已經發出的帳號，不能用來開房間
-  }
-  try { await Store.join(user, key, { group }); }
-  catch (e) {
-    if (!e.noRoom) throw e;
-    if (!confirm(`沒有「${user}」這個房間。要用這組密碼開一個新房間嗎？`)) throw new Error('帳號或密碼錯誤');
-    await Store.join(user, key, { group, create: true });
-  }
+ACTIONS.signMode = async el => { signUp = !!el.dataset.v; };
+ACTIONS.openRoom = async () => {
+  if (!confirm('開一個新房間，並由你當房主？')) return;
+  await Store.openRoom();
+  tab = 'people'; // 先看到三組邀請碼
+  await enter();
 };
+ACTIONS.logout = async () => { await Store.logout(); items = []; };
+ACTIONS.leave = async () => { Store.leave(); items = []; };
+ACTIONS.openNews = async el => { openNews = el.dataset.id; scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' }); };
+SUBMIT.sign = async v => { await Store[signUp ? 'register' : 'login'](v.user, v.pass); signUp = false; await Store.restore(); await enter(); };
+SUBMIT.join = async v => { await Store.useCode(v.code); localStorage.removeItem('newsroom.want'); await enter(); };
+SUBMIT.country = async v => { await Store.pickCountry(v.name); await enter(); };
 SUBMIT.action = async v => {
   items = await Store.pull(['agenda', 'note']); // 主席可能剛結束議程，先讀最新狀態
   const a = current(), from = (Store.seat?.name || v.from).trim();
@@ -237,7 +236,6 @@ document.addEventListener('click', e => {
   if (!el) return;
   const { tab: t, act, id } = el.dataset;
   if (t) return go(t);
-  if (act === 'leave') { Store.leave(); items = []; return render(); }
   if (act === 'print') return print();
   if (act === 'del') { if (confirm('確定刪除？無法復原。')) run(async () => { await Store.remove(id); refresh(true); }); return; }
   if (ACTIONS[act]) run(async () => { await ACTIONS[act](el); refresh(true); });
