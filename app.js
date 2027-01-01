@@ -1,10 +1,10 @@
-// 外殼：上方選單、登入、右側面板、共用小零件，以及新聞報導。其他頁面各有一個檔案，載入順序見 index.html。
+// 外殼：側邊選單、上方列、登入、右側面板、共用小零件，以及新聞報導。其他頁面各有一個檔案，載入順序見 index.html。
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const opts = (list, sel) => list.map(o => { const [v, t] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}"${v === sel ? ' selected' : ''}>${esc(t)}</option>`; }).join('');
 
 const VIEWS = {}, SHEETS = {}, ACTIONS = {}, SUBMIT = {}; // 各頁畫面、右側面板、按鈕、表單
-let items = [], tab = 'feed', sheet = null;
+let items = [], tab = 'home', sheet = null;
 const by = kind => items.filter(i => i.kind === kind);
 const find = id => items.find(i => i.id === id);
 const agenda = () => by('agenda').at(-1);
@@ -62,7 +62,7 @@ document.addEventListener('focusout', () => { if (waiting) setTimeout(() => { if
 const scrolled = {};
 const go = t => {
   scrolled[tab] = scrollY;
-  tab = t;
+  tab = t; closeMenu();
   if (t === 'rooms') rooms = null; // 每次打開都重新讀
   render();
   scrollTo(0, scrolled[t] || 0);
@@ -79,34 +79,49 @@ const ICON = {
   rooms: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', me: 'M12 9.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5zM12 4v2.500M12 17.500V20M4 12h2.500M17.500 12H20M6.300 6.300l1.800 1.800M15.900 15.900l1.800 1.800M17.700 6.300l-1.800 1.800M8.100 15.900l-1.800 1.800', bell: 'M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 20.500h4', help: 'M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.700.300-1 .800-1 1.700M12 16.500v.100', menu: 'M4 7h16M4 12h16M4 17h16', close: 'M6 6l12 12M18 6L6 18', out: 'M14 5H6v14h8M11 12h9M17 9l3 3-3 3'
 };
 const icon = k => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg>`;
-// 上方主選單；危機相關的頁面收在「危機」裡，點進去才出現第二列
-const TABS = () => [['feed', '新聞報導'], ['orders', '投稿平台'], ['crisis', '危機'], ['progress', '推演進程'], ['media', '當地媒體'], ['speak', '發言登記'], ['floor', Store.chair ? '主持台' : '會場'], ['docs', '文件'], Store.main && ['people', '成員']].filter(Boolean);
-const SUBS = () => {
+// 側邊選單；手機收在「更多」裡
+const NAV = () => {
   const s = Store.staff, war = s || CD.items('battle').length;
-  return [['home', '總覽'], ['talks', '傳信'], war && ['battles', '戰役'], ['announce', '公告'], ['cast', s ? '人物' : '我的人物'], ['gone', '退場名冊'],
-    s && ['reading', '閱讀清單'], s && ['notes', '代表評註'], s && ['stats', '統計'], isDir() && ['setup', '危機設定'], isDir() && ['cabinets', '陣營'], isDir() && ['rooms', '房間列表']].filter(Boolean);
+  return [
+    ['', [['home', '總覽']]],
+    ['新聞', [['feed', '新聞報導'], ['orders', '投稿平台'], ['media', '當地媒體'], ['progress', '推演進程']]],
+    ['議場', [['speak', '發言登記'], ['floor', Store.chair ? '主持台' : '會場'], ['docs', '文件']]],
+    ['危機', [['talks', '傳信'], war && ['battles', '戰役'], ['announce', '公告'], ['cast', s ? '人物' : '我的人物'], ['gone', '退場名冊']]],
+    s && ['後台', [['reading', '閱讀清單'], ['notes', '代表評註'], ['stats', '統計']]],
+    isDir() && ['總監', [['setup', '危機設定'], ['cabinets', '陣營'], Store.main && ['people', '成員'], ['rooms', '房間列表']]]
+  ].filter(Boolean).map(([t, l]) => [t, l.filter(Boolean)]);
 };
-const CRISIS = ['orders', 'home', 'talks', 'battles', 'announce', 'cast', 'gone', 'reading', 'notes', 'stats', 'setup', 'cabinets'];
-const canSee = k => k === 'me' || (k === 'rooms' && Store.room) || [...TABS(), ...SUBS()].some(([x]) => x === k);
-const navButton = ([k, t], on, n) => `<button class="${on ? 'on' : ''}" data-tab="${k}"${on ? ' aria-current="page"' : ''}>${t}${n ? `<b class="dot">${n > 99 ? '99+' : n}</b>` : ''}</button>`;
-const put = (el, html) => { if (!el || el._html === html) return; el.innerHTML = html; el._html = html; const on = el.querySelector('.on'); if (on) el.scrollLeft = on.offsetLeft - el.offsetLeft - (el.clientWidth - on.offsetWidth) / 2; }; // 沒變就不動，避免閃動；手機上捲到目前這一頁
-let lastSub = 'home';
+const CRISIS = ['orders', 'talks', 'battles', 'announce', 'cast', 'gone', 'reading', 'notes', 'stats', 'setup', 'cabinets'];
+const canSee = k => k === 'me' || (k === 'rooms' && Store.room) || NAV().some(([, l]) => l.some(([x]) => x === k));
+const navButton = ([k, t]) => { const n = window.badge?.(k); return `<button class="${k === tab ? 'on' : ''}" data-tab="${k}"${k === tab ? ' aria-current="page"' : ''}>${icon(k)}<span>${t}</span>${n ? `<b class="dot">${n > 99 ? '99+' : n}</b>` : ''}</button>`; };
+const put = (el, html) => { if (el && el._html !== html) { el.innerHTML = html; el._html = html; } }; // 沒變就不動，避免閃動
 function renderNav() {
-  const subs = SUBS(), inCrisis = subs.some(([k]) => k === tab), count = k => window.badge?.(k) || 0;
-  if (inCrisis) lastSub = tab;
-  put($('#tabs'), TABS().map(([k, t]) => k === 'crisis' ? navButton([subs.some(([x]) => x === lastSub) ? lastSub : 'home', t], inCrisis, subs.reduce((s, [x]) => s + count(x), 0)) : navButton([k, t], k === tab, count(k))).join(''));
-  $('#sub').hidden = !inCrisis;
-  put($('#sub'), inCrisis ? subs.map(x => navButton(x, x[0] === tab, count(x[0]))).join('') : '');
+  put($('#side'), `<div class="brand"><img src="mark.png" alt=""><div><h1>議場新聞系統</h1><small>${esc(conf().title || '房號 ' + Store.room)}</small></div></div>
+    <nav aria-label="主選單">${NAV().map(([t, l]) => `${t ? `<h2>${t}</h2>` : ''}${l.map(navButton).join('')}`).join('')}</nav>
+    <div class="who">${navButton(['me', esc(Store.seat?.name || Store.user)])}<span class="tag">${Store.main ? '總監' : isDir() ? '副總監' : GROUP[Store.role]}</span></div>`);
+  put($('#dock'), [['home', '總覽'], ['feed', '新聞'], ['orders', '投稿'], ['talks', '傳信']].map(navButton).join('') + `<button data-act="menu">${icon('menu')}<span>更多</span></button>`);
   const n = window.unread?.() || 0;
-  put($('#session'), `<button class="round" data-act="help" aria-label="使用說明">${icon('help')}</button><button class="round" data-act="bell" aria-label="通知${n ? `，${n} 則未讀` : ''}">${icon('bell')}${n ? `<b class="dot">${n > 99 ? '99+' : n}</b>` : ''}</button>
-    <button class="who" data-tab="me" aria-label="個人設定"><small>${Store.main ? '總監' : isDir() ? '副總監' : GROUP[Store.role]}</small>${esc(Store.seat?.name || Store.user)}</button>`);
+  put($('#top'), `<button class="tick" data-act="ticker">${tickerHtml()}</button>
+    <div class="crisisclock"><small>危機時鐘</small><b>${esc(conf().clock || '未設定')}</b></div>
+    <button class="round" data-act="help" aria-label="使用說明">${icon('help')}</button>
+    <button class="round" data-act="bell" aria-label="通知${n ? `，${n} 則未讀` : ''}">${icon('bell')}${n ? `<b class="dot">${n > 99 ? '99+' : n}</b>` : ''}</button>`);
 }
+// 快訊：最近四則輪流出現，點了在面板裡看，不離開目前這一頁
+let tick = 0;
+const tickerList = () => news().slice(-4).reverse();
+const tickerHtml = () => { const l = tickerList(), p = l[tick % (l.length || 1)]; return p ? `<span class="breaking">快訊</span><b class="roll">${esc(p.data.title)}</b>` : '<span class="mute">還沒有新聞</span>'; };
+setInterval(() => { if (tickerList().length < 2 || document.hidden || $('#top .tick:is(:hover,:focus-visible)')) return; tick++; renderNav(); }, 6000);
+ACTIONS.ticker = async () => { const l = tickerList(), p = l[tick % (l.length || 1)]; if (p) openSheet('news', p.id); };
+const closeMenu = () => document.body.classList.remove('menu');
+ACTIONS.menu = async () => { document.body.classList.toggle('menu'); };
+addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
 
 function render(view = true, panel = true) {
   const inside = !!Store.room;
   document.body.classList.toggle('inside', inside);
-  if (!inside) { tab = 'feed'; closeSheet(); }
-  else if (!canSee(tab)) tab = 'feed';
+  if (!inside) { tab = 'home'; closeSheet(); }
+  else if (!canSee(tab)) tab = 'home';
+  document.body.classList.toggle('at-home', tab === 'home'); // 總覽已經有大字時鐘
   document.body.classList.toggle('on-floor', inside && tab === 'floor');
   floorFollow();
   if (!inside) return viewGate();
@@ -281,6 +296,7 @@ document.addEventListener('submit', e => {
   }).finally(() => { if (btn) btn.disabled = false; });
 });
 document.addEventListener('click', e => {
+  if (document.body.classList.contains('menu') && !e.target.closest('#side,#dock')) closeMenu();
   const el = e.target.closest('[data-tab],[data-act]');
   if (!el) return;
   const { tab: t, act, id } = el.dataset;

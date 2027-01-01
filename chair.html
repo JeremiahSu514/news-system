@@ -530,15 +530,15 @@ body.pjdoc #pjMain{flex:none}
 <style>
 /* ---------- 與新聞系統同一套外觀：毛玻璃卡片、柔和氛圍光（變數與 style.css 相同） ---------- */
 :root{color-scheme:light;
---bg:transparent;--page:#f5f5f7;--ink:#1d1d1f;--mut:#626267;--line:#0000001a;--card:transparent;--un:#0071e3;--un2:#0000000a;--in:#ffffffb3;--acc:#0071e3;--bad:#d70015;--ok:#1d7f3c;--sh:none;
+--bg:transparent;--page:#f4f3f1;--ink:#231f1a;--mut:#675f56;--line:#0000001a;--card:transparent;--un:#2e2820;--un2:#0000000a;--in:#ffffffb3;--acc:#7d4f12;--bad:#c8102e;--ok:#1d7f3c;--sh:none;
 --glass:linear-gradient(155deg,#ffffffd9,#ffffff8c 55%,#ffffffa6);--edge:#fffffff2;--hair:#0000000f;--soft:#0000000a;--press:#00000012;--tab:#fff;
 --shadow:0 1px 1px #00000008,0 4px 12px #0000000a,0 18px 40px -12px #0000001f;
---glow1:#4da3ff3d;--glow2:#b57bff33;--glow3:#ffae6133;--g1:#1d1d1f;--g2:#2f5cc8;--gs:#2a4a9a2b;
+--glow1:#e0b06e42;--glow2:#b9a99566;--glow3:#c98f4a2e;--g1:#231f1a;--g2:#8a5a1c;--gs:#7a521a2b;
 --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;--serif:var(--font);--text:var(--font)}
 :root[data-mode=dark]{color-scheme:dark;
---page:#000;--ink:#f5f5f7;--mut:#a1a1a6;--line:#ffffff24;--un:#0a7aff;--un2:#ffffff12;--in:#ffffff14;--acc:#2997ff;--bad:#ff6961;--ok:#4cd471;
+--page:#0c0a08;--ink:#f6f2ec;--mut:#aca397;--line:#ffffff24;--un:#94641f;--un2:#ffffff12;--in:#ffffff14;--acc:#e4b673;--bad:#ff6961;--ok:#4cd471;
 --glass:linear-gradient(155deg,#ffffff21,#ffffff0d 55%,#ffffff14);--edge:#ffffff33;--hair:#00000080;--soft:#ffffff12;--press:#ffffff24;--tab:#636366;
---shadow:0 1px 1px #0006,0 8px 20px #0006,0 24px 48px -12px #000c;--glow1:#0a6cff4d;--glow2:#8a3ffc3d;--glow3:#ff7a1a26;--g1:#fff;--g2:#c3d3ff;--gs:#4da3ff40}
+--shadow:0 1px 1px #0006,0 8px 20px #0006,0 24px 48px -12px #000c;--glow1:#a8702a4d;--glow2:#5a4a3a59;--glow3:#c9813a26;--g1:#fff;--g2:#f0cf9a;--gs:#d99a4a33}
 html{background:none}
 body{background:none;color:var(--ink);font:16px/1.6 var(--font);-webkit-font-smoothing:antialiased}
 body:not(.embed){background:var(--page)}
@@ -640,8 +640,8 @@ th,td{border-bottom-color:var(--line)}
 .ap button.ap-w,.ap button.ap-w:hover{background:var(--un)}
 .ap button.ap-c:hover:not(:disabled){background:var(--soft)}
 
-/* 投影：固定用曜石黑，遠處和亮的會場都看得清楚 */
-#vPj{--un:#0a84ff;background:radial-gradient(60vw 60vh at 0 -10%,#0a6cff59,transparent 70%),radial-gradient(56vw 56vh at 104% 4%,#8a3ffc47,transparent 70%),radial-gradient(60vw 50vh at 64% 116%,#ff7a1a2e,transparent 70%),#000;color:#f5f5f7;font-family:var(--font)}
+/* 投影：固定用深色，遠處和亮的會場都看得清楚 */
+#vPj{--un:#c98a3a;background:radial-gradient(60vw 60vh at 0 -10%,#a8702a59,transparent 70%),radial-gradient(56vw 56vh at 104% 4%,#5a4a3a66,transparent 70%),radial-gradient(60vw 50vh at 64% 116%,#c9813a2e,transparent 70%),#0c0a08;color:#f6f2ec;font-family:var(--font)}
 #vPj .lab,.pjtop small,.pjtop .tp,.pjr span,.phd .sub,.ctot,.pvh p,.pper,.pth span,.pstat span,.pres p.s,.pwho small,ol.pml small{color:#a1a1a6;letter-spacing:0}
 .pjtop{align-items:center;border-bottom:1px solid #ffffff2e}
 .pjtop::before{content:"";flex:none;width:clamp(36px,4vw,76px);aspect-ratio:745/820;background:url(emblem.png) center/contain no-repeat;filter:brightness(1.4)}
@@ -652,7 +652,7 @@ th,td{border-bottom-color:var(--line)}
 .pstat div,.pth div{border-radius:18px}
 .prg span{background:#ffffff1a;border-radius:12px}
 .prg .o{opacity:.62}
-.pbar i{background:#0a84ff}
+.pbar i{background:#f6f2ec}
 /* 右側名單依畫面高度縮放，不會壓到下方的新聞列 */
 ol.pq{margin-top:.6vh}ol.pq li{font-size:clamp(15px,min(2.2vw,3.1vh),40px);padding:.28em 0}
 ol.pq li.more,ol.pq li.none{font-size:clamp(14px,min(1.6vw,2.6vh),28px)}
@@ -667,7 +667,7 @@ ol.pq li.more,ol.pq li.none{font-size:clamp(14px,min(1.6vw,2.6vh),28px)}
 #vPj #pjNews .lab{color:#ff6961;font-weight:700}
 #pjX{border-radius:99px;border:1px solid #fff3}
 /* 液態玻璃字：與 style.css 相同；投影固定用亮色字 */
-#vPj{--g1:#fff;--g2:#c3d3ff;--gs:#4da3ff40}#pjDoc{--g1:#1d1d1f;--g2:#2f5cc8;--gs:#2a4a9a2b}
+#vPj{--g1:#fff;--g2:#d5cdc0;--gs:#d99a4a2b}#pjDoc{--g1:#231f1a;--g2:#8a5a1c;--gs:#7a521a2b}
 .ctop.slim h1,main h2,main h3,.clk .who,.clk .tm,.pjc .tm,.big b,.pjtop h1,.pjr b,.pmini > b,.pwho,.pvh h2,.pnext b,.prc .pcur,.pcq,.pres .pv,.pth b,.pnum b,#pjDoc h2{
   color:transparent!important;padding-inline-end:.05em;background:linear-gradient(180deg,
   color-mix(in srgb,var(--g1) 96%,transparent) 10%,color-mix(in srgb,var(--g1) 86%,transparent) 48%,
@@ -678,6 +678,7 @@ ol.pq li.more,ol.pq li.none{font-size:clamp(14px,min(1.6vw,2.6vh),28px)}
 .pjc.xl .tm,.pjc.xxl .tm{filter:url(#glass-xl) drop-shadow(0 12px 22px var(--gs))}
 .pjc.sm .tm{filter:url(#glass-m)}.pres .pv{filter:url(#glass-m) drop-shadow(0 10px 20px var(--gs))}
 .pmsg:not(.idle){filter:url(#glass-l)}
+.clk .tm{--g1:var(--ink);--g2:light-dark(#5a4f42,#d5cdc0)}
 .clk.warn .tm{--g1:light-dark(#8a3d00,#ffe2a8);--g2:light-dark(#d97000,#ffab2e)}.clk.over .tm{--g1:light-dark(#8f0010,#ffc4c0);--g2:light-dark(#d81f38,#ff5a52)}
 .pjc.warn .tm{--g1:#ffe9b8;--g2:#ffb52e}.pjc.over .tm{--g1:#ffc4c0;--g2:#ff5a52}
 .pnum b{--g1:color-mix(in srgb,var(--c) 75%,#fff);--g2:var(--c)}
@@ -691,10 +692,10 @@ ol.pq li.more,ol.pq li.none{font-size:clamp(14px,min(1.6vw,2.6vh),28px)}
 <body>
 <!-- 液態玻璃字的邊緣亮光，依字級分四種 -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<filter id="glass-s" x="-4%" y="-12%" width="108%" height="136%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="0.5" result="b"/><feOffset in="b" dx="0.54" dy="0.9" result="t"/><feComposite in="SourceAlpha" in2="t" operator="out" result="te"/><feFlood flood-color="#fff" flood-opacity="0.34"/><feComposite in2="te" operator="in" result="top"/><feOffset in="b" dx="-0.54" dy="-0.9" result="u"/><feComposite in="SourceAlpha" in2="u" operator="out" result="ue"/><feFlood flood-color="#8fbaff" flood-opacity="0.4"/><feComposite in2="ue" operator="in" result="low"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="low"/><feMergeNode in="top"/></feMerge></filter>
-<filter id="glass-m" x="-4%" y="-12%" width="108%" height="136%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="erode" radius="0.6" result="e"/><feGaussianBlur in="e" stdDeviation="0.7" result="b"/><feOffset in="b" dx="0.90" dy="1.5" result="t"/><feComposite in="e" in2="t" operator="out" result="te"/><feFlood flood-color="#fff" flood-opacity="0.62"/><feComposite in2="te" operator="in" result="top"/><feOffset in="b" dx="-0.90" dy="-1.5" result="u"/><feComposite in="e" in2="u" operator="out" result="ue"/><feFlood flood-color="#a9c8ff" flood-opacity="0.55"/><feComposite in2="ue" operator="in" result="low"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="low"/><feMergeNode in="top"/></feMerge></filter>
-<filter id="glass-l" x="-4%" y="-12%" width="108%" height="136%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="erode" radius="1.1" result="e"/><feGaussianBlur in="e" stdDeviation="1.5" result="b"/><feOffset in="b" dx="1.56" dy="2.6" result="t"/><feComposite in="e" in2="t" operator="out" result="te"/><feFlood flood-color="#fff" flood-opacity="0.66"/><feComposite in2="te" operator="in" result="top"/><feOffset in="b" dx="-1.56" dy="-2.6" result="u"/><feComposite in="e" in2="u" operator="out" result="ue"/><feFlood flood-color="#a9c8ff" flood-opacity="0.6"/><feComposite in2="ue" operator="in" result="low"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="low"/><feMergeNode in="top"/></feMerge></filter>
-<filter id="glass-xl" x="-4%" y="-12%" width="108%" height="136%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="erode" radius="2" result="e"/><feGaussianBlur in="e" stdDeviation="3.4" result="b"/><feOffset in="b" dx="3.90" dy="6.5" result="t"/><feComposite in="e" in2="t" operator="out" result="te"/><feFlood flood-color="#fff" flood-opacity="0.9"/><feComposite in2="te" operator="in" result="top"/><feOffset in="b" dx="-3.90" dy="-6.5" result="u"/><feComposite in="e" in2="u" operator="out" result="ue"/><feFlood flood-color="#a9c8ff" flood-opacity="0.8"/><feComposite in2="ue" operator="in" result="low"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="low"/><feMergeNode in="top"/></feMerge></filter>
+<filter id="glass-s" x="-4%" y="-12%" width="108%" height="136%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="0.5" result="b"/><feOffset in="b" dx="0.54" dy="0.9" result="t"/><feComposite in="SourceAlpha" in2="t" operator="out" result="te"/><feFlood flood-color="#fff" flood-opacity="0.34"/><feComposite in2="te" operator="in" result="top"/><feOffset in="b" dx="-0.54" dy="-0.9" result="u"/><feComposite in="SourceAlpha" in2="u" operator="out" result="ue"/><feFlood flood-color="#e8c48f" flood-opacity="0.4"/><feComposite in2="ue" operator="in" result="low"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="low"/><feMergeNode in="top"/></feMerge></filter>
+<filter id="glass-m" x="-4%" y="-12%" width="108%" height="136%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="erode" radius="0.6" result="e"/><feGaussianBlur in="e" stdDeviation="0.7" result="b"/><feOffset in="b" dx="0.90" dy="1.5" result="t"/><feComposite in="e" in2="t" operator="out" result="te"/><feFlood flood-color="#fff" flood-opacity="0.62"/><feComposite in2="te" operator="in" result="top"/><feOffset in="b" dx="-0.90" dy="-1.5" result="u"/><feComposite in="e" in2="u" operator="out" result="ue"/><feFlood flood-color="#f0d3a4" flood-opacity="0.55"/><feComposite in2="ue" operator="in" result="low"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="low"/><feMergeNode in="top"/></feMerge></filter>
+<filter id="glass-l" x="-4%" y="-12%" width="108%" height="136%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="erode" radius="1.1" result="e"/><feGaussianBlur in="e" stdDeviation="1.5" result="b"/><feOffset in="b" dx="1.56" dy="2.6" result="t"/><feComposite in="e" in2="t" operator="out" result="te"/><feFlood flood-color="#fff" flood-opacity="0.66"/><feComposite in2="te" operator="in" result="top"/><feOffset in="b" dx="-1.56" dy="-2.6" result="u"/><feComposite in="e" in2="u" operator="out" result="ue"/><feFlood flood-color="#f0d3a4" flood-opacity="0.6"/><feComposite in2="ue" operator="in" result="low"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="low"/><feMergeNode in="top"/></feMerge></filter>
+<filter id="glass-xl" x="-4%" y="-12%" width="108%" height="136%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="erode" radius="2" result="e"/><feGaussianBlur in="e" stdDeviation="3.4" result="b"/><feOffset in="b" dx="3.90" dy="6.5" result="t"/><feComposite in="e" in2="t" operator="out" result="te"/><feFlood flood-color="#fff" flood-opacity="0.9"/><feComposite in2="te" operator="in" result="top"/><feOffset in="b" dx="-3.90" dy="-6.5" result="u"/><feComposite in="e" in2="u" operator="out" result="ue"/><feFlood flood-color="#f0d3a4" flood-opacity="0.8"/><feComposite in2="ue" operator="in" result="low"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="low"/><feMergeNode in="top"/></feMerge></filter>
 </defs></svg>
 <header>
   <div class="bar">
@@ -901,10 +902,10 @@ ol.pq li.more,ol.pq li.none{font-size:clamp(14px,min(1.6vw,2.6vh),28px)}
   <button type="button" id="pClose">關閉</button>
 </div></div>
 
-<script src="config.js?v=20270101-6"></script>
-<script src="store.js?v=20270101-6"></script>
-<script src="floordb.js?v=20270101-6"></script>
-<script src="docview.js?v=20270101-6"></script>
+<script src="config.js?v=20270101-7"></script>
+<script src="store.js?v=20270101-7"></script>
+<script src="floordb.js?v=20270101-7"></script>
+<script src="docview.js?v=20270101-7"></script>
 <script>
 // 放在主網站裡時，共用主網站的登入和連線，每台電腦只開一條連線
 // 示範版的資料只在原本的視窗裡，另開的投影視窗也要向它借

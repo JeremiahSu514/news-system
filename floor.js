@@ -76,8 +76,8 @@ ACTIONS.backDoc = async el => {
    畫面在 chair.html，放在常駐的框架裡：換到新聞或文件再回來，捲動位置和操作狀態都還在。 */
 const floorBox = document.createElement('section');
 floorBox.id = 'floor';
-$('#bar').after(floorBox);
-new ResizeObserver(() => document.documentElement.style.setProperty('--top', $('#bar').offsetHeight + 'px')).observe($('#bar'));
+$('#top').after(floorBox);
+new ResizeObserver(() => document.documentElement.style.setProperty('--top', $('#top').offsetHeight + 'px')).observe($('#top'));
 // 投影中的文件或新聞：主席和記者團都能改，另外存一筆，不和議事資料混在一起
 const showItem = () => by('floor').at(-1);
 async function setShow(id) {

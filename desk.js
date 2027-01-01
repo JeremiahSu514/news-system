@@ -121,7 +121,7 @@ VIEWS.rooms = () => {
   $('#view').innerHTML = head('房間列表', '同一個帳號可以同時有好幾個房間', '<button class="primary" data-act="openRoom">開新房間</button>') + `<div class="grid wide">${(rooms || []).map(r => `<section class="card"><div class="row"><span class="tag">${r.owner ? '總監' : GROUP[r.role]}</span>${r.code === Store.room ? '<span class="tag green">目前在這裡</span>' : ''}</div><h3>${esc(r.title || '未命名的危機')}</h3><p class="mute">房號 <b class="code">${esc(r.code)}</b>　${r.people} 人　${r.cabinets} 個陣營${r.waiting ? `　${r.waiting} 則指令待認領` : ''}</p>
     <div class="row gap">${r.code === Store.room ? '' : `<button class="primary" data-act="switchRoom" data-v="${esc(r.code)}">進入</button>`}${r.owner ? `<button class="link red" data-act="sheet" data-s="endRoom" data-id="${esc(r.code)}">刪除這個房間</button>` : ''}</div></section>`).join('') || '<p class="mute">載入中</p>'}</div>`;
 };
-ACTIONS.switchRoom = async el => { CD.close(); await Store.switchRoom(el.dataset.v); rooms = null; tab = 'feed'; await enter(); };
+ACTIONS.switchRoom = async el => { CD.close(); await Store.switchRoom(el.dataset.v); rooms = null; tab = 'home'; await enter(); };
 SHEETS.endRoom = code => { const r = rooms?.find(x => x.code === code); return r && { title: '刪除這個房間', body: `<form data-form="endRoom" data-id="${esc(code)}"><p class="body">「${esc(r.title || '未命名的危機')}」的新聞、指令、信件、文件、點名和 ${r.people} 位成員會全部刪除，<b>無法復原</b>。</p><label class="gap">輸入房號 ${esc(code)} 確認<input name="confirm" required autocomplete="off" inputmode="numeric"></label><button class="danger">永久刪除</button></form>` }; };
 SUBMIT.endRoom = async (v, form) => {
   const code = form.dataset.id, here = code === Store.room;
@@ -132,7 +132,7 @@ SUBMIT.endRoom = async (v, form) => {
 };
 
 /* ---------- 個人設定 ---------- */
-const THEMES = [['', '晴空', '#4da3ff', '#b57bff'], ['desert', '沙漠', '#ffb04d', '#ff7a59'], ['gulf', '海灣', '#2fc6c0', '#4d8dff'], ['olive', '橄欖', '#8fbf4d', '#3fa57a'], ['rose', '石榴', '#ff6b81', '#b04dff'], ['night', '夜航', '#0a6cff', '#8a3ffc']];
+const THEMES = [['', '木色', '#d9b27c', '#8a5a1c'], ['desert', '沙漠', '#ffb04d', '#ff7a59'], ['gulf', '海灣', '#2fc6c0', '#4d8dff'], ['olive', '橄欖', '#8fbf4d', '#3fa57a'], ['rose', '石榴', '#ff6b81', '#b04dff'], ['night', '夜間', '#4a3a28', '#14110e']];
 const dark = matchMedia('(prefers-color-scheme:dark)');
 function applyTheme() {
   const t = localStorage.getItem('newsroom.theme') || '', r = document.documentElement;
@@ -233,7 +233,7 @@ if (window.demoBar) {
   const bar = $('#demo'); bar.hidden = false; document.body.classList.add('demo');
   const draw = () => { bar.innerHTML = `<b>示範</b><div class="seg" role="group" aria-label="切換身分">${DEMO_ROLES.map(([k, t]) => `<button data-as="${k}" class="${demoAs() === k ? 'on' : ''}">${t}</button>`).join('')}</div><a href="./">離開</a>`; };
   draw();
-  bar.addEventListener('click', e => { const k = e.target.dataset.as; if (k) run(async () => { closeSheet(); await demoSwitch(k); tab = 'feed'; openThread = ''; orderPage = 'list'; rooms = null; await enter(); draw(); scrollTo(0, 0); }); });
+  bar.addEventListener('click', e => { const k = e.target.dataset.as; if (k) run(async () => { closeSheet(); await demoSwitch(k); tab = 'home'; openThread = ''; orderPage = 'list'; rooms = null; await enter(); draw(); scrollTo(0, 0); }); });
 }
 (async function start() {
   if (window.DEMO) $('#view').innerHTML = '<section class="gate loading"><h2 class="title">準備示範資料</h2><p class="sub">第一次約需十秒</p></section>';
