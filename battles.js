@@ -28,12 +28,12 @@ SUBMIT.army = async v => {
   toast(done ? `已更新 ${done} 國` : '沒有變動');
 };
 SHEETS.battleEdit = id => {
-  const b = id && CD.find(id); if (id && !b) return null;
+  const b = CD.find(id); if (id && !b) return null;
   const side = k => { const x = b?.data.sides[k]; return `<fieldset><legend>${k ? '另一方' : '一方'}</legend><label>指揮官<select name="lead${k}" required>${opts([['', '請選擇'], ...lands()], x?.lead || '')}</select></label><label>協同國</label>${landPick('with' + k, { on: x?.with || [] })}</fieldset>`; };
   return { title: b ? '修改戰役' : '新增戰役', body: `<form data-form="battle" data-id="${esc(id)}"><label>名稱<input name="title" required maxlength="120" value="${esc(b?.data.title || '')}"></label>${side(0)}${side(1)}${b ? '<p class="note">更動任一方的國家，已交的計畫會清掉。</p>' : '<p class="mute gapb">計畫由指揮官寫；協同國的部隊算進同一方。</p>'}<button class="primary">${b ? '儲存' : '建立並通知雙方'}</button></form>` };
 };
 SUBMIT.battle = async (v, form) => {
-  const old = form.dataset.id && CD.find(form.dataset.id).data;
+  const old = CD.find(form.dataset.id)?.data;
   await CD.call('cd_put', { p_room: Store.room, p_kind: 'battle', p_id: form.dataset.id || null, p: { title: v.title, sides: [0, 1].map(k => ({ lead: v['lead' + k], with: many(form, 'with' + k) })), done: !!old?.done, news: old?.news || '' } });
   closeSheet(); toast(old ? '已儲存' : '戰役已建立');
 };

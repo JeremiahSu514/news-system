@@ -241,7 +241,7 @@ SHEETS.news = id => { const p = find(id); return p && { title: esc(p.data.title)
 // 寫新聞：可以從指令或戰役帶入，也可以改已發布的
 ACTIONS.writeNews = async el => openSheet('write', el.dataset.id || '', { from: el.dataset.from || '' });
 SHEETS.write = (id, o) => {
-  const p = id && find(id), src = o.from && CD.find(o.from), s = src?.data || {};
+  const p = find(id), src = CD.find(o.from), s = src?.data || {};
   if (id && !p) return null;
   const text = p ? p.data.body : src?.kind === 'directive' ? s.text : src ? CD.items('plan').filter(x => x.data.ref === src.id).sort((a, b) => a.data.side - b.data.side).map(x => `${s.sides[x.data.side].lead}：${x.data.text}`).join('\n\n') : '';
   const names = src ? (src.kind === 'directive' ? (s.open ? [] : src.who) : s.sides.flatMap(x => [x.lead, ...x.with])) : [];

@@ -25,7 +25,7 @@ function myCast() {
     + (same.length ? `<h3 class="sec">同陣營</h3><div class="grid cards">${same.map(castCard).join('')}</div>` : '') + (rest.length ? `<h3 class="sec">其他人物</h3><div class="grid cards">${rest.map(castCard).join('')}</div>` : '');
 }
 SHEETS.cast = id => {
-  const c = id && CD.find(id); if (id && !c) return null;
+  const c = CD.find(id); if (id && !c) return null;
   const p = partOf('profile', c)?.data, d = partOf('dossier', c);
   if (!Store.staff) return { title: esc(c.data.name), body: `<div class="dossier">${face(c, 'big')}<div><p class="mute">${esc(c.data.country)}${c.cabinet ? `　${esc(cabName(c.cabinet))}` : ''}</p><p class="body read">${esc(p?.about || (p ? '還沒有簡介。' : ''))}</p></div></div>` };
   const have = d?.data.units || [], btn = (a, t, k = '') => `<button type="button" class="${k}" data-act="oneCast" data-v="${a}" data-id="${esc(id)}">${t}</button>`;
@@ -40,7 +40,7 @@ SHEETS.cast = id => {
     <div class="row"><button class="primary">儲存</button>${c ? `<button type="button" class="link red push" data-act="drop" data-id="${esc(id)}" data-ask="刪除這張人物卡？指令和信件會保留。無法復原。">刪除</button>` : ''}</div></form>` };
 };
 SUBMIT.cast = async (v, form) => {
-  const c = form.dataset.id && CD.find(form.dataset.id), old = partOf('profile', c)?.data, bio = form.elements.bio.files[0], pic = form.elements.pic.files[0];
+  const c = CD.find(form.dataset.id), old = partOf('profile', c)?.data, bio = form.elements.bio.files[0], pic = form.elements.pic.files[0];
   if (!v.country.trim() && !v.name.trim()) throw new Error('請填國家或姓名');
   if (bio && (bio.size > MAX_FILE || bio.type !== 'application/pdf')) throw new Error('人物檔案請用 2 MB 以內的 PDF');
   const p = { country: v.country, name: v.name, cabinet: v.cabinet, about: v.about, place: v.place, assets: v.assets, pic: pic ? await shrink(pic, 256, true) : old?.pic || '' };
