@@ -303,7 +303,8 @@ label>small{display:inline;margin-left:8px;color:var(--mute);font-weight:400}
 .map{display:block;width:100%;height:auto}
 .map .rest{fill:light-dark(#231f1a0d,#ffffff0d)}
 .lands{filter:drop-shadow(0 4px 7px light-dark(#4a2f0a2e,#0009))}
-.land path,.land circle{fill:light-dark(#fffdfae6,#ffffff21);stroke:light-dark(#8a6a3a73,#ffffff4d);stroke-width:1.1;vector-effect:non-scaling-stroke;transition:fill .3s}
+.land path,.land circle{fill:light-dark(#d3d0cb,#ffffff21);stroke:light-dark(#8f8a82,#ffffff4d);stroke-width:1.1;vector-effect:non-scaling-stroke;transition:fill .3s}
+.land:is(.here,.moved,.todo) :is(path,circle){stroke:light-dark(#8a6a3a73,#ffffff4d)}
 .land.here :is(path,circle){fill:light-dark(#ead6b4,#e4b6734d)}
 .land.moved :is(path,circle){fill:light-dark(#8a5a1c,#f0e0c4)}
 .land.todo :is(path,circle){fill:light-dark(#ffb020,#f59e0b)}
@@ -312,11 +313,30 @@ label>small{display:inline;margin-left:8px;color:var(--mute);font-weight:400}
 .land[role=button]{cursor:pointer;outline:none}
 .land[role=button]:hover :is(path,circle){stroke:var(--ink);stroke-width:2}
 .land:focus-visible :is(path,circle){stroke:var(--link);stroke-width:4}
-.names text{text-anchor:middle;font-size:17px;font-weight:600;fill:var(--ink);opacity:.6;paint-order:stroke;stroke:light-dark(#fffc,#000a);stroke-width:3.5px;stroke-linejoin:round;pointer-events:none}
+.names text{text-anchor:middle;font-size:calc(17px*var(--z,1));font-weight:600;fill:var(--ink);opacity:.6;paint-order:stroke;stroke:light-dark(#fffc,#000a);stroke-width:calc(3.5px*var(--z,1));stroke-linejoin:round;pointer-events:none}
 .names text:is(.here,.moved,.todo){opacity:1}
 .legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;font-size:14px;font-weight:500}
 .legend li::before{content:"";display:inline-block;width:11px;height:11px;margin-right:7px;border-radius:4px;background:var(--p)}
 .legend .todo{--p:light-dark(#ffb020,#f59e0b)}.legend .moved{--p:light-dark(#8a5a1c,#f0e0c4)}.legend .here{--p:light-dark(#ead6b4,#8a6f48)}
+/* 地圖戰況 */
+.mapwrap{position:relative;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 var(--m,0%),#000 calc(100% - var(--m,0%)),transparent),linear-gradient(transparent,#000 var(--m,0%),#000 calc(100% - var(--m,0%)),transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
+.mapwrap canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.legend .away{--p:light-dark(#d3d0cb,#4d4a46)}
+.names .far text{font-size:17px;stroke-width:3.5px}
+.names .sub{font-size:.86em;font-weight:500}.names .zonename{font-size:calc(15.5px*var(--z,1))}
+.names .lead{fill:none;stroke:var(--ink);stroke-width:1;opacity:.45;vector-effect:non-scaling-stroke}
+.zone{stroke:none}.occs .tint{fill:light-dark(#3a352f14,#ffffff14)}pattern .tint{fill:light-dark(#3a352f1a,#ffffff1c)}pattern .ink{fill:light-dark(#3a352f8c,#f1ece38c)}
+.front{fill:none;stroke:light-dark(#3a352f,#f1ece3);stroke-width:2.6;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.truce .front{stroke-dasharray:7 6}
+.warline,.blockade{fill:none;stroke:light-dark(#5c5751,#d8d4cd);stroke-linecap:round;stroke-dasharray:0 7;stroke-width:3;vector-effect:non-scaling-stroke;opacity:.8}.blockade{stroke-width:3.6;stroke-dasharray:0 8}
+.hurt .ash{fill:url(#burn)}.b0{stop-color:light-dark(#1d1815,#070504);stop-opacity:.95}.b1{stop-color:light-dark(#3a2a1c,#1a100a);stop-opacity:.72}.b2{stop-color:light-dark(#4a3826,#1a100a);stop-opacity:.08}.hurt .char{fill:light-dark(#1d181573,#05040380);stroke:light-dark(#b0561a8c,#e0905073);stroke-width:1;vector-effect:non-scaling-stroke}
+.place{text-anchor:middle;font-size:calc(14px*var(--z,1));font-weight:500;fill:var(--ink);paint-order:stroke;stroke:light-dark(#fffc,#000c);stroke-width:calc(3px*var(--z,1));stroke-linejoin:round;pointer-events:none}
+.close :is(.land,clipPath) path+circle{display:none}.warring .lands{filter:none}
+.legend .hatch{--p:repeating-linear-gradient(45deg,var(--mute) 0 2px,transparent 2px 5px)}.legend .burn{--p:light-dark(#1d1815,#050403);}.legend .burn::before{box-shadow:0 0 0 1px light-dark(#8a4a1c80,#e0905080)}
+.legend :is(.dots,.dash)::before{width:24px;height:3px;margin-bottom:4px;border-radius:0;background:radial-gradient(circle,var(--mute) 1.5px,transparent 1.7px) 0 0/6px 3px}.legend .dash::before{background:repeating-linear-gradient(90deg,var(--mute) 0 6px,transparent 6px 10px)}
+.occ.flip{filter:invert(1)}
+.warset{margin:4px 0 18px;padding:14px 16px;border-radius:20px;background:var(--soft);display:grid;gap:12px}.warset .row{flex-wrap:wrap}.warset .landpick{margin:0}
+.warrow{display:grid;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line)}.warrow>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.warrow select{width:auto;max-width:100%;margin:0;min-height:42px}.warrow b{font-weight:600}
 .duo{display:grid;gap:18px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}
 .stack{display:grid;gap:18px}.stack>.card,.duo>.card{margin:0}
 .todo li+li{box-shadow:0 -1px 0 var(--line)}
@@ -441,7 +461,7 @@ h1,h3,.title,.figure,.time,.stats b,.story b{
   .tick{padding-right:12px;gap:8px}.crisisclock{padding:0 14px}.crisisclock b{font-size:13px}.breaking{padding:3px 10px;font-size:12px}
   main{padding:18px 12px 72px}
   .card{padding:20px;border-radius:22px}.hero{padding:22px}.ocard{padding:15px 16px}.member{padding:14px 16px}
-  .stagehero{padding:0;border-radius:26px}.names text{font-size:25px}
+  .stagehero{padding:0;border-radius:26px}.names text{font-size:calc(23px*var(--z,1))}.names .far text{font-size:23px}.place,.names .zonename{font-size:calc(20px*var(--z,1))}
   .crisisclock{display:none}
   .bento{gap:14px}.tile{grid-column:1/-1}
   .board,.two{grid-template-columns:minmax(0,1fr)}.picks.four{grid-template-columns:1fr 1fr}

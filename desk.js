@@ -102,7 +102,7 @@ SUBMIT.password = async v => { if (v.next !== v.again) throw new Error('兩次�
 SHEETS.help = () => {
   const s = Store.staff, d = (t, x) => `<dt>${t}</dt><dd>${x}</dd>`;
   return { title: '使用說明', body: `<dl class="help">${s ? d('審稿', '代表的新聞會排在「投稿平台」的待審。打開後可以直接改，按「通過並發布」，或寫理由退回。')
-    + d('寫新聞', '主席團和記者團發布的新聞不用審。') + d('國家行動', '回覆時選成立、部分成立或不成立。公開的成立後自動放到討論區。')
+    + d('寫新聞', '主席團和記者團發布的新聞不用審。') + d('地圖戰況', '寫新聞時按「加一場戰況」，選交戰的國家，總覽地圖會播放動畫並留下佔領區和受損。受損可以自己指定，沒指定就由系統推算。刪掉那則新聞，地圖會還原。') + d('國家行動', '回覆時選成立、部分成立或不成立。公開的成立後自動放到討論區。')
     + d('AI 推演', '輸入發言紀錄，複製提示詞給 AI，把回覆貼回來，修改後發布。六段時間都要有事件才能發布。')
     + (Store.chair ? d('時間', '在「推演進程」開始議程時決定推演到哪一天。議程進行中是起始日，結束後跳到最後一天。') + d('投影', '開始議程、點名、計時、表決、發新聞、發布推演，投影會自己換。側欄的小畫面就是現場看到的。要指定畫面就點那個小畫面。') : '')
     : d('寫新聞', '送出後由記者團審核，通過才會刊出。退回的稿子改好可以再送。') + d('國家行動', '寫下你的國家做了什麼。公開的成立後全場看得到；不公開的只有提案國、記者團和主席團看得到。')
@@ -163,6 +163,7 @@ async function enter() {
   known = wasOpen = null;
   if (!Store.room) return refresh(true);
   await Promise.all([loadSeats(), Store.list(), CD.load(), loadPeople()]);
+  items = Store.items(); warStart();
   refresh(true);
   Store.subscribe(refreshSoon); CD.watch(refreshSoon);
 }

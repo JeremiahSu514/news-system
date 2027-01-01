@@ -1,20 +1,93 @@
 // 總覽：左邊是情境日期和正在發言，右邊是地圖；下面是現在要處理的事。
-function mapHtml() {
+const mapHtml = () => '<div class="mapwrap" id="warmap"></div><ul class="legend" id="warlegend"></ul>'; // 內容由 warDraw 畫
+
+/* ---------- 地圖上的戰況 ---------- */
+// 戰況存在新聞裡（data.wars）。地圖照刊出的順序累積，新聞刪掉或改掉，地圖就跟著還原。
+const cleanWars = l => (Array.isArray(l) ? l : []).slice(0, 12).filter(e => e && WarMap.KIND[e.kind] && WarMap.LAND[e.b] && [e.a, e.c].every(n => !n || WarMap.LAND[n] || WarMap.OUT[n])).map(e => {
+  const o = { kind: e.kind, a: e.a, b: e.b, c: e.c, f: Math.min(1, Math.max(.1, Number(e.f) || .4)) };
+  if ([0, 1, 2, 3].includes(e.dmg)) o.dmg = e.dmg;
+  const at = Object.keys(WarMap.CITY[e.b]).filter(c => e.places?.includes(c)); if (at.length) o.places = at;
+  return o;
+});
+const warsOf = p => cleanWars(p.data.wars), warNews = () => news().filter(p => warsOf(p).length), warKey = p => p.id + JSON.stringify(warsOf(p));
+const warState = list => list.reduce((S, p) => WarMap.afterAll(S, warsOf(p)), WarMap.fresh(new Set(lands())));
+const warLine = p => { const l = warsOf(p); return l.length ? `<p class="mute">地圖：${esc(l.map(WarMap.say).join('；'))}</p>` : ''; };
+let warSeen = new Set(), warLive = null; // 這台電腦已經播過的
+const warStart = () => { warSeen = new Set(warNews().map(warKey)); }; // 進來以前的戰況直接看結果
+function warPaint() {
   const s = Store.staff, me = myLand(), a = current(), inRoom = new Set(lands());
   const moved = new Set(a ? publicActions(a.id).flatMap(e => e.data.from.split('、')) : []);
   const todo = new Set(s ? orders().filter(o => ['queue', 'reply'].includes(o.data.status)).flatMap(o => o.who) : []);
-  const state = n => todo.has(n) ? 'todo' : moved.has(n) ? 'moved' : inRoom.has(n) ? 'here' : '';
-  const word = { todo: '有行動待處理', moved: '本議程有公開行動', here: '已進場' }, used = new Set();
-  const shape = ([n, d, x, y, size]) => { const k = state(n); if (k) used.add(k); const far = n === '葛摩';
-    const act_ = s ? `data-act="landOrders" data-n="${esc(n)}"` : '';
-    return `<g class="land ${k}${n === me ? ' mine' : ''}" ${act_}${s ? ' role="button" tabindex="0"' : ''}><title>${esc(n)}${k ? `：${word[k]}` : ''}</title>${far ? '<circle cx="1130" cy="500" r="15"/>' : `<path d="${d}"/>${size < 500 ? `<circle cx="${x}" cy="${y}" r="9"/>` : ''}`}</g>`; };
-  const SEA = { 巴勒斯坦: [-50, 2], 黎巴嫩: [-42, 0] }; // 國土太小，名字寫在海上
-  const label = ([n, , x, y, size]) => { const k = state(n); if (!k && size < 9000) return ''; const far = n === '葛摩', o = SEA[n]; return `<text x="${far ? 1130 : o ? x + o[0] : x}" y="${far ? 532 : o ? y + o[1] : size < 500 ? y - 14 : y + 5}" class="${k}">${esc(n === '阿拉伯聯合大公國' ? '阿聯' : n === '沙烏地阿拉伯' ? '沙烏地' : n)}</text>`; };
-  const shapes = MAP.land.map(shape).join('');
-  // 標籤放在同一層最上面；太擠的小國靠著顏色和提示辨認
-  const taken = [], labels = [...MAP.land].sort((p, q) => !!state(q[0]) - !!state(p[0]) || q[4] - p[4]).filter(l => { if (SEA[l[0]]) return true; const x = l[0] === '葛摩' ? 1130 : l[2], y = l[0] === '葛摩' ? 532 : l[3]; if (taken.some(([a, b]) => Math.abs(a - x) < 74 && Math.abs(b - y) < 24)) return false; taken.push([x, y]); return true; }).map(label).join('');
-  return `<svg class="map" viewBox="0 0 ${MAP.w} 660" role="group" aria-label="阿拉伯國家聯盟地圖"><defs><filter id="edgeblur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="34"/></filter><mask id="edge" maskUnits="userSpaceOnUse" x="0" y="0" width="${MAP.w}" height="660"><rect x="76" y="70" width="${MAP.w - 152}" height="520" fill="#fff" filter="url(#edgeblur)"/></mask></defs><g mask="url(#edge)"><path class="rest" d="${MAP.rest}"/></g><g class="lands">${shapes}</g><g class="names" aria-hidden="true">${labels}</g></svg>
-    <ul class="legend">${['todo', 'moved', 'here'].filter(k => used.has(k)).map(k => `<li class="${k}">${word[k]}</li>`).join('')}</ul>`;
+  const state = n => todo.has(n) ? 'todo' : moved.has(n) ? 'moved' : inRoom.has(n) ? 'here' : '', word = { todo: '有行動待處理', moved: '本議程有公開行動', here: '出席' };
+  return { state, word, look: n => state(n) + (n === me ? ' mine' : ''), attr: n => s ? ` data-act="landOrders" data-n="${esc(n)}" role="button" tabindex="0"` : '', tip: n => esc(n) + (state(n) ? `：${word[state(n)]}` : '') };
+}
+function warLegend(S, { state, word }) {
+  const { HURT, short } = WarMap, li = (c, t) => `<li class="${c}">${esc(t)}</li>`, on = Object.keys(WarMap.LAND).filter(n => !S.gone.has(n)), names = l => l.map(short).join('、'), hurt = Object.keys(S.hurt), used = k => on.some(n => state(n) === k);
+  return [used('todo') && li('todo', word.todo), used('moved') && li('moved', word.moved), li('here', `出席 ${lands().filter(n => !S.gone.has(n)).length} 國`), COUNTRIES.some(n => !S.gone.has(n) && !state(n)) && li('away', '沒出席'),
+    S.war.length && li('dots', '交戰中'), Object.keys(S.occ).length && li('hatch', '佔領區'), S.truce.size && li('dash', '停火線'), Object.keys(S.block).length && li('dots', `封鎖：${names(Object.keys(S.block))}`),
+    ...(hurt.length < 4 ? hurt.map(n => li('burn', `${short(n)}受損${HURT[S.hurt[n].lv]}：${S.hurt[n].places.join('、')}`)) : [3, 2, 1].map(v => [v, hurt.filter(n => S.hurt[n].lv === v)]).filter(q => q[1].length).map(([v, l]) => li('burn', `受損${HURT[v]}：${names(l)}`))),
+    S.gone.size && li('away', `已消失：${names([...S.gone])}`)].filter(Boolean).join('');
+}
+function warDraw() {
+  const box = $('#warmap'); if (!box) return;
+  const all = warNews(), wait = all.filter(p => !warSeen.has(warKey(p)));
+  while (wait.length > 3) warSeen.add(warKey(wait.shift())); // 離開很久才回來，只播最近三則
+  const S = warState(all.filter(p => warSeen.has(warKey(p)))), paint = warPaint();
+  box.innerHTML = WarMap.mapSvg(S, paint); $('#warlegend').innerHTML = warLegend(S, paint);
+  const p = wait[0]; if (!p) return;
+  const end = () => { warSeen.add(warKey(p)); warLive = null; warDraw(); };
+  if (!WarMap.valid(S, warsOf(p)).length) return end();
+  warLive = WarMap.play(box, S, warsOf(p), { seed: p.id.charCodeAt(0) * 97 + p.id.charCodeAt(1), paint, done: end });
+  warLive.start();
+}
+
+/* ---------- 寫新聞時填戰況 ---------- */
+const WAR_HINT = [['fall', /滅亡|亡國|併吞|消失/], ['truce', /停火|停戰/], ['leave', /撤軍|撤離|撤出/], ['retake', /收復|奪回/], ['civil', /內戰|叛軍|反抗軍/], ['block', /封鎖/], ['full', /佔領全|占領全/], ['part', /佔領|占領|入侵|攻入|攻佔|攻占/], ['shield', /攔截/], ['strike', /空襲|轟炸|襲擊|飛彈|導彈/], ['duel', /開戰|宣戰|戰爭|交戰|砲擊|炮擊|交火|開火/]];
+const warGuess = t => WAR_HINT.find(([, r]) => r.test(t))?.[0];
+const warNames = t => [...Object.keys(WarMap.LAND), ...Object.keys(WarMap.OUT)].map(n => [n, Math.min(...[n, WarMap.short(n)].map(x => t.indexOf(x)).map(i => i < 0 ? 1e9 : i))]).filter(q => q[1] < 1e9).sort((x, y) => x[1] - y[1]).map(q => q[0]);
+function warRow(e, i, S) {
+  const { KIND, LAND, OUT, CITY } = WarMap, map = Object.keys(LAND).filter(n => !S.gone.has(n)), here = lands().filter(n => map.includes(n)), sel = (k, label, body) => `<select data-w="${k}" aria-label="${label}">${body}</select>`, group = (t, l, v) => l.length ? `<optgroup label="${t}">${opts(l, v)}</optgroup>` : '';
+  const pick = (k, label, out) => sel(k, label, group('出席', here, e[k]) + group('其他國家', [...map.filter(n => !here.includes(n)), ...(out ? Object.keys(OUT) : [])], e[k])), two = !['civil', 'fix'].includes(e.kind);
+  return `<div class="warrow" data-i="${i}"><div>${sel('kind', '戰況', ['攻擊', '佔領', '結束'].map(g => group(g, Object.keys(KIND).filter(k => KIND[k][1] === g).map(k => [k, KIND[k][0]]), e.kind)).join(''))}${two ? pick('a', '甲國', true) + '<span>對</span>' : ''}${pick('b', '乙國', false)}${e.kind === 'carve' ? '<span>和</span>' + pick('c', '另一個佔領國', true) : ''}${['part', 'swap', 'carve', 'civil'].includes(e.kind) ? sel('f', '佔領多少', opts([['0.25', '佔四分之一'], ['0.4', '佔四成'], ['0.6', '佔六成'], ['0.8', '佔八成']], String(e.f))) : ''}</div>
+    ${['truce', 'leave', 'fix', 'block', 'fall', 'fall2'].includes(e.kind) ? '' : `<div>${sel('dmg', '受損', opts([['', '受損由系統推算'], ['0', '沒有受損'], ['1', '輕微受損'], ['2', '中度受損'], ['3', '嚴重受損']], String(e.dmg ?? '')))}<div class="landpick">${Object.keys(CITY[e.b]).map(c => `<label><input type="checkbox" data-w="place" value="${c}"${e.places?.includes(c) ? ' checked' : ''}><span>${c}</span></label>`).join('')}</div></div>`}
+    <div><b>${esc(WarMap.say(e))}</b><button type="button" class="link red" data-act="warDrop" data-i="${i}">拿掉</button></div></div>`;
+}
+const warInput = el => el.closest('form').elements.wars, warList = el => JSON.parse(warInput(el).value || '[]');
+const warRows = (l, id) => { const S = warState(warNews().filter(p => p.id !== id)); return l.map((e, i) => warRow(e, i, S)).join(''); };
+const warSet = (el, l) => { const f = el.closest('form'); f.elements.wars.value = l.length ? JSON.stringify(l) : ''; f.querySelector('[data-rows]').innerHTML = warRows(l, f.dataset.id); };
+const warForm = p => { const l = p ? warsOf(p) : []; return `<label>地圖戰況<small>會改變總覽地圖並播放動畫</small></label><div class="warset"><input type="text" name="wars" hidden value="${l.length ? esc(JSON.stringify(l)) : ''}"><div data-rows style="display:contents">${warRows(l, p?.id)}</div><div class="row"><button type="button" data-act="warAdd">加一場戰況</button><span class="mute" data-hint></span></div></div>`; };
+ACTIONS.warAdd = async el => {
+  const f = el.closest('form'), t = `${f.elements.title.value} ${f.elements.body.value}`, l = warList(el), S = warState(warNews().filter(p => p.id !== f.dataset.id)), on = n => !S.gone.has(n), all = Object.keys(WarMap.LAND).filter(on), here = lands().filter(n => all.includes(n)), said = warNames(t).filter(on), kind = warGuess(t) || 'duel';
+  const solo = ['civil', 'fix'].includes(kind), b = (solo ? said : said.slice(1)).find(n => WarMap.LAND[n]) || [...here, ...all].find(n => n !== said[0]), a = said.find(n => n !== b) || [...here, ...all].find(n => n !== b), c = [...said, ...here, ...all].find(n => n !== a && n !== b);
+  if (l.length >= 12) throw new Error('一則新聞最多 12 場');
+  warSet(el, [...l, { kind, a, b, c, f: .4 }]); f.querySelector('[data-hint]').textContent = ''; return 'still';
+};
+ACTIONS.warDrop = async el => { const l = warList(el); l.splice(+el.dataset.i, 1); warSet(el, l); return 'still'; };
+document.addEventListener('change', ev => {
+  const el = ev.target, k = el.dataset?.w; if (!k) return;
+  const l = warList(el), row = el.closest('.warrow'), e = l[+row.dataset.i], was = e[k];
+  if (k === 'place') { e.places = [...row.querySelectorAll('[data-w=place]:checked')].map(x => x.value); if (!e.places.length) delete e.places; }
+  else if (k === 'dmg') el.value === '' ? delete e.dmg : e.dmg = +el.value;
+  else { e[k] = k === 'f' ? +el.value : el.value; if (k === 'b') delete e.places; for (const o of ['a', 'b', 'c']) if (['a', 'b', 'c'].includes(k) && o !== k && e[o] === e[k]) { e[o] = was; if (o === 'b' && !WarMap.LAND[was]) e.b = Object.keys(WarMap.LAND).find(n => n !== e.a && n !== e.c); if (o === 'b') delete e.places; } }
+  warSet(el, l); row.isConnected || document.querySelector(`.warrow[data-i="${row.dataset.i}"] [data-w="${k}"]`)?.focus();
+});
+// 內文寫到戰爭，提醒一下可以標到地圖上；要不要標由發布的人決定
+document.addEventListener('input', ev => { const f = ev.target.closest?.('form[data-form=news]'), h = f?.querySelector('[data-hint]'); if (h) h.textContent = !f.elements.wars.value && warGuess(`${f.elements.title.value} ${f.elements.body.value}`) ? '內文寫到戰事，要標到地圖上就按這裡' : ''; });
+// 發布前檢查填得對不對
+function warCheck(form) {
+  const raw = JSON.parse(form.elements.wars?.value || '[]'), l = cleanWars(raw), S = warState(warNews().filter(p => p.id !== form.dataset.id)), { short, LAND, KIND } = WarMap;
+  for (const e of l) {
+    const bad = [['civil', 'fix'].includes(e.kind) ? e.b : e.a, e.b, e.kind === 'carve' ? e.c : e.b].find(n => S.gone.has(n)), both = (S.occ[e.b] || []).some(o => o.by === e.a), also = l.some(x => x !== e && x.b === e.b);
+    if (bad) throw new Error(`${short(bad)}已經從地圖上消失`);
+    if (e.a === e.b && !['civil', 'fix'].includes(e.kind)) throw new Error('交戰的兩國不能相同');
+    if (!LAND[e.a] && ['swap', 'fall2'].includes(e.kind)) throw new Error(`${e.a}不在地圖上，不能選「${KIND[e.kind][0]}」`);
+    if (also) continue;
+    if (e.kind === 'retake' && !S.occ[e.b]) throw new Error(`${short(e.b)}目前沒有被佔領`);
+    if (e.kind === 'leave' && !both && S.block[e.b] !== e.a) throw new Error(`${short(e.a)}目前沒有佔領或封鎖${short(e.b)}`);
+    if (e.kind === 'fix' && !S.hurt[e.b]) throw new Error(`${short(e.b)}目前沒有受損`);
+    if (e.kind === 'truce' && !both && !(S.occ[e.a] || []).some(o => o.by === e.b) && !S.war.some(w => w.includes(e.a) && w.includes(e.b))) throw new Error(`${short(e.a)}和${short(e.b)}目前沒有交戰`);
+  }
+  return l;
 }
 ACTIONS.landOrders = async el => { filter = { q: el.dataset.n, own: false }; orderPage = 'list'; tab = 'orders'; scrollTo(0, 0); };
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.land')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
@@ -56,5 +129,12 @@ VIEWS.home = () => {
     ...orders().filter(o => o.who.includes(me)).map(o => ({ k: 'orders', t: o.data.title, sub: `國家行動　${STEP[o.data.status][0]}${o.data.verdict ? `　${VERDICT[o.data.verdict][0]}` : ''}`, at: o.updated_at, go: `data-act="sheet" data-s="order" data-id="${esc(o.id)}"` }))].sort((x, y) => Date.parse(y.at) - Date.parse(x.at));
   $('#view').innerHTML = hero + `<div class="duo"><div class="stack"><section class="card"><h3>${esc(me)}</h3><div class="row gap"><button class="primary" data-act="writeNews">寫新聞</button><button data-act="toOrders">送國家行動</button></div></section>
       <section class="card"><div class="row"><h3>我送出的</h3>${more('orders', '全部')}</div>${own.length ? todoRows(own.slice(0, 6)) : '<p class="mute">還沒有送過東西。</p>'}</section></div><div class="stack">${papers}${paper}</div></div>`;
+};
+// 動畫播到一半時頁面重畫，把正在播的那塊搬過來接著播
+const homePage = VIEWS.home;
+VIEWS.home = () => {
+  const box = warLive && $('#warmap'), key = warLive && $('#warlegend');
+  homePage();
+  if (box) { $('#warmap').replaceWith(box); $('#warlegend').replaceWith(key); } else if (warLive) warLive.finish(); else warDraw();
 };
 ACTIONS.toOrders = async () => { orderPage = 'list'; tab = 'orders'; scrollTo(0, 0); };

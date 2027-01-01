@@ -244,7 +244,7 @@ VIEWS.feed = () => {
     + (wait.length ? `<section class="card noprint"><div class="row"><h3>待審稿件</h3><b class="num push">${wait.length}</b></div>${draftRows(wait)}</section>` : '')
     + `<div class="bento">
     <article class="card hero">${lead ? `<div class="row"><span class="breaking">Breaking News</span><span class="tag">模擬</span>${byline(lead)}<span class="mute">${esc(dayOf(lead))}　${esc(lead.data.agendaTitle)}</span></div>
-      <h3>${esc(lead.data.title)}</h3>${picture(lead.id)}${lead.data.lead ? `<p class="body">${linkify(lead.data.lead)}</p>` : ''}<div class="body">${linkify(lead.data.body)}</div>${showTools(lead)}${replies(lead.id)}` : '<h3>還沒有新聞</h3>'}</article>
+      <h3>${esc(lead.data.title)}</h3>${picture(lead.id)}${lead.data.lead ? `<p class="body">${linkify(lead.data.lead)}</p>` : ''}<div class="body">${linkify(lead.data.body)}</div>${warLine(lead)}${showTools(lead)}${replies(lead.id)}` : '<h3>還沒有新聞</h3>'}</article>
     <section class="card tile noprint"><div class="row"><small>目前議程</small>${more('progress')}</div><b class="figure">${a ? agendaNo(a) : '—'}</b><h3>${a ? esc(a.data.title) : '尚未開始'}</h3>${a ? `<span class="tag ${a === current() ? 'green' : ''}">${a === current() ? '進行中' : '已結束'}</span>` : ''}</section>
     <section class="card tile noprint"><div class="row"><small>正在發言</small>${more('speak', Store.staff ? '查看' : '登記')}</div><div data-live="speaker">${speakerTile()}</div></section>
     <section class="card tile half noprint"><div class="row"><small>目前局勢</small>${more('progress')}</div>${places.length ? stateRows(places) : '<p class="mute">第一個議程結束後更新。</p>'}</section>
@@ -253,7 +253,7 @@ VIEWS.feed = () => {
     ${list.length > 1 ? `<h3 class="sec noprint">所有新聞</h3><div class="grid noprint">${list.map(p => `<button class="card story${p === lead ? ' on' : ''}" data-act="openNews" data-id="${esc(p.id)}"><small>${esc(dayOf(p))}${credit(p) ? `　${esc(credit(p))}供稿` : ''}</small><b>${esc(p.data.title)}</b><span>${esc(String(p.data.lead || p.data.body || '').slice(0, 90))}</span></button>`).join('')}</div>` : ''}`;
 };
 ACTIONS.openNews = async el => { openNews = el.dataset.id; scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' }); };
-SHEETS.news = id => { const p = find(id); return p && { title: esc(p.data.title), body: `<p class="row"><span class="breaking">快訊</span><span class="tag">模擬</span>${byline(p)}<span class="mute">${esc(dayOf(p))}</span></p>${picture(id)}<div class="body read">${linkify(p.data.body)}</div><div class="row gap"><button data-act="readNews" data-id="${esc(id)}">到新聞報導</button></div>` }; };
+SHEETS.news = id => { const p = find(id); return p && { title: esc(p.data.title), body: `<p class="row"><span class="breaking">快訊</span><span class="tag">模擬</span>${byline(p)}<span class="mute">${esc(dayOf(p))}</span></p>${picture(id)}<div class="body read">${linkify(p.data.body)}</div>${warLine(p)}<div class="row gap"><button data-act="readNews" data-id="${esc(id)}">到新聞報導</button></div>` }; };
 
 // 寫新聞、審稿、修改已刊出的，都用同一張表單
 ACTIONS.writeNews = async el => openSheet('write', el.dataset.id || '', { from: el.dataset.from || '' });
@@ -263,7 +263,7 @@ function newsForm(id = '', from = '') {
     <label>標題<input name="title" required maxlength="120" value="${esc(p ? p.data.title : s.title || '')}"></label>
     <label>內文<textarea name="body" required maxlength="8000" class="tall">${esc(p ? p.data.body : s.text || '')}</textarea></label>
     ${staff ? `<label>新聞日期<input name="date" type="date" required value="${esc(p?.data.date || today())}"></label>
-    <label>圖片<small>會自動縮小</small><input name="pic" type="file" accept="image/*"></label>${p && picOf(id) ? '<label class="check"><input type="checkbox" name="nopic"><b>移除現在的圖片</b></label>' : ''}` : ''}
+    <label>圖片<small>會自動縮小</small><input name="pic" type="file" accept="image/*"></label>${p && picOf(id) ? '<label class="check"><input type="checkbox" name="nopic"><b>移除現在的圖片</b></label>' : ''}${warForm(p)}` : ''}
     <div class="row"><button class="primary">${!staff ? (p ? '重新送審' : '送審') : review ? '通過並發布' : p ? '儲存' : '發布'}</button>${!staff && p ? `<button type="button" class="link red" data-act="del" data-id="${esc(id)}">撤回</button>` : ''}</div></form>`;
 }
 SHEETS.write = (id, o) => {
@@ -281,12 +281,12 @@ SUBMIT.news = async (v, form) => {
     closeSheet(); toast('已送出，等記者團審核'); return;
   }
   const file = form.elements.pic.files[0], src = form.dataset.from, review = old && !isPublished(old);
-  const pic = file && await shrink(file, 1280), oldPic = old && picOf(id), text = { title: v.title, body: v.body, date: v.date };
+  const pic = file && await shrink(file, 1280), oldPic = old && picOf(id), text = { title: v.title, body: v.body, date: v.date, wars: warCheck(form) };
   let post = id;
   // 審稿時只有目前還是同一個狀態才改得動，兩個人同時按只有一個會成功
   if (review) await Store.update(id, { ...old.data, ...text, status: 'published', reason: '', by: myName(), at: stamp() }, old.data.status);
   else if (old) await Store.update(id, { ...old.data, ...text });
-  else post = (await Store.add('post', newsPost(v.title, v.body, a, v.date))).id;
+  else post = (await Store.add('post', { ...newsPost(v.title, v.body, a, v.date), wars: text.wars })).id;
   if (oldPic && (pic || v.nopic)) await CD.drop(oldPic.id);
   if (pic) await CD.upload(await CD.call('cd_put', { p_room: Store.room, p_kind: 'pic', p_id: null, p: { post } }), { name: 'news.jpg', type: 'image/jpeg', data: pic });
   if (src && CD.find(src)) await CD.call('cd_act', { p_id: src, p_act: 'news', p: { post } });
