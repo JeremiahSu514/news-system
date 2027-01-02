@@ -918,11 +918,14 @@ ol.pq li.more,ol.pq li.none{font-size:clamp(14px,min(1.6vw,2.6vh),28px)}
   <button type="button" id="pClose">關閉</button>
 </div></div>
 
-<script src="config.js?v=20270101-11"></script>
-<script src="store.js?v=20270101-11"></script>
-<script src="floordb.js?v=20270101-11"></script>
-<script src="docview.js?v=20270101-11"></script>
-<script src="timeline.js?v=20270101-11"></script>
+<script src="config.js?v=20270102-1"></script>
+<script src="store.js?v=20270102-1"></script>
+<script src="floordb.js?v=20270102-1"></script>
+<script src="docview.js?v=20270102-1"></script>
+<script src="timeline.js?v=20270102-1"></script>
+<script src="map.js?v=20270102-1"></script>
+<script src="war.js?v=20270102-1"></script>
+<script src="field.js?v=20270102-1"></script>
 <script>
 // 放在主網站裡時，共用主網站的登入和連線，每台電腦只開一條連線
 // 示範版的資料只在原本的視窗裡，另開的投影視窗也要向它借
@@ -2288,6 +2291,7 @@ function pjPick(){
   const man = pjManual(), pick = {agenda:agendaNow(), news:pubNews().at(-1), sim:lastState()};
   if(pick[man]) return [man, pick[man]];
   if(["spk","mot","att"].includes(man)) return [man];
+  if(man==="war") return ["war"]; // 場上狀況，見 field.js
   const ev = lastEvent();
   if(ev.t > liveAt() && !ticking() && !pjPinned()) return [ev.k, ev.m];
   if(h) return ["halt", h];
@@ -2328,6 +2332,7 @@ function pjPop(){
   if(!popReady){ popReady = true; for(const x of all) if(nowMs()-x.t > 45000) popSeen.add(x.id); } // 剛打開投影時，舊的不再跳
   let q = all.filter(x=>!popSeen.has(x.id));
   if(popNow && lastAct() > popNow.at){ for(const x of q) popSeen.add(x.id); popNow = null; q = []; }
+  const cut = feedOf("floor").at(-1)?.data; if(cut?.now && popNow && cut.at > popNow.at){ for(const x of q) popSeen.add(x.id); popNow = null; q = []; } // 主持台選了畫面（field.js）
   if(popNow && q[0] && q[0].id===popNow.id && nowMs()-popNow.at > q[0].ms){ popSeen.add(q.shift().id); popNow = null; }
   const x = q[0]; if(!x){ popNow = null; return null }
   if(!popNow || popNow.id!==x.id){ if(speaking()) return null; popNow = {id:x.id, at:nowMs()}; }
@@ -2485,6 +2490,7 @@ function renderPj(){
   $("pjAtt").textContent = cn.T ? `出席 ${cn.P} / ${cn.T}` : "";
   const [k, m] = pjPick();
   pjKey = pjSig(k, m);
+  if(k==="war"){ pjExtras(k); pjTell(k, m); return Field.draw($("pjMain")); }
   let h;
   if(pjDocOn(k)) h = pjMini(k);
   else if(k==="spk") h = pjSpk();
@@ -2761,7 +2767,7 @@ const MON = window.frameElement?.id==="monframe";
 function pjTell(k, m){
   if(!MON) return;
   const d = pjDocOn(k), man = pjManual(), L = getL(activeId()||"gsl")||{kind:"gsl"};
-  const name = d ? `${d.data.no?d.data.no+" ":""}${d.data.title}` : ({rc:"點名", vote:"表決", res:"表決結果", halt:"暫停會議", att:"出席", mot:"動議", agenda:"議程", news:"新聞", sim:"推演結果"})[k] || sesTitle(L);
+  const name = d ? `${d.data.no?d.data.no+" ":""}${d.data.title}` : ({rc:"點名", vote:"表決", res:"表決結果", halt:"暫停會議", att:"出席", mot:"動議", agenda:"議程", news:"新聞", sim:"推演結果", war:"場上狀況"})[k] || sesTitle(L);
   try{ parent.onScreen?.({name, manual: man ? "@"+man : d && pjShow().show===d.id ? d.id : ""}); }catch(e){}
 }
 const setHtml = (el,h) => { if(el.dataset.h!==h){ el.dataset.h = h; el.innerHTML = h; } };
@@ -2790,6 +2796,7 @@ if(parent!==window) document.body.classList.add("embed");
 else addEventListener("storage", e=>{ if(e.key==="newsroom.room") location.reload(); }); // projector window follows a change of room
 document.querySelector(".bar").append($("pjCtl")); // one row of controls instead of two
 renderTpl();
+Field.start({nowMs, esc, sorted, feedOf, pubNews, stateAt, dayOf, agendaNow, setHtml, pjMini, pjFit, pjTick, pjManual, pjPinned, toast, get feed(){ return feed }, get read(){ return feedRead }, get desk(){ return !!(cid && db && !ro && view && view!=="p") }});
 (async()=>{
   try{ await Store.init(); }
   catch(e){ gate("連線失敗","重新連線中"); setTimeout(()=>location.reload(), 5000); return }
